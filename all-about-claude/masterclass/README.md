@@ -50,12 +50,12 @@ Beats ① and ② are reading. Beats ③ and ④ are the work. Beat ⑤ is what 
 
 ## 🚦 Build status
 
-Week 1 is complete and ready to run. Weeks 2–4 are outlined below and ship next.
+Weeks 1 and 2 are complete and ready to run. Weeks 3–4 are outlined below and ship next.
 
 | Week | Status |
 |---|---|
 | **Week 1 — Foundations** | ✅ **Available** — 5 days + 8 lab assets |
-| Week 2 — Agent Skills | 🚧 Outlined, in development |
+| **Week 2 — Agent Skills** | ✅ **Available** — 5 days + a working skill pack |
 | Week 3 — Plugins & MCP | 🚧 Outlined, in development |
 | Week 4 — Autonomous agents | 🚧 Outlined, in development |
 | Capstone | 🚧 Outlined, in development |
@@ -82,16 +82,16 @@ so you can plan a cohort around them. Only the day-level lab content is still be
 
 ---
 
-### Week 2 — Agent Skills: your runbooks become code 🚧
+### Week 2 — [Agent Skills: your runbooks become code](week-02-skills/README.md)
 > *A skill is a markdown file that teaches Claude to do one job the way your team does it. This is the highest-leverage week in the program.*
 
 | Day | Topic | Artifact |
 |---|---|---|
-| 6 | Skill anatomy & the Agent Skills spec | First working `SKILL.md` |
-| 7 | Runbook → skill: the mining workflow | `sev-triage` skill + `STACK.md` |
-| 8 | Progressive disclosure, references & scripts | Refactored multi-file skill |
-| 9 | Document skills: postmortems & exec reporting | Auto-generated postmortem + XLSX |
-| 10 | Evaluating skills against ground truth | Eval harness + score report |
+| 6 | [Skill anatomy & the Agent Skills spec](week-02-skills/day-06-skill-anatomy.md) | First working `SKILL.md` + trigger evals |
+| 7 | [Runbook → skill: the mining workflow](week-02-skills/day-07-runbook-to-skill.md) | `sev-triage` + `STACK.md` + `ONCALL.md` |
+| 8 | [Progressive disclosure, references & scripts](week-02-skills/day-08-progressive-disclosure.md) | Refactored multi-file skill pack |
+| 9 | [Document skills: postmortems & exec reporting](week-02-skills/day-09-document-skills.md) | Auto-generated postmortem + XLSX |
+| 10 | [Evaluating skills against ground truth](week-02-skills/day-10-skill-evals.md) | Replay harness + scored baseline |
 
 **Anchor repos:** [`skills`](https://github.com/anthropics/skills), [`oncall-kit`](https://github.com/anthropics/oncall-kit), [`knowledge-work-plugins`](https://github.com/anthropics/knowledge-work-plugins)
 
@@ -202,24 +202,37 @@ masterclass/
 ├── SETUP.md                        ← Week 0 preflight
 ├── SCENARIO.md                     ← Northwind Commerce: the company, stack, incidents
 ├── ASSESSMENT.md                   ← rubrics, checkpoints, certification criteria
-└── week-01-foundations/            ✅ available
+├── week-01-foundations/            ✅ available
+│   ├── README.md
+│   ├── day-01-model-landscape.md … day-05-telemetry-roi.md
+│   └── lab-assets/
+│       ├── CLAUDE.md                       golden-path agent directives
+│       ├── settings.json                   permissions + model roles + telemetry
+│       ├── model-routing-policy.md         Day 1 artifact template
+│       ├── context-budget.md               Day 3 artifact template
+│       ├── otel-collector-config.yaml      Day 5 pipeline
+│       ├── prometheus-claude.yml           Day 5 scrape jobs
+│       ├── alerts-claude.yml               Day 5 cost + efficiency alerts
+│       └── docker-compose.yml              Day 5 stack
+│
+└── week-02-skills/                 ✅ available
     ├── README.md
-    ├── day-01-model-landscape.md
-    ├── day-02-claude-code-setup.md
-    ├── day-03-context-engineering.md
-    ├── day-04-security-sandboxing.md
-    ├── day-05-telemetry-roi.md
+    ├── day-06-skill-anatomy.md … day-10-skill-evals.md
     └── lab-assets/
-        ├── CLAUDE.md                       golden-path agent directives
-        ├── settings.json                   permissions + model roles + telemetry
-        ├── model-routing-policy.md         Day 1 artifact template
-        ├── context-budget.md               Day 3 artifact template
-        ├── otel-collector-config.yaml      Day 5 pipeline
-        ├── prometheus-claude.yml           Day 5 scrape jobs
-        ├── alerts-claude.yml               Day 5 cost + efficiency alerts
-        └── docker-compose.yml              Day 5 stack
+        ├── trigger-queries.json            Day 6 trigger evals (8 pos / 8 near-miss)
+        ├── STACK.md                        capability → vendor bindings
+        ├── ONCALL.md                       severity, routing, closure policy
+        ├── lessons.md                      seeded incident log + graduation rule
+        ├── sev-triage/
+        │   ├── SKILL.md                    thin body, routes to one reference
+        │   ├── references/                 4 failure classes, provenance-tagged
+        │   └── scripts/                    cluster_logs.py, build_timeline.py
+        └── nw-postmortem/
+            ├── SKILL.md                    composes with docx + xlsx
+            ├── assets/                     postmortem template
+            └── scripts/
 
-   week-02-skills/ · week-03-plugins-mcp/ · week-04-agents/ · capstone/   🚧 next
+   week-03-plugins-mcp/ · week-04-agents/ · capstone/   🚧 next
 ```
 
 ---

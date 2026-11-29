@@ -1,0 +1,83 @@
+[
+  {
+    "query": "payment-service is throwing 500s, started around 14:03. here's the pagerduty payload: {\"service\":\"northwind-platform\",\"severity\":\"critical\",\"summary\":\"error rate 11.2% (threshold 2%)\"}",
+    "should_trigger": true,
+    "note": "direct: explicit alert payload, names the service and onset"
+  },
+  {
+    "query": "checkout feels really slow this afternoon, is something wrong?",
+    "should_trigger": true,
+    "note": "indirect: subjective, no metric named, no incident vocabulary"
+  },
+  {
+    "query": "getting paged for order-service p99 and i have no idea which team owns this",
+    "should_trigger": true,
+    "note": "indirect: the ask reads as routing, the need is triage"
+  },
+  {
+    "query": "we've got 14 alerts across 4 services in the last ten minutes, is this one thing or four?",
+    "should_trigger": true,
+    "note": "correlation: tests whether the skill owns alert batching"
+  },
+  {
+    "query": "pods in nw-inventory keep going pending after the 2pm rollout, nothing obvious in the events",
+    "should_trigger": true,
+    "note": "capacity-infra phrasing with no error-rate language"
+  },
+  {
+    "query": "my manager wants to know what kind of problem INC-4471 was. can you work it out from the alert?",
+    "should_trigger": true,
+    "note": "third-party framing, past tense, buried in a reporting request"
+  },
+  {
+    "query": "inventory-service lock waits went up and now order-service is timing out. where do i even start",
+    "should_trigger": true,
+    "note": "multi-service, explicit upstream signal, casual"
+  },
+  {
+    "query": "something's weird with the api gateway, connections look pinned at 100",
+    "should_trigger": true,
+    "note": "saturation signature with no incident vocabulary at all"
+  },
+
+  {
+    "query": "write me a prometheus alert rule that fires when pod restarts exceed 5 in 10 minutes",
+    "should_trigger": false,
+    "note": "NEAR-MISS: alerting vocabulary, but authoring a rule is not triage"
+  },
+  {
+    "query": "what does p99 latency actually mean and why do we care more about it than the average",
+    "should_trigger": false,
+    "note": "NEAR-MISS: core triage vocabulary, but it's a definition question"
+  },
+  {
+    "query": "can you add a retry with exponential backoff to the payment-service http client",
+    "should_trigger": false,
+    "note": "NEAR-MISS: names a service and a failure concept, but it's a code change"
+  },
+  {
+    "query": "summarize our incident count by service for last quarter, i need it for the board deck",
+    "should_trigger": false,
+    "note": "NEAR-MISS: incident vocabulary, but it's reporting over resolved history"
+  },
+  {
+    "query": "write the postmortem for INC-4471, it's resolved and the IC wants a draft",
+    "should_trigger": false,
+    "note": "NEAR-MISS: should route to nw-postmortem, not sev-triage. Tests the boundary between two of your own skills"
+  },
+  {
+    "query": "how do i set up a local loki instance so i can test logql queries",
+    "should_trigger": false,
+    "note": "NEAR-MISS: names a bound capability's vendor, but it's local tooling setup"
+  },
+  {
+    "query": "update STACK.md, we're moving metrics from prometheus to datadog next sprint",
+    "should_trigger": false,
+    "note": "NEAR-MISS: touches the triage pack's own config, but it's a config edit"
+  },
+  {
+    "query": "review this PR that changes the connection pool size on order-service from 100 to 250",
+    "should_trigger": false,
+    "note": "NEAR-MISS: the exact subject of a past incident, but it's a code review before anything broke"
+  }
+]
