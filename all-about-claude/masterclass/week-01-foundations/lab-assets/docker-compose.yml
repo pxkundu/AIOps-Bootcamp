@@ -1,0 +1,71 @@
+# Day 5 lab asset — Claude Code telemetry pipeline.
+#
+# If you already run Prometheus/Grafana from AIOps Bootcamp Weeks 1-2, start
+# ONLY the collector and add the scrape job from prometheus-claude.yml to your
+# existing Prometheus config:
+#
+#   docker compose up -d otel-collector
+#
+# Otherwise bring the whole stack up:
+#
+#   docker compose up -d
+
+name: northwind-claude-telemetry
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel-collector
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel/config.yaml:ro
+      - otel-audit:/var/log/otel
+    ports:
+      - "4317:4317"     # OTLP gRPC  <- Claude Code exports here
+      - "4318:4318"     # OTLP HTTP
+      - "8889:8889"     # Prometheus scrape endpoint
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8889/metrics"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ---- Optional: only if you do NOT already run these ----
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus-claude
+    profiles: ["standalone"]
+    volumes:
+      - ./prometheus-claude.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts-claude.yml:/etc/prometheus/alerts-claude.yml:ro
+      - prom-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=90d"
+    ports:
+      - "9091:9090"     # 9091 to avoid clashing with the bootcamp's Prometheus
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana-claude
+    profiles: ["standalone"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3001:3000"     # 3001 to avoid clashing with the bootcamp's Grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  otel-audit:
+  prom-data:
+  grafana-data:

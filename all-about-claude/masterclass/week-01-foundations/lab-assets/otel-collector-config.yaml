@@ -1,0 +1,82 @@
+# OpenTelemetry Collector — Claude Code telemetry
+# Day 5 lab asset. Adapted from anthropics/claude-code-monitoring-guide.
+#
+# Pipeline:  Claude Code --OTLP/gRPC:4317--> Collector --Prometheus:8889--> Prometheus --> Grafana
+#
+# Start with:  docker compose up -d otel-collector
+# Verify with: curl -s localhost:8889/metrics | grep claude_code
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Bound memory so a traffic spike cannot OOM the collector.
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+
+  batch:
+    timeout: 10s
+    send_batch_size: 1024
+
+  # Attribution labels. Set per team via OTEL_RESOURCE_ATTRIBUTES in managed
+  # policy so metrics arrive pre-labelled and chargeback is a Grafana query.
+  resource:
+    attributes:
+      - key: service.name
+        value: claude-code
+        action: upsert
+      - key: deployment.environment
+        from_attribute: env
+        action: insert
+
+  # Privacy: drop any attribute that could carry prompt or file content.
+  # Metrics and metadata answer every question in the ROI dashboard;
+  # prompt bodies are a data-classification problem you do not need.
+  attributes/scrub:
+    actions:
+      - key: prompt
+        action: delete
+      - key: user.prompt
+        action: delete
+      - key: file.content
+        action: delete
+      - key: tool.input
+        action: delete
+
+exporters:
+  # Scraped by Prometheus at :8889/metrics
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: ""
+    resource_to_telemetry_conversion:
+      enabled: true          # promote resource attrs (team, env) to metric labels
+
+  # Audit log stream -- forward to your SIEM in production.
+  file:
+    path: /var/log/otel/claude-audit.jsonl
+
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, attributes/scrub, batch]
+      exporters: [prometheus]
+
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, attributes/scrub, batch]
+      exporters: [file, debug]
+
+  telemetry:
+    logs:
+      level: info

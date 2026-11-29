@@ -1,0 +1,83 @@
+# Day 5 lab asset — cost and efficiency alerts for Claude Code.
+#
+# A runaway loop can burn a month's budget overnight. These catch it in an hour.
+# Metric names vary by Claude Code version -- confirm against
+#   curl -s localhost:8889/metrics | grep claude_code
+# and adjust before relying on these.
+
+groups:
+  - name: claude-cost
+    rules:
+      # Projected monthly spend from the last hour's burn rate.
+      - alert: ClaudeSpendBurnRateHigh
+        expr: sum(rate(claude_code_cost_usd_total[1h])) * 24 * 30 > 6000
+        for: 30m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Claude spend on pace for ${{ $value | humanize }}/mo vs $4000 budget"
+          runbook: "docs/policy/model-routing-policy.md"
+
+      # One user burning an unusual amount in a short window.
+      # Three plausible causes: a runaway loop, a legitimate SEV-1, or a
+      # misrouted workload hitting the premium model.
+      - alert: ClaudeSingleUserSpike
+        expr: topk(1, sum by (user) (increase(claude_code_cost_usd_total[1h]))) > 50
+        for: 15m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "{{ $labels.user }} spent ${{ $value }} in one hour -- possible runaway loop"
+
+      # Premium-tier escalation should be rare and deliberate (routing policy §4).
+      - alert: ClaudeEscalationCircuitBreaker
+        expr: sum(increase(claude_code_session_count_total{model=~".*fable.*"}[24h])) > 5
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Escalation model used {{ $value }} times in 24h -- circuit breaker is 5"
+
+  - name: claude-efficiency
+    rules:
+      # A sudden drop almost always means volatile content entered the stable
+      # prefix: a timestamp, a session ID, or a nondeterministically ordered dict.
+      - alert: ClaudeCacheHitRatioLow
+        expr: |
+          sum(rate(claude_code_cache_read_tokens_total[1h]))
+          / sum(rate(claude_code_input_tokens_total[1h])) < 0.4
+        for: 1h
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Cache hit ratio {{ $value | humanizePercentage }} -- check for a volatile prefix"
+          runbook: "docs/policy/context-budget.md"
+
+      # Context ceilings from context-budget.md §4.
+      - alert: ClaudeContextBudgetExceeded
+        expr: histogram_quantile(0.95, sum by (le) (rate(claude_code_input_tokens_bucket[1h]))) > 200000
+        for: 30m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "p95 context is {{ $value | humanize }} tokens -- something is being ingested, not queried"
+
+  - name: northwind-aiops-outcomes
+    rules:
+      # The honest quality metric. If acceptance falls, the ROI case weakens
+      # regardless of what the cost panel says.
+      - alert: DiagnosisAcceptanceRateLow
+        expr: |
+          sum(rate(northwind_diagnosis_accepted_total[24h]))
+          / sum(rate(northwind_incidents_triaged_total[24h])) < 0.6
+        for: 6h
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Only {{ $value | humanizePercentage }} of diagnoses accepted -- re-run skill evals"

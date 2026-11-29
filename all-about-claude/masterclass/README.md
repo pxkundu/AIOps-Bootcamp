@@ -1,0 +1,229 @@
+# Claude Master Class for Enterprise AIOps
+
+> **4 weeks · 20 lab days · 1 production-shaped capstone**
+> Built on Anthropic's official open-source repositories and the Claude developer platform.
+
+---
+
+## 🎯 Who this is for
+
+| Role | What you get out of it |
+|---|---|
+| **SRE / On-call engineer** | Encode your runbooks as skills; get a first-pass diagnosis waiting for you when the pager goes off |
+| **Platform / DevEx engineer** | A governed Claude Code rollout: permissions, hooks, a private plugin marketplace, CI gates, cost telemetry |
+| **AIOps / ML engineer** | Agent architectures, memory, eval harnesses, and the shadow-to-production rollout ladder |
+| **Engineering leader / PM** | Cost attribution, ROI measurement, a defensible governance story, and a staged adoption plan |
+
+**Entry bar:** command line, Git, Docker Compose, and Python *or* TypeScript. No prior Claude experience assumed.
+
+---
+
+## 📐 The learning pattern
+
+Every one of the 20 days follows the same five-beat structure. The repetition is deliberate — once you internalise the rhythm you stop spending attention on *navigating* the material and spend it on the material itself.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  ① WHY IT MATTERS      ~10 min   The failure mode this day prevents  │
+│  ② CONCEPT BRIEF       ~30 min   The mental model + how it really    │
+│                                  works, with real repo references    │
+│  ③ GUIDED LAB          ~90 min   Hands on keyboard, against the      │
+│                                  Northwind stack                     │
+│  ④ ENTERPRISE HARDENING ~45 min  What breaks at 500 engineers, and   │
+│                                  the control that stops it           │
+│  ⑤ ARTIFACT + CHECKPOINT ~15 min A file you commit + "done when"     │
+└──────────────────────────────────────────────────────────────────────┘
+                        ≈ 3 hours per day
+```
+
+Beats ① and ② are reading. Beats ③ and ④ are the work. Beat ⑤ is what makes the day reviewable by someone who was not in the room.
+
+**Pacing options:**
+
+| Cadence | Shape | Good for |
+|---|---|---|
+| **Intensive** | 5 days/week × 3 hrs | Dedicated enablement sprint |
+| **Sustainable** | 3 days/week × 3 hrs (7 weeks) | Learning alongside on-call duties |
+| **Team cohort** | 1 day/week, mob-programmed (20 weeks) | Rolling it out across a platform team |
+
+---
+
+## 🚦 Build status
+
+Week 1 is complete and ready to run. Weeks 2–4 are outlined below and ship next.
+
+| Week | Status |
+|---|---|
+| **Week 1 — Foundations** | ✅ **Available** — 5 days + 8 lab assets |
+| Week 2 — Agent Skills | 🚧 Outlined, in development |
+| Week 3 — Plugins & MCP | 🚧 Outlined, in development |
+| Week 4 — Autonomous agents | 🚧 Outlined, in development |
+| Capstone | 🚧 Outlined, in development |
+
+The weekly outlines below are stable — topics, artifacts and anchor repositories are fixed,
+so you can plan a cohort around them. Only the day-level lab content is still being written.
+
+---
+
+## 🗓️ Curriculum map
+
+### Week 1 — Foundations & the agentic operating model
+> *You cannot govern what you do not understand. This week builds the mental model and the control plane.*
+
+| Day | Topic | Artifact |
+|---|---|---|
+| 1 | [The model landscape & routing economics](week-01-foundations/day-01-model-landscape.md) | `model-routing-policy.md` |
+| 2 | [Claude Code as a platform surface](week-01-foundations/day-02-claude-code-setup.md) | `CLAUDE.md` + `settings.json` |
+| 3 | [Context engineering at 1M tokens](week-01-foundations/day-03-context-engineering.md) | `context-budget.md` |
+| 4 | [Security, sandboxing & the permission model](week-01-foundations/day-04-security-sandboxing.md) | `permissions-policy.json` |
+| 5 | [Telemetry, cost attribution & ROI](week-01-foundations/day-05-telemetry-roi.md) | OTel + Grafana dashboard |
+
+**Anchor repos:** [`claude-code-playground`](https://github.com/anthropics/claude-code-playground), [`claude-code-monitoring-guide`](https://github.com/anthropics/claude-code-monitoring-guide), [`sandbox-runtime`](https://github.com/anthropics/sandbox-runtime)
+
+---
+
+### Week 2 — Agent Skills: your runbooks become code 🚧
+> *A skill is a markdown file that teaches Claude to do one job the way your team does it. This is the highest-leverage week in the program.*
+
+| Day | Topic | Artifact |
+|---|---|---|
+| 6 | Skill anatomy & the Agent Skills spec | First working `SKILL.md` |
+| 7 | Runbook → skill: the mining workflow | `sev-triage` skill + `STACK.md` |
+| 8 | Progressive disclosure, references & scripts | Refactored multi-file skill |
+| 9 | Document skills: postmortems & exec reporting | Auto-generated postmortem + XLSX |
+| 10 | Evaluating skills against ground truth | Eval harness + score report |
+
+**Anchor repos:** [`skills`](https://github.com/anthropics/skills), [`oncall-kit`](https://github.com/anthropics/oncall-kit), [`knowledge-work-plugins`](https://github.com/anthropics/knowledge-work-plugins)
+
+---
+
+### Week 3 — Plugins, MCP and the governed toolchain 🚧
+> *Skills teach Claude what to do. Plugins and MCP decide what it is allowed to touch, and distribute that decision to 180 engineers.*
+
+| Day | Topic | Artifact |
+|---|---|---|
+| 11 | Plugin anatomy: commands, agents, skills, hooks | `aiops-platform` plugin skeleton |
+| 12 | Hooks as policy enforcement | `hooks.json` + guard script |
+| 13 | MCP: connecting Claude to your real stack | `.mcp.json` + capability bindings |
+| 14 | Running a private enterprise marketplace | `marketplace.json` + review pipeline |
+| 15 | CI/CD gates: review, security, migration | GitHub Actions workflow |
+
+**Anchor repos:** [`claude-plugins-official`](https://github.com/anthropics/claude-plugins-official), [`claude-code-security-review`](https://github.com/anthropics/claude-code-security-review), [`knowledge-work-plugins`](https://github.com/anthropics/knowledge-work-plugins)
+
+---
+
+### Week 4 — Autonomous agents in production 🚧
+> *Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.*
+
+| Day | Topic | Artifact |
+|---|---|---|
+| 16 | The Agent SDK & the agent loop | Working single-agent loop |
+| 17 | Multi-agent incident command | Commander + investigator fan-out |
+| 18 | Memory: agents that learn from incidents | `lessons.md` loop + memory store |
+| 19 | Eval-driven agent development | Graded variant sweep |
+| 20 | Production rollout: shadow → gated → auto | Rollout plan + runbook |
+
+**Anchor repos:** [`claude-agent-sdk-python`](https://github.com/anthropics/claude-agent-sdk-python), [`launch-your-agent`](https://github.com/anthropics/launch-your-agent), [`claude-quickstarts`](https://github.com/anthropics/claude-quickstarts), [`cwc-workshops`](https://github.com/anthropics/cwc-workshops)
+
+---
+
+### Capstone 🚧
+**The Northwind Incident Commander** — assemble the 20 days into one system, prove it against a held-out incident corpus, and present the rollout case to a (simulated) change advisory board. Grading criteria are already defined in [`ASSESSMENT.md`](ASSESSMENT.md#the-capstone).
+
+---
+
+## 🧪 The through-line: one scenario, twenty days
+
+Every lab in this program runs against the same fictional company and the same five services. You are not context-switching between twenty unrelated toy problems — you are building one system, one day at a time.
+
+Read [`SCENARIO.md`](SCENARIO.md) before Day 1. It defines Northwind Commerce, its stack, its incident history, and its constraints.
+
+```mermaid
+flowchart TB
+    subgraph W1["Week 1 · Control plane"]
+        A["CLAUDE.md<br/>settings.json<br/>permissions"]
+        B["OTel → Prometheus<br/>→ Grafana"]
+    end
+    subgraph W2["Week 2 · Knowledge"]
+        C["sev-triage SKILL.md<br/>+ references/"]
+        D["Eval harness<br/>vs ground truth"]
+    end
+    subgraph W3["Week 3 · Distribution"]
+        E["aiops-platform<br/>plugin"]
+        F["Private marketplace<br/>+ CI gates"]
+    end
+    subgraph W4["Week 4 · Autonomy"]
+        G["Incident commander<br/>+ investigators"]
+        H["Shadow → gated<br/>→ auto-remediate"]
+    end
+    W1 --> W2 --> W3 --> W4 --> CAP["🏁 Capstone:<br/>Northwind Incident Commander"]
+
+    style CAP fill:#1a1a2e,color:#fff
+```
+
+---
+
+## ✅ How you know it worked
+
+By the end of Week 4 you should be able to walk into a change advisory board and answer all six of these without hedging:
+
+1. **Which model handles which workload, and why?** — backed by a routing policy with cost-per-outcome numbers, not preferences.
+2. **What is the agent allowed to touch?** — a permission policy and sandboxing posture you can hand to security.
+3. **Where does its knowledge come from?** — version-controlled skills, reviewed like code, mined from your own incident history.
+4. **How do you know it is right?** — an eval harness with a score against held-out ground truth.
+5. **What does it cost, and what does it save?** — a dashboard with cost per engineer, per model, per incident.
+6. **What happens when it is wrong?** — human-in-the-loop gates, a documented blast radius, and a rollback path.
+
+Full rubrics are in [`ASSESSMENT.md`](ASSESSMENT.md).
+
+---
+
+## 🧰 Non-negotiable principles
+
+These run through all four weeks. They come from how Anthropic's own reference implementations are built — notably `oncall-kit`, whose `CLAUDE.md` makes the same division of labour explicit.
+
+> **Propose, don't act.** The agent gathers evidence, forms a hypothesis, and proposes a fix. A human decides what to mitigate and when. Auto-remediation is earned per action type, never granted wholesale.
+
+> **Every claim carries a link.** A diagnosis that says "the database is slow" is worthless. One that says "p99 on `payment-service` rose to 4.2s at 14:03, [dashboard link], correlating with deploy `a3f91c` at 14:01, [commit link]" is actionable.
+
+> **Data before theory.** Pull the metrics and logs first, then form the hypothesis. The reverse order is how agents confabulate.
+
+> **Files over memory.** Durable state — policy, bindings, lessons — lives in version-controlled files, not in a context window that will be compacted away.
+
+> **Bind capabilities, not vendors.** Skills refer to "the metrics source", never "Datadog". One `STACK.md` maps capabilities to your real tools. Swap Datadog for Grafana and no skill changes.
+
+---
+
+## 📂 Folder structure
+
+```
+masterclass/
+├── README.md                       ← you are here
+├── SETUP.md                        ← Week 0 preflight
+├── SCENARIO.md                     ← Northwind Commerce: the company, stack, incidents
+├── ASSESSMENT.md                   ← rubrics, checkpoints, certification criteria
+└── week-01-foundations/            ✅ available
+    ├── README.md
+    ├── day-01-model-landscape.md
+    ├── day-02-claude-code-setup.md
+    ├── day-03-context-engineering.md
+    ├── day-04-security-sandboxing.md
+    ├── day-05-telemetry-roi.md
+    └── lab-assets/
+        ├── CLAUDE.md                       golden-path agent directives
+        ├── settings.json                   permissions + model roles + telemetry
+        ├── model-routing-policy.md         Day 1 artifact template
+        ├── context-budget.md               Day 3 artifact template
+        ├── otel-collector-config.yaml      Day 5 pipeline
+        ├── prometheus-claude.yml           Day 5 scrape jobs
+        ├── alerts-claude.yml               Day 5 cost + efficiency alerts
+        └── docker-compose.yml              Day 5 stack
+
+   week-02-skills/ · week-03-plugins-mcp/ · week-04-agents/ · capstone/   🚧 next
+```
+
+---
+
+<p align="center">
+  <a href="../README.md">⬅️ All About Claude</a> | <strong>Master Class</strong> | <a href="SETUP.md">Week 0: Setup ➡️</a>
+</p>

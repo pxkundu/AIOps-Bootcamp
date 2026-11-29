@@ -1,215 +1,111 @@
-# Claude in the Enterprise: CLI, Use Cases, and Integration
+<h1 align="center">🧠 All About Claude</h1>
 
-Welcome to the comprehensive guide on leveraging Claude (and the Claude CLI) within enterprise environments. This document covers its capabilities, architectural integration patterns, and concrete configuration examples for top enterprise platforms.
+<p align="center">
+  <strong>The Claude Master Class for Enterprise AIOps</strong><br/>
+  <em>Four weeks from "I use Claude in a chat box" to "Claude runs inside our incident lifecycle, under governance."</em>
+</p>
 
-## 1. Introduction to Claude CLI
-
-The Claude CLI is a command-line interface that allows developers and system administrators to interact directly with Anthropic's Claude models from their terminals. It bridges the gap between powerful LLM capabilities and traditional shell-based workflows.
-
-**Key Features:**
-- **Piping Support:** Read from `stdin` and write to `stdout`, making it composable with standard Unix tools like `grep`, `awk`, `cat`, or `jq`.
-- **Local Context:** Can easily digest local files, logs, or directories as context to provide accurate, codebase-specific answers.
-- **Automation Ready:** Designed to be incorporated into bash scripts, cron jobs, and CI/CD pipelines to replace mundane manual analysis tasks.
-
-## 2. Key Enterprise Use Cases
-
-- **Automated Infrastructure as Code (IaC) Review:** Scanning Terraform or CloudFormation scripts against internal security and compliance guidelines before deployment.
-- **Intelligent Log Analysis:** Piping massive, obfuscated access or error logs into Claude to extract anomalies, identify root causes, or summarize incidents.
-- **Documentation Generation:** Automatically reading codebase directories to generate or update `README.md` files, or generating dynamic architecture diagrams (using Mermaid).
-- **Incident Response (ChatOps):** Serving as a backend for Ops teams to query internal runbooks, assess alert priority, and propose remediation steps based on real-time datastreams.
-- **Data Transformation:** Converting JSON payloads to YAML, extracting specific fields from unstructured text, or generating boilerplate mock data for testing.
-
-## 3. Enterprise Integration Architecture
-
-Integrating Claude into an enterprise system requires careful consideration of security, latency, and reliability.
-
-### Architectural Paradigms
-- **API Gateway Wrapper:** Instead of applications calling Anthropic directly, all internal traffic routes through an internal API Gateway (e.g., AWS API Gateway, Kong). This allows for centralized rate limiting, API key rotation, cost-tracking per department, and audit logging.
-- **Asynchronous Event-Driven:** For heavy tasks (like parsing thousands of Jira tickets), applications drop messages into a queue (Kafka/SQS). A worker service consumes the queue, interacts with Claude, and writes the result back to a database or message bus.
-- **CI/CD Integration:** Claude CLI runs as a step in Git pipelines to enforce merge criteria, sanitize code, or generate release notes.
-
-### Security and Data Privacy
-- **PII Stripping:** A middleware layer must exist before the Claude API call to redact Personal Identifiable Information (PII), Protected Health Information (PHI), or secrets using tools like AWS Macie or open-source NLP redaction models.
-- **VPC Endpoints:** Depending on the cloud provider, utilizing private networking routing to reach API endpoints without traversing the public internet, ensuring compliance with strict firewall rules.
+<p align="center">
+  <img src="https://img.shields.io/badge/Duration-4_Weeks-6c5ce7?style=flat-square" alt="4 Weeks" />
+  <img src="https://img.shields.io/badge/Format-Lab_Driven-4ECDC4?style=flat-square" alt="Lab Driven" />
+  <img src="https://img.shields.io/badge/Source_Repos-Anthropic_Official-FF6B6B?style=flat-square" alt="Anthropic Repos" />
+  <img src="https://img.shields.io/badge/Audience-SRE_%7C_Platform_%7C_AIOps-FFE66D?style=flat-square" alt="Audience" />
+</p>
 
 ---
 
-## 4. Top 5 Enterprise Integration Configurations
+## What this folder is
 
-Below are actionable configuration examples for integrating Claude across the modern enterprise stack.
+Most Claude training teaches you to write better prompts. That is table stakes and it does not survive contact with an enterprise. The hard problems are the ones that show up *after* the demo works: how do you stop an agent from running `terraform destroy`, how do you prove it saved money, how do you encode a 40-page runbook so the agent actually follows it at 3 AM, and how do you roll it into an on-call rotation without betting the quarter on it.
 
-### 1. GitHub Actions (Automated PR Review)
-Use Claude to automatically review Pull Requests for code quality, security flaws, and style.
+This folder answers those questions. It is built on **Anthropic's own open-source repositories** — not blog summaries of them — and every lab produces an artifact you can commit to a real platform repo.
 
-**File:** `.github/workflows/claude-pr-review.yml`
-```yaml
-name: Claude PR Review
-on:
-  pull_request:
-    types: [opened, synchronize]
+---
 
-jobs:
-  review:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-          
-      - name: Get changed files
-        id: files
-        run: |
-          git diff --name-only origin/${{ github.base_ref }} HEAD > changes.txt
-          
-      - name: Run Claude CLI Review
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          cat changes.txt | xargs cat | claude "Review this code for security vulnerabilities and performance bottlenecks. Output as a markdown checklist." > review.md
-          
-      - name: Comment PR
-        uses: actions/github-script@v6
-        with:
-          script: |
-            const fs = require('fs');
-            const review = fs.readFileSync('review.md', 'utf8');
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: review
-            })
+## 📚 Start here
+
+| If you want to… | Go to |
+|---|---|
+| **Take the 4-week program** | [`masterclass/`](masterclass/) ← **the main content** |
+| Check you have the prerequisites | [`masterclass/SETUP.md`](masterclass/SETUP.md) |
+| Understand the company you'll be working for | [`masterclass/SCENARIO.md`](masterclass/SCENARIO.md) |
+| See how you'll be graded | [`masterclass/ASSESSMENT.md`](masterclass/ASSESSMENT.md) |
+| Understand `SKILL.md` / `CLAUDE.md` as a concept | [`all-about-skills.md`](all-about-skills.md) |
+| Copy integration configs (GitHub Actions, Slack, Datadog, Jira, AWS) | [`enterprise-integration-patterns.md`](enterprise-integration-patterns.md) |
+| Browse the verified repo and docs index | [`resources.md`](resources.md) |
+
+---
+
+## 🗺️ The four weeks at a glance
+
+```mermaid
+flowchart LR
+    W1["<b>Week 1</b><br/>Foundations &<br/>Operating Model"] --> W2["<b>Week 2</b><br/>Agent Skills:<br/>Runbooks as Code"]
+    W2 --> W3["<b>Week 3</b><br/>Plugins, MCP<br/>& Governance"]
+    W3 --> W4["<b>Week 4</b><br/>Autonomous Agents<br/>in Production"]
+    W4 --> C["<b>Capstone</b><br/>Incident Commander<br/>+ Rollout Plan"]
+
+    style W1 fill:#6c5ce7,color:#fff
+    style W2 fill:#4ECDC4,color:#000
+    style W3 fill:#FF6B6B,color:#fff
+    style W4 fill:#FFE66D,color:#000
+    style C fill:#1a1a2e,color:#fff
 ```
 
-### 2. Slack (Incident Response ChatOps)
-An abstraction of a Slack App manifest that routes queries to an AWS Lambda function running the Claude SDK.
+| Week | Theme | You end the week holding | Status |
+|---|---|---|---|
+| **1** | [Foundations & the agentic operating model](masterclass/week-01-foundations/) | A governed Claude Code setup: `CLAUDE.md`, `settings.json`, permission policy, and a Grafana dashboard showing cost per engineer | ✅ **Available** |
+| **2** | Agent Skills — runbooks as code | A `sev-triage` skill pack that diagnoses incidents on the bootcamp's five services, with an eval harness that scores it | 🚧 Next |
+| **3** | Plugins, MCP and the governed toolchain | A private enterprise plugin marketplace, policy-enforcing hooks, and CI gates that block unsafe merges | 🚧 Next |
+| **4** | Autonomous agents in production | A multi-agent incident commander with memory, evals, and a shadow-mode rollout plan | 🚧 Next |
 
-**File:** `slack-app-manifest.json`
-```json
-{
-  "display_information": {
-    "name": "ClaudeOps",
-    "description": "Enterprise Incident Summarization & Runbook Assistant"
-  },
-  "features": {
-    "app_home": {
-      "home_tab_enabled": true,
-      "messages_tab_enabled": true
-    },
-    "bot_user": {
-      "display_name": "ClaudeOps",
-      "always_online": true
-    }
-  },
-  "oauth_config": {
-    "scopes": {
-      "bot": [
-        "app_mentions:read",
-        "chat:write",
-        "channels:history",
-        "log:read"
-      ]
-    }
-  },
-  "settings": {
-    "event_subscriptions": {
-      "request_url": "https://api.your-enterprise.com/webhooks/slack/claude",
-      "bot_events": ["app_mention", "message.channels"]
-    }
-  }
-}
+> Week 1 is complete: five lab days plus eight copy-pasteable lab assets. The outlines, scenario, and grading rubrics for all four weeks are already written, so a cohort can be planned end-to-end today.
+
+---
+
+## 🧩 What makes this different
+
+**It is grounded in real repositories.** Every file path, manifest schema, and frontmatter field in these labs was read from Anthropic's public repos, not reconstructed from memory. When a lab says `plugins/hookify/hooks/hooks.json` looks like *X*, that is because it does.
+
+**It reuses the bootcamp's own stack.** You are not deploying a toy. Weeks 1 and 2 of the AIOps Bootcamp already stand up Prometheus, Grafana, Loki and five instrumented microservices (`api-gateway`, `order-service`, `payment-service`, `user-service`, `inventory-service`). The Claude Master Class layers agents on top of *that* — the same metrics, the same alerts, the same failure modes.
+
+**Every lab ends in a commit, not a feeling.** Each day names the exact artifact you produce and the "done when" criteria that make it reviewable by a peer.
+
+**It takes governance as seriously as capability.** Permission policy, sandboxing, audit trails, cost attribution, and human-in-the-loop gates are not an appendix. They are woven through every week, because that is the difference between a demo and something your CISO will sign off on.
+
+---
+
+## ⚡ Quick start
+
+```bash
+# 1. Confirm your environment
+cd masterclass && cat SETUP.md
+
+# 2. Install Claude Code
+npm install -g @anthropic-ai/claude-code
+claude --version
+
+# 3. Clone the source repos the labs reference
+mkdir -p ~/claude-masterclass-repos && cd ~/claude-masterclass-repos
+for r in skills claude-plugins-official knowledge-work-plugins \
+         launch-your-agent claude-quickstarts claude-code-playground oncall-kit; do
+  git clone --depth 1 "https://github.com/anthropics/$r.git"
+done
+
+# 4. Start Week 1, Day 1
+cd - && open week-01-foundations/day-01-model-landscape.md
 ```
 
-### 3. Datadog (Alert Enrichment Webhook)
-Configure Datadog to send triggered alerts to a webhook where Claude analyzes the payload and suggests remediation steps.
+---
 
-**File:** `datadog-webhook-payload.json`
-```json
-{
-  "name": "Claude-Alert-Enrichment",
-  "url": "https://internal-api.enterprise.com/claude/alerts",
-  "payload": "{ \"alert_id\": \"$ALERT_ID\", \"title\": \"$EVENT_TITLE\", \"message\": \"$TEXT_ONLY_MSG\", \"metric\": \"$METRIC_NAMESPACE\", \"threshold\": \"$ALERT_STATUS\" }",
-  "custom_headers": "Authorization: Bearer <internal_token>\nContent-Type: application/json"
-}
-```
-*The receiving HTTP service parses `$TEXT_ONLY_MSG`, feeds it to Claude alongside the relevant service Runbook, and updates the incident ticket with the likely root cause.*
+## 🧭 Prerequisites
 
-### 4. Jira (Automated Ticket Triaging)
-A JSON configuration for an Automation Rule in Jira that triggers on issue creation.
+You should be comfortable with the command line, Git, Docker Compose, and at least one of Python or TypeScript. You do **not** need prior Claude experience — Week 1 Day 1 starts from the model lineup.
 
-**File:** `jira-automation-rule.json`
-```json
-{
-  "trigger": {
-    "type": "issue.created"
-  },
-  "conditions": [
-    {
-      "type": "issue.field.changed",
-      "field": "description"
-    }
-  ],
-  "actions": [
-    {
-      "type": "webhooks.invoke",
-      "url": "https://api.internal-enterprise.com/claude/triage",
-      "headers": {
-        "Authorization": "Bearer ${SECRETS.JIRA_API_GATEWAY_TOKEN}"
-      },
-      "body": {
-        "issueKey": "${issue.key}",
-        "summary": "${issue.summary}",
-        "description": "${issue.description}"
-      }
-    }
-  ]
-}
-```
-*The endpoint uses Claude to categorize the ticket (bug, feature, tech debt), assess severity based on tone and keywords, and auto-assigns it to the correct team's backlog.*
+If you have already completed **Weeks 1–2 of the AIOps Bootcamp**, your Prometheus/Grafana stack is the lab environment for this master class and you can skip the environment section of `SETUP.md`.
 
-### 5. AWS API Gateway / Lambda (Internal Enterprise API Wrapper)
-A sample AWS SAM (Serverless Application Model) configuration deploying an internal endpoint that wraps the Claude API, enforcing enterprise networking rules and Secrets Manager integration.
+---
 
-**File:** `template.yaml`
-```yaml
-AWSTemplateFormatVersion: '2010-09-09'
-Transform: AWS::Serverless-2016-10-31
-
-Resources:
-  ClaudeProxyFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/
-      Handler: app.lambda_handler
-      Runtime: python3.11
-      Timeout: 60
-      Environment:
-        Variables:
-          ANTHROPIC_API_KEY: '{{resolve:secretsmanager:prod/anthropic/api_key}}'
-      Events:
-        ClaudeApi:
-          Type: Api
-          Properties:
-            Path: /v1/chat
-            Method: post
-      VpcConfig:
-        SecurityGroupIds:
-          - sg-0123456789abcdef0
-        SubnetIds:
-          - subnet-0123456789abcdef0
-          - subnet-0abcdef0123456789
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action:
-                - logs:CreateLogGroup
-                - logs:CreateLogStream
-                - logs:PutLogEvents
-              Resource: "*"
-
-Outputs:
-  ClaudeProxyApi:
-    Description: "API Gateway endpoint URL for Prod environment for Claude Proxy execution"
-    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/v1/chat/"
-```
+<p align="center">
+  <a href="../README.md">⬅️ Back: AIOps Bootcamp</a> | <strong>All About Claude</strong> | <a href="masterclass/README.md">Start the Master Class ➡️</a>
+</p>

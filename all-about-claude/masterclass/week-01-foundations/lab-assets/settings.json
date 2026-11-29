@@ -1,0 +1,115 @@
+{
+  "$comment": [
+    "Day 4 reference .claude/settings.json for the Northwind AIOps agent.",
+    "Posture: read anything in scope, write only inside the workspace, mutate nothing.",
+    "Deny rules win over allow rules. Verb-level granularity is deliberate --",
+    "Bash(kubectl get:*) and Bash(kubectl delete:*) are different permissions.",
+    "Strip the $comment keys before use if your validator is strict."
+  ],
+
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+
+      "Bash(git status)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git blame:*)",
+
+      "Bash(pnpm install:*)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm lint:*)",
+      "Bash(pnpm typecheck:*)",
+      "Bash(uv run pytest:*)",
+      "Bash(uv run ruff:*)",
+      "Bash(./gradlew test:*)",
+
+      "Bash(kubectl get:*)",
+      "Bash(kubectl describe:*)",
+      "Bash(kubectl logs:*)",
+      "Bash(kubectl top:*)",
+
+      "Bash(terraform fmt:*)",
+      "Bash(terraform validate:*)",
+      "Bash(terraform plan:*)",
+
+      "Bash(curl -sG http://localhost:9090/api/v1/*)",
+      "Bash(promtool:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh run view:*)",
+      "Bash(jq:*)"
+    ],
+
+    "deny": [
+      "Bash(kubectl delete:*)",
+      "Bash(kubectl rollout:*)",
+      "Bash(kubectl scale:*)",
+      "Bash(kubectl apply:*)",
+      "Bash(kubectl edit:*)",
+      "Bash(kubectl exec:*)",
+      "Bash(kubectl cp:*)",
+      "Bash(kubectl port-forward:*)",
+
+      "Bash(terraform apply:*)",
+      "Bash(terraform destroy:*)",
+      "Bash(terraform import:*)",
+      "Bash(terraform state:*)",
+
+      "Bash(aws:*)",
+      "Bash(gcloud:*)",
+      "Bash(az:*)",
+      "Bash(argocd app sync:*)",
+      "Bash(argocd app delete:*)",
+
+      "Bash(psql:*)",
+      "Bash(mysql:*)",
+      "Bash(redis-cli:*)",
+      "Bash(mongosh:*)",
+
+      "Bash(rm -rf:*)",
+      "Bash(chmod 777:*)",
+      "Bash(curl:* | sh)",
+      "Bash(curl:* | bash)",
+      "Bash(wget:* | sh)",
+
+      "Bash(git push:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean -fdx:*)",
+
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/id_rsa*)",
+      "Read(**/.aws/credentials)",
+      "Read(**/.kube/config)",
+      "Read(**/terraform.tfstate*)",
+
+      "Write(./.env)",
+      "Write(./secrets/**)",
+      "Write(/etc/**)",
+      "Write(~/.ssh/**)"
+    ]
+  },
+
+  "env": {
+    "NORTHWIND_ENV": "development",
+
+    "TRIAGE_MODEL": "claude-opus-5-5",
+    "CLASSIFIER_MODEL": "claude-haiku-5-5",
+    "SUMMARY_MODEL": "claude-sonnet-5-5",
+    "ESCALATION_MODEL": "claude-fable-5-2",
+
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4317",
+    "OTEL_RESOURCE_ATTRIBUTES": "team=platform,cost_center=CC-0001,env=dev"
+  }
+}
