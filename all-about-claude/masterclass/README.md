@@ -50,13 +50,13 @@ Beats ① and ② are reading. Beats ③ and ④ are the work. Beat ⑤ is what 
 
 ## 🚦 Build status
 
-Weeks 1 and 2 are complete and ready to run. Weeks 3–4 are outlined below and ship next.
+Weeks 1–3 are complete and ready to run. Week 4 is outlined below and ships next.
 
 | Week | Status |
 |---|---|
 | **Week 1 — Foundations** | ✅ **Available** — 5 days + 8 lab assets |
 | **Week 2 — Agent Skills** | ✅ **Available** — 5 days + a working skill pack |
-| Week 3 — Plugins & MCP | 🚧 Outlined, in development |
+| **Week 3 — Plugins & MCP** | ✅ **Available** — 5 days + a tested plugin, hooks and CI gates |
 | Week 4 — Autonomous agents | 🚧 Outlined, in development |
 | Capstone | 🚧 Outlined, in development |
 
@@ -97,16 +97,16 @@ so you can plan a cohort around them. Only the day-level lab content is still be
 
 ---
 
-### Week 3 — Plugins, MCP and the governed toolchain 🚧
+### [Week 3 — Plugins, MCP and the governed toolchain](week-03-plugins-mcp/) ✅
 > *Skills teach Claude what to do. Plugins and MCP decide what it is allowed to touch, and distribute that decision to 180 engineers.*
 
 | Day | Topic | Artifact |
 |---|---|---|
-| 11 | Plugin anatomy: commands, agents, skills, hooks | `aiops-platform` plugin skeleton |
-| 12 | Hooks as policy enforcement | `hooks.json` + guard script |
-| 13 | MCP: connecting Claude to your real stack | `.mcp.json` + capability bindings |
-| 14 | Running a private enterprise marketplace | `marketplace.json` + review pipeline |
-| 15 | CI/CD gates: review, security, migration | GitHub Actions workflow |
+| 11 | [Plugin anatomy: commands, agents, skills, hooks](week-03-plugins-mcp/day-11-plugin-anatomy.md) | `nw-aiops` plugin skeleton |
+| 12 | [Hooks as policy enforcement](week-03-plugins-mcp/day-12-hooks-policy.md) | `hooks.json` + guard scripts + red-team log |
+| 13 | [MCP: connecting Claude to your real stack](week-03-plugins-mcp/day-13-mcp-integration.md) | `.mcp.json` + bound capabilities |
+| 14 | [Running a private enterprise marketplace](week-03-plugins-mcp/day-14-private-marketplace.md) | SHA-pinned `marketplace.json` + admission policy |
+| 15 | [CI/CD gates: review, security, validation](week-03-plugins-mcp/day-15-cicd-gates.md) | Four GitHub Actions gates |
 
 **Anchor repos:** [`claude-plugins-official`](https://github.com/anthropics/claude-plugins-official), [`claude-code-security-review`](https://github.com/anthropics/claude-code-security-review), [`knowledge-work-plugins`](https://github.com/anthropics/knowledge-work-plugins)
 
@@ -232,7 +232,18 @@ masterclass/
             ├── assets/                     postmortem template
             └── scripts/
 
-   week-03-plugins-mcp/ · week-04-agents/ · capstone/   🚧 next
+   week-03-plugins-mcp/                     ✅ 5 lab days + tested plugin
+   └── lab-assets/
+       ├── nw-aiops/
+       │   ├── .claude-plugin/plugin.json   manifest + userConfig for tokens
+       │   └── hooks/                       4 gated hooks, 24 assertions green
+       ├── mcp.json                         capability bindings, no credentials
+       ├── settings-permissions.json        tool allowlist + 4-layer model
+       ├── mcp-servers/prometheus_mcp.py    stdlib-only read-only MCP server
+       ├── marketplace/                     SHA-pinned catalog + admission policy
+       └── ci/                              skill validator, hook tests, filtering
+
+   week-04-agents/ · capstone/              🚧 next
 ```
 
 ---

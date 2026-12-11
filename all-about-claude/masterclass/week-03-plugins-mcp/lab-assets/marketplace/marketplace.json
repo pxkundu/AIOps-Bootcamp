@@ -1,0 +1,54 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "northwind",
+  "description": "Northwind Commerce internal Claude Code plugins. Every entry is pinned to a commit SHA and reviewed against .github/policy/ before listing.",
+  "owner": {
+    "name": "Northwind Platform Engineering",
+    "email": "platform@northwind.example"
+  },
+  "plugins": [
+    {
+      "name": "nw-aiops",
+      "description": "Incident triage and postmortem generation for the Northwind platform. Read-only connections to metrics, logs, deploys, pager and incidents. Policy hooks enforce the propose-never-act boundary and redact cardholder data before it enters context. Hooks are gated to projects containing STACK.md and make no outbound network calls.",
+      "author": { "name": "Northwind Platform Engineering" },
+      "category": "operations",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/northwind/aiops-plugin.git",
+        "path": "plugins/nw-aiops",
+        "ref": "v0.1.0",
+        "sha": "0000000000000000000000000000000000000000"
+      },
+      "homepage": "https://wiki.northwind.example/aiops"
+    },
+    {
+      "name": "nw-capacity",
+      "description": "Capacity planning and cost reporting across the Northwind fleet. Reads metrics and cloud billing data; produces XLSX forecasts. Read-only; registers no hooks.",
+      "author": { "name": "Northwind Platform Engineering" },
+      "category": "operations",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/northwind/aiops-plugin.git",
+        "path": "plugins/nw-capacity",
+        "ref": "v0.2.1",
+        "sha": "0000000000000000000000000000000000000000"
+      }
+    }
+  ],
+
+  "$notes": [
+    "SHA PINNING IS THE SECURITY CONTROL. Both `ref` and `sha` are present and",
+    "that is not redundancy. A tag is a moving pointer -- v0.1.0 can be",
+    "force-pushed to different code tomorrow, by the maintainer or by anyone who",
+    "compromises the account, and every engineer picks it up on next install. A",
+    "SHA is content-addressed and cannot be changed to mean something else. With",
+    "a SHA pin, a compromised upstream cannot reach the fleet without someone",
+    "editing THIS file -- which is a reviewable PR in a repo you control.",
+    "",
+    "Replace the placeholder SHAs with real ones: git rev-parse HEAD",
+    "",
+    "A `renames` map (see claude-plugins-official) lets you rename a plugin",
+    "without breaking existing installs. Add one before your first rename, not",
+    "after."
+  ]
+}

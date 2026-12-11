@@ -1,0 +1,79 @@
+{
+  "$comment": "Day 13 artifact. ALLOWLIST, not denylist: a denylist is a promise to enumerate every dangerous tool a server might ever add, and servers add tools in minor versions. The deny list below is kept anyway because it documents INTENT -- a future maintainer learns that flag writes are forbidden on purpose, not forgotten.",
+
+  "permissions": {
+    "allow": [
+      "mcp__northwind-metrics__query",
+      "mcp__northwind-metrics__query_range",
+      "mcp__northwind-metrics__list_series",
+
+      "mcp__northwind-logs__search",
+      "mcp__northwind-logs__list_labels",
+
+      "mcp__northwind-deploys__list_syncs",
+      "mcp__northwind-deploys__get_app",
+      "mcp__northwind-deploys__get_history",
+
+      "mcp__northwind-pager__list_incidents",
+      "mcp__northwind-pager__get_incident",
+
+      "mcp__github__get_file_contents",
+      "mcp__github__list_commits",
+      "mcp__github__get_pull_request",
+
+      "Read",
+      "Grep",
+      "Glob",
+      "Bash(kubectl get *)",
+      "Bash(kubectl logs *)",
+      "Bash(kubectl describe *)",
+      "Bash(kubectl top *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)"
+    ],
+
+    "deny": [
+      "mcp__northwind-deploys__sync",
+      "mcp__northwind-deploys__rollback",
+      "mcp__northwind-deploys__delete",
+      "mcp__northwind-deploys__terminate_operation",
+
+      "mcp__northwind-flags__*",
+
+      "mcp__northwind-pager__create_incident",
+      "mcp__northwind-pager__resolve_incident",
+      "mcp__northwind-pager__acknowledge",
+
+      "mcp__github__create_pull_request",
+      "mcp__github__merge_pull_request",
+      "mcp__github__create_or_update_file",
+
+      "mcp__slack__post_message",
+
+      "Bash(kubectl apply *)",
+      "Bash(kubectl delete *)",
+      "Bash(kubectl scale *)",
+      "Bash(kubectl rollout *)",
+      "Bash(kubectl patch *)",
+      "Bash(kubectl exec *)",
+      "Bash(kubectl port-forward *)",
+
+      "Read(./.env)",
+      "Read(./**/*.pem)",
+      "Read(~/.aws/**)",
+      "Read(~/.ssh/**)"
+    ]
+  },
+
+  "$layers": [
+    "This file is layer 2 of 4. The others:",
+    "  1. CREDENTIAL SCOPE  -- the token cannot write, so the server cannot.",
+    "                          Scope this FIRST; it is the only layer that holds",
+    "                          if everything above it is misconfigured.",
+    "  2. PERMISSIONS       -- this file. Claude cannot call write tools.",
+    "  3. HOOKS             -- conditional logic permissions cannot express.",
+    "                          See plugins/nw-aiops/hooks/.",
+    "  4. SANDBOXING        -- OS-level containment for whatever gets past 1-3."
+  ]
+}

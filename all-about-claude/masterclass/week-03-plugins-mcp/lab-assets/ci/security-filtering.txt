@@ -1,0 +1,122 @@
+Custom false-positive filtering instructions for the Northwind platform.
+
+Passed to anthropics/claude-code-security-review via
+`false-positive-filtering-instructions`.
+
+The purpose of this file is PRECISION. An automated reviewer that flags
+everything gets disabled -- not formally, but by someone adding
+continue-on-error during a release crunch. Better to miss some theoretical
+issues than to flood the report and lose the gate entirely.
+
+Treat every dismissed finding as a bug in THIS FILE. Add a PRECEDENTS entry
+explaining why, so the reviewer never rediscovers it.
+
+
+=============================================================================
+1. HARD EXCLUSIONS -- never report these
+=============================================================================
+
+- Rate limiting on internal-only endpoints. All external ingress passes through
+  the API gateway, which enforces rate limits centrally.
+
+- Missing HTTPS on localhost or 127.0.0.1 bindings in docker-compose files,
+  Makefiles, or local development scripts.
+
+- Denial-of-service via resource exhaustion in code paths running under
+  Kubernetes resource limits. Limits are set cluster-wide by admission policy.
+
+- Hardcoded credentials in files under test-fixtures/, examples/, or any path
+  matching *_test.go, *.test.ts, test_*.py. These are synthetic by convention
+  and the convention is enforced in review.
+
+- Missing CSRF protection on endpoints that accept only Bearer tokens and
+  reject cookie authentication.
+
+- SQL injection warnings on queries built with the repository layer's
+  parameterised query builder (internal/db/query.go). It parameterises by
+  construction; string concatenation there is building the query SHAPE, not
+  interpolating values.
+
+- Verbose error messages in code paths behind the internal-only admin gateway,
+  which is not routable from the public internet.
+
+
+=============================================================================
+2. SIGNAL QUALITY CRITERIA -- questions that decide whether a finding is real
+=============================================================================
+
+Before reporting, answer each of these. If the answer to any is "no," do not
+report the finding.
+
+- Is the input actually reachable from an untrusted source, or only from
+  another internal service behind mTLS?
+
+- Does the finding survive the gateway's input validation layer? The gateway
+  rejects malformed JSON, enforces a schema per route, and strips unknown
+  fields before anything reaches a service.
+
+- Would a security engineer confidently raise this in a PR review, or is it a
+  theoretical concern that depends on three other controls also failing?
+
+- Is the vulnerable code actually in the diff, or is it pre-existing context
+  that happens to appear in the changed file?
+
+- For a secrets finding: is this a real credential, or a reference to a secret
+  NAME that External Secrets Operator resolves at runtime?
+
+
+=============================================================================
+3. PRECEDENTS -- Northwind architecture the reviewer should know
+=============================================================================
+
+AUTHENTICATION
+  Handled exclusively by the API gateway via AWS Cognito. Services trust the
+  forwarded X-Northwind-Identity header and do NOT re-validate the JWT. This
+  is intentional: the header is stripped and re-set at the gateway, and
+  services are not routable from outside the mesh. Do not report "missing
+  authentication" on a service handler.
+
+AUTHORIZATION
+  Per-service, NOT at the gateway. The gateway authenticates; the service
+  authorizes. A handler that checks identity but not permission IS a real
+  finding -- report it. This is the most common real vulnerability class here.
+
+SECRETS
+  Supplied by External Secrets Operator from AWS Secrets Manager. A reference
+  to a secret name in a Kubernetes manifest or Helm values file is not a
+  leaked credential. An actual value matching a known credential format is.
+
+PCI SCOPE
+  payment-service runs in a PCI-scoped namespace with restricted egress and
+  its own log pipeline. Findings in payment-service are escalated one severity
+  level. Any finding involving cardholder data handling is HIGH minimum.
+
+DATABASE ACCESS
+  All services use the repository layer in internal/db/. Direct database/sql
+  usage outside that package is itself a finding -- report it, because it
+  bypasses both query parameterisation and the audit log.
+
+SERVICE-TO-SERVICE
+  mTLS enforced by the service mesh. A service-to-service call without
+  explicit auth headers is normal and not a finding.
+
+RATE LIMITS AND QUOTAS
+  Enforced at the gateway (per-API-key) and by Kubernetes resource limits
+  (per-pod). Application-level rate limiting is deliberately absent.
+
+LOGGING
+  Structured logs via internal/log, which redacts fields tagged `sensitive` at
+  serialisation time. Logging a struct containing a tagged field is safe.
+  Logging a raw string built by interpolating that field is NOT -- report it.
+
+
+=============================================================================
+MAINTENANCE
+=============================================================================
+
+Review quarterly with @northwind/security. An exclusion that was true in
+January can be false in June, and an exclusion nobody revisits is a blind spot
+with a changelog entry.
+
+Every entry here should name WHY, not just WHAT. The reason is what lets the
+next reviewer decide whether it still holds.

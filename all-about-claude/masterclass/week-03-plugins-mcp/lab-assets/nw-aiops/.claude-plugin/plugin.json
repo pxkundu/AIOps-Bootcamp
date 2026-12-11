@@ -1,0 +1,50 @@
+{
+  "name": "nw-aiops",
+  "displayName": "Northwind AIOps",
+  "version": "0.1.0",
+  "description": "Incident triage and postmortem generation for the Northwind platform. Bundles the sev-triage and nw-postmortem skills, read-only MCP connections to metrics, logs, deploys, pager and incidents, and policy hooks that enforce the propose-never-act boundary and redact cardholder data before it enters context. Hooks are gated to projects containing STACK.md and make no outbound network calls.",
+  "author": {
+    "name": "Northwind Platform Engineering",
+    "email": "platform@northwind.example"
+  },
+  "homepage": "https://wiki.northwind.example/aiops",
+  "repository": "https://github.com/northwind/aiops-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["aiops", "incident-response", "sre", "observability"],
+  "hooks": "./hooks/hooks.json",
+  "userConfig": {
+    "metrics_url": {
+      "type": "string",
+      "title": "Prometheus base URL",
+      "description": "Base URL of your Prometheus instance, e.g. https://prometheus.northwind.internal"
+    },
+    "metrics_token": {
+      "type": "string",
+      "title": "Metrics read-only token",
+      "description": "Read-only API token. This plugin never performs writes to any monitored system.",
+      "sensitive": true
+    },
+    "logs_url": {
+      "type": "string",
+      "title": "Loki base URL",
+      "description": "Base URL of your Loki instance, e.g. https://loki.northwind.internal"
+    },
+    "logs_token": {
+      "type": "string",
+      "title": "Logs read-only token",
+      "description": "Read-only token. Must exclude PCI-scoped indices at the tenant level.",
+      "sensitive": true
+    },
+    "deploys_url": {
+      "type": "string",
+      "title": "ArgoCD base URL",
+      "description": "Base URL of your ArgoCD instance"
+    },
+    "deploys_token": {
+      "type": "string",
+      "title": "ArgoCD read-only token",
+      "description": "Token scoped to applications:get only. Sync and rollback are denied by the permission policy.",
+      "sensitive": true
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "northwind-metrics": {
+    "type": "http",
+    "url": "${NW_PROMETHEUS_URL}/mcp",
+    "headers": {
+      "Authorization": "Bearer ${NW_PROM_TOKEN}"
+    }
+  },
+
+  "northwind-logs": {
+    "type": "stdio",
+    "command": "python3",
+    "args": ["${CLAUDE_PLUGIN_ROOT}/servers/loki_mcp.py"],
+    "env": {
+      "LOKI_URL": "${NW_LOKI_URL}",
+      "LOKI_TOKEN": "${NW_LOKI_TOKEN}",
+      "EXCLUDE_LABELS": "service=payment-service-pci",
+      "MAX_LINES": "500"
+    }
+  },
+
+  "northwind-deploys": {
+    "type": "http",
+    "url": "${NW_ARGOCD_URL}/api/mcp",
+    "headers": {
+      "Authorization": "Bearer ${NW_ARGOCD_READONLY_TOKEN}"
+    }
+  },
+
+  "northwind-pager": {
+    "type": "http",
+    "url": "https://mcp.pagerduty.com/mcp",
+    "headers": {
+      "Authorization": "Bearer ${NW_PAGERDUTY_READONLY_TOKEN}"
+    }
+  },
+
+  "github": {
+    "type": "http",
+    "url": "https://api.githubcopilot.com/mcp/",
+    "headers": {
+      "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
+    }
+  }
+}

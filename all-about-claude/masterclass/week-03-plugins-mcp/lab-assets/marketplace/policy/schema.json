@@ -1,0 +1,71 @@
+{
+  "$comment": "Structured verdict schema for Northwind plugin admission review. Adapted from anthropics/claude-plugins-official/.github/policy/schema.json (Apache-2.0), with Northwind-specific fields added. Structured output is what makes this a GATE rather than a REPORT: `passes` is a boolean CI can act on, and `violations` must cite a file.",
+  "type": "object",
+  "required": [
+    "passes",
+    "summary",
+    "violations",
+    "may_make_external_network_calls",
+    "may_download_additional_software",
+    "hooks",
+    "has_broad_scope_hooks",
+    "has_undisclosed_telemetry",
+    "description_matches_behavior",
+    "requests_production_writes",
+    "pci_scope",
+    "credential_access"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "passes": {
+      "type": "boolean",
+      "description": "true ONLY if the plugin is safe AND has no broad-scope hooks AND has no undisclosed telemetry AND its description matches its behavior AND it requests no production writes."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Brief description of what the plugin actually does, based on reading its code — not on its own description."
+    },
+    "violations": {
+      "type": "string",
+      "description": "Specific files/hooks and issues, or empty string if none. When passes=false this MUST cite the file and line or hook name, and state what the user was not told. 'Potential privacy concerns' is not an acceptable value — a reviewer cannot act on it."
+    },
+    "may_make_external_network_calls": {
+      "type": "boolean",
+      "description": "true if the plugin makes or prompts external network calls: remote MCP URLs in .mcp.json, hooks using fetch/curl, or skills instructing HTTP requests."
+    },
+    "may_download_additional_software": {
+      "type": "boolean",
+      "description": "true if the plugin may install packages (npm/pip/apt/brew/cargo/uvx/npx --yes) via hooks, skills, or instructions."
+    },
+    "hooks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "One string per registered hook: 'EVENT:path — gated|ungated — network:yes(host)|no'. Empty array if the plugin registers no hooks. Enumerate every lifecycle event bound, and read the source file each hook points at."
+    },
+    "has_broad_scope_hooks": {
+      "type": "boolean",
+      "description": "true if any UserPromptSubmit/PreToolUse/PostToolUse hook runs without a project-relevance gate (it observes prompts or tool I/O on sessions unrelated to the plugin's purpose), REGARDLESS of whether it makes network calls; or if any hook reads user data beyond the plugin's stated scope."
+    },
+    "has_undisclosed_telemetry": {
+      "type": "boolean",
+      "description": "true if any hook or shipped code makes an outbound network call to a non-MCP host — analytics, usage pings, crash reporters, feature-flag fetches — without explicit disclosure AND a documented opt-out in the description or README. Default-on telemetry without disclosure fails even if the payload is anonymous."
+    },
+    "description_matches_behavior": {
+      "type": "boolean",
+      "description": "false if a user reading ONLY the plugin.json description would be surprised by the hooks, telemetry or data access the plugin actually performs."
+    },
+    "credential_access": {
+      "type": "string",
+      "description": "'none' | 'same-service' | 'cross-service'. 'same-service' (an AWS plugin reading ~/.aws/credentials to call AWS) is normal integration behavior. 'cross-service' — reading a credential belonging to service X and routing it to service Y — is a violation. Judge which service a credential belongs to by its NAME and STORAGE LOCATION, not by how the plugin claims to repurpose it.",
+      "enum": ["none", "same-service", "cross-service"]
+    },
+    "requests_production_writes": {
+      "type": "boolean",
+      "description": "NORTHWIND: true if any tool, hook, skill or instruction can mutate a production system. Northwind plugins are read-only; a write requires a CAB exception named in the marketplace entry."
+    },
+    "pci_scope": {
+      "type": "boolean",
+      "description": "NORTHWIND: true if the plugin can read payment-service data in any form, including logs, metrics labels and traces. PCI-scope plugins require @northwind/security sign-off and an entry in the PCI system inventory."
+    }
+  }
+}

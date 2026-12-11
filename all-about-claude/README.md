@@ -56,7 +56,7 @@ flowchart LR
 |---|---|---|---|
 | **1** | [Foundations & the agentic operating model](masterclass/week-01-foundations/) | A governed Claude Code setup: `CLAUDE.md`, `settings.json`, permission policy, and a Grafana dashboard showing cost per engineer | ✅ **Available** |
 | **2** | [Agent Skills — runbooks as code](masterclass/week-02-skills/) | A `sev-triage` skill pack that diagnoses incidents on the bootcamp's five services, with an eval harness that scores it against held-out ground truth | ✅ **Available** |
-| **3** | Plugins, MCP and the governed toolchain | A private enterprise plugin marketplace, policy-enforcing hooks, and CI gates that block unsafe merges | 🚧 Next |
+| **3** | [Plugins, MCP and the governed toolchain](masterclass/week-03-plugins-mcp/) | A private enterprise plugin marketplace, policy-enforcing hooks tested in both directions, and CI gates that block unsafe merges | ✅ **Available** |
 | **4** | Autonomous agents in production | A multi-agent incident commander with memory, evals, and a shadow-mode rollout plan | 🚧 Next |
 
 > Week 1 is complete: five lab days plus eight copy-pasteable lab assets. The outlines, scenario, and grading rubrics for all four weeks are already written, so a cohort can be planned end-to-end today.

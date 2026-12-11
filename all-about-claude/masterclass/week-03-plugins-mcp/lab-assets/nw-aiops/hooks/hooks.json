@@ -1,0 +1,59 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(kubectl *)",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/guard-kubectl.sh",
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__northwind-flags__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/guard-flags.sh",
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__northwind-deploys__(sync|rollback|delete).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/guard-flags.sh",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__northwind-logs__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/redact-pci.py",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/preflight.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
