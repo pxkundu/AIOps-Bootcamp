@@ -66,6 +66,8 @@ So we build it in that order: permissions first, agents last.
 | 24 | [Tools, triggers & whose identity runs](day-24-tools-and-identity.md) | A governed tool registry |
 | 25 | [Governance, publishing & the leak gate](day-25-governance-and-leak-gate.md) | A CI gate that blocks a real regression |
 
+> 📐 **[Solution Architecture](ARCHITECTURE.md)** — the full design reference with diagrams: system context, the index-time/query-time split, the permission decision tree, the identity graph, request and agent lifecycles, trust boundaries, failure modes and scaling notes. Read it before Day 21 for the map, or after Day 25 to see how the pieces fit.
+
 ---
 
 ## 🔑 Six things that decide whether this works
@@ -158,5 +160,5 @@ The questions you will be able to ask are specific: *how do you handle nested gr
 ---
 
 <p align="center">
-  <a href="../week-04-agents/day-20-production-rollout.md">⬅️ Week 4</a> | <strong>Week 5</strong> | <a href="day-21-identity-and-acls.md">Day 21 ➡️</a>
+  <a href="../week-04-agents/day-20-production-rollout.md">⬅️ Week 4</a> | <strong>Week 5</strong> | <a href="ARCHITECTURE.md">📐 Architecture</a> | <a href="day-21-identity-and-acls.md">Day 21 ➡️</a>
 </p>

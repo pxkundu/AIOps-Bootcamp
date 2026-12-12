@@ -143,6 +143,8 @@ A build project rather than a lab week: an internal platform where non-engineers
 | 24 | [Tools, triggers & whose identity runs](week-05-knowledge-platform/day-24-tools-and-identity.md) | Governed tool registry |
 | 25 | [Governance & the leak gate](week-05-knowledge-platform/day-25-governance-and-leak-gate.md) | Two-layer CI gate |
 
+📐 **[Solution Architecture](week-05-knowledge-platform/ARCHITECTURE.md)** — diagrammed design reference for the whole platform.
+
 **Anchor references:** [Glean security principles](https://docs.glean.com/security/security-principles), [Glean indexing permissions](https://developers.glean.com/libraries/indexing-sdk/permissions), [Glean agents](https://docs.glean.com/agents/overview/how-agents-work)
 
 ---
