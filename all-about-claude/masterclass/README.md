@@ -50,14 +50,14 @@ Beats ① and ② are reading. Beats ③ and ④ are the work. Beat ⑤ is what 
 
 ## 🚦 Build status
 
-Weeks 1–3 are complete and ready to run. Week 4 is outlined below and ships next.
+Weeks 1–4 are complete and ready to run. The capstone ships next.
 
 | Week | Status |
 |---|---|
 | **Week 1 — Foundations** | ✅ **Available** — 5 days + 8 lab assets |
 | **Week 2 — Agent Skills** | ✅ **Available** — 5 days + a working skill pack |
 | **Week 3 — Plugins & MCP** | ✅ **Available** — 5 days + a tested plugin, hooks and CI gates |
-| Week 4 — Autonomous agents | 🚧 Outlined, in development |
+| [Week 4 — Autonomous agents](week-04-agents/) | ✅ Complete |
 | Capstone | 🚧 Outlined, in development |
 
 The weekly outlines below are stable — topics, artifacts and anchor repositories are fixed,
@@ -112,18 +112,20 @@ so you can plan a cohort around them. Only the day-level lab content is still be
 
 ---
 
-### Week 4 — Autonomous agents in production 🚧
+### [Week 4 — Autonomous agents in production](week-04-agents/) ✅
 > *Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.*
 
 | Day | Topic | Artifact |
 |---|---|---|
-| 16 | The Agent SDK & the agent loop | Working single-agent loop |
-| 17 | Multi-agent incident command | Commander + investigator fan-out |
-| 18 | Memory: agents that learn from incidents | `lessons.md` loop + memory store |
-| 19 | Eval-driven agent development | Graded variant sweep |
-| 20 | Production rollout: shadow → gated → auto | Rollout plan + runbook |
+| 16 | [The agent loop & the four primitives](week-04-agents/day-16-agent-loop.md) | A graded autonomous triage session |
+| 17 | [Multi-agent incident command](week-04-agents/day-17-multi-agent.md) | Coordinator + three scoped specialists |
+| 18 | [Memory: agents that learn from incidents](week-04-agents/day-18-memory.md) | Memory store + poisoning defence |
+| 19 | [Eval-driven agent development](week-04-agents/day-19-agent-evals.md) | Variant sweep + tested rollback |
+| 20 | [Production rollout: shadow → gated → auto](week-04-agents/day-20-production-rollout.md) | Scheduled deployment + tier criteria |
 
-**Anchor repos:** [`claude-agent-sdk-python`](https://github.com/anthropics/claude-agent-sdk-python), [`launch-your-agent`](https://github.com/anthropics/launch-your-agent), [`claude-quickstarts`](https://github.com/anthropics/claude-quickstarts), [`cwc-workshops`](https://github.com/anthropics/cwc-workshops)
+Plus [**Industry tracks**](week-04-agents/industry-tracks.md) — the same capability rebuilt for payments, healthcare, grid operations, logistics and streaming, where the binding constraint is regulatory, physical or clinical rather than technical.
+
+**Anchor repos:** [`claude-agent-sdk-python`](https://github.com/anthropics/claude-agent-sdk-python), [`launch-your-agent`](https://github.com/anthropics/launch-your-agent), [`claude-quickstarts`](https://github.com/anthropics/claude-quickstarts), [`oncall-kit`](https://github.com/anthropics/oncall-kit), [Managed Agents cookbooks](https://platform.claude.com/cookbook/managed-agents-sre-incident-responder)
 
 ---
 
@@ -243,7 +245,8 @@ masterclass/
        ├── marketplace/                     SHA-pinned catalog + admission policy
        └── ci/                              skill validator, hook tests, filtering
 
-   week-04-agents/ · capstone/              🚧 next
+   week-04-agents/                          ✅ complete
+   capstone/                                🚧 next
 ```
 
 ---

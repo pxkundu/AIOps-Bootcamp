@@ -1,0 +1,46 @@
+{
+  "name": "nw-triage-env",
+  "config": {
+    "type": "cloud",
+
+    "networking": {
+      "type": "limited",
+      "allowed_hosts": [
+        "prometheus.northwind.internal",
+        "loki.northwind.internal",
+        "argocd.northwind.internal",
+        "*.pagerduty.com"
+      ],
+      "allow_mcp_servers": true,
+      "allow_package_managers": true
+    },
+
+    "packages": {
+      "pip": ["pandas==2.2.0", "python-dateutil==2.9.0"]
+    }
+  },
+
+  "$notes": [
+    "NETWORKING is the environment-level sibling of Day 13's tool allowlist.",
+    "  unrestricted (default) : full outbound minus a safety blocklist",
+    "  limited                : ONLY allowed_hosts. Recommended for production.",
+    "",
+    "Hosts are bare hostnames or *.wildcards -- no scheme, no path.",
+    "",
+    "GOTCHA: with `limited`, declaring `packages` REQUIRES",
+    "allow_package_managers: true, or the request is a 400. Set it",
+    "deliberately, or pre-install nothing and drop the packages block.",
+    "",
+    "Networking does NOT restrict the web_search / web_fetch tools -- those",
+    "run on Anthropic's servers, not in this sandbox. Control them with",
+    "per-tool allowed_domains / blocked_domains on the agent (see agent.json).",
+    "",
+    "ENVIRONMENTS ARE NOT VERSIONED. This is the one primitive with no audit",
+    "trail: if you mutate it, log the change yourself. Keeping this file in",
+    "git IS that log.",
+    "",
+    "For Track C (grid operator) the allowed_hosts list is a network",
+    "segmentation control, not hygiene -- every entry is an IT-side system",
+    "and nothing at Purdue Level 2 or below may appear here at all."
+  ]
+}

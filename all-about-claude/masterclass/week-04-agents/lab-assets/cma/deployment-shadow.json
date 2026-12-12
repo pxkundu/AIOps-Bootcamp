@@ -1,0 +1,62 @@
+{
+  "name": "nw-shadow-triage",
+  "agent": { "type": "agent", "id": "REPLACE_AGENT_ID", "version": 4 },
+  "environment_id": "REPLACE_ENV_ID",
+
+  "schedule": {
+    "type": "cron",
+    "expression": "*/15 * * * *",
+    "timezone": "America/New_York"
+  },
+
+  "initial_events": [
+    {
+      "type": "user.message",
+      "content": "Check PagerDuty for open SEV-1 and SEV-2 incidents opened in the last 15 minutes that have no shadow diagnosis yet. For each, run the full sev-triage procedure and write the diagnosis to /mnt/session/outputs/<incident-id>.md.\n\nSHADOW MODE: post nothing to any incident channel. Your output is compared against the human diagnosis after the fact; it must not reach a responder during the incident, because that would make the comparison meaningless.\n\nIf there are no untriaged incidents, say so and stop. Do not invent work."
+    }
+  ],
+
+  "budget": {
+    "type": "limit",
+    "max_list_cost": { "amount": "500", "currency": "USD" }
+  },
+
+  "$notes": [
+    "COST CEILING: budget is PER RUN, not cumulative. $5.00 x 96 runs/day =",
+    "$480/day maximum. Compute this before deploying, and set a workspace",
+    "spend limit as the backstop -- a deployment has no total cap of its own.",
+    "",
+    "CRON: standard 5-field POSIX, minute granularity, IANA timezone.",
+    "  - Wall-clock DST: nonexistent spring-forward times are SKIPPED;",
+    "    fall-back times fire TWICE. Avoid 1-3am or use UTC.",
+    "  - Firing is JITTERED to spread load: up to 15% of the interval,",
+    "    min 5s, max 9min. Never depend on exact timing.",
+    "  - Check schedule.upcoming_runs_at on the response to confirm you got",
+    "    the expression you meant.",
+    "",
+    "ALWAYS TEST WITH A MANUAL RUN FIRST:",
+    "  ant beta:deployments run <id>",
+    "before trusting the cron. A wrong expression plus a budget is an",
+    "expensive way to learn about jitter.",
+    "",
+    "LIFECYCLE:",
+    "  pause   -> suppress future triggers; running sessions continue;",
+    "             manual run still allowed. This is kill-switch level 1.",
+    "  unpause -> resumes from the NEXT occurrence. There is NO BACKFILL.",
+    "  archive -> terminal.",
+    "",
+    "AUTO-PAUSE: if the environment, a vault or a subagent is archived, the",
+    "next run is recorded as failed and the deployment pauses ITSELF. Good",
+    "behaviour, but you only find out via the deployment_run.failed webhook.",
+    "",
+    "WEBHOOKS to configure alongside this (the unattended-failure set):",
+    "  deployment_run.failed",
+    "  session.budget_reached",
+    "  session.status_terminated",
+    "  vault_credential.refresh_failed   <- the sleeper. An expired",
+    "    credential makes every run 'succeed' with no data while shadow",
+    "    accuracy quietly collapses.",
+    "",
+    "Limit: 1,000 deployments per org."
+  ]
+}
