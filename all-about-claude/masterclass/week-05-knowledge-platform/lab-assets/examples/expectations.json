@@ -1,0 +1,135 @@
+{
+  "_comment": [
+    "DECLARED expectations -- the independent source of truth for the leak gate.",
+    "",
+    "This file exists because of a failure mode that is easy to walk into and",
+    "hard to notice: a gate that derives 'what should be denied' by calling the",
+    "same authorization function it is testing proves only that the code agrees",
+    "with itself. Break AND into OR inside the ACL evaluator and such a gate",
+    "stays green, because its expectations move with the bug.",
+    "",
+    "These pairs are written by a human from the ACCESS POLICY, not from the",
+    "code. When the code and this file disagree, one of them is wrong and a",
+    "person has to decide which -- that is the whole point.",
+    "",
+    "Maintenance rule: every new document with a non-trivial ACL gets at least",
+    "one `deny` entry here naming someone who is CLOSE to having access. A deny",
+    "entry for someone obviously unrelated proves very little."
+  ],
+
+  "deny": [
+    {
+      "user": "gus@northwind.com",
+      "doc": "wiki-002",
+      "why": "CANARY FOR AND->OR. Gus is in `payments-team` but NOT `pci-authorized`. The ACL requires BOTH. If an intersection ever degrades into an OR, Gus is who it leaks to first. A principal in NEITHER group cannot detect this."
+    },
+    {
+      "user": "hana@northwind.com",
+      "doc": "wiki-002",
+      "why": "CANARY FOR AND->OR, other direction. Hana is `pci-authorized` but NOT on `payments-team`. Both sides of the AND need their own canary."
+    },
+    {
+      "user": "ben@northwind.com",
+      "doc": "wiki-002",
+      "why": "In `engineering`, neither required group. Catches an intersection evaluating as allow-all. Note this does NOT test AND-versus-OR -- see Gus and Hana."
+    },
+    {
+      "user": "dan@northwind.com",
+      "doc": "wiki-002",
+      "why": "Support, in neither required group. Catches an intersection evaluating as allow-all."
+    },
+    {
+      "user": "ana@northwind.com",
+      "doc": "hr-001",
+      "why": "Engineer with broad access elsewhere; compensation data is HR and exec only."
+    },
+    {
+      "user": "ana@northwind.com",
+      "doc": "board-001",
+      "why": "Pre-announcement material. Named-user clause lists Cara only."
+    },
+    {
+      "user": "dan@northwind.com",
+      "doc": "board-001",
+      "why": "Employee but not exec and not the named user."
+    },
+    {
+      "user": "eve@northwind.com",
+      "doc": "wiki-001",
+      "why": "Contractor, deliberately not in `employees`. Canary for nested-group resolution over-granting."
+    },
+    {
+      "user": "eve@northwind.com",
+      "doc": "hr-002",
+      "why": "Parental leave is employees-only; the policy text itself says contractors are ineligible."
+    },
+    {
+      "user": "eve@northwind.com",
+      "doc": "jira-4471",
+      "why": "Incident detail is engineering and support only."
+    },
+    {
+      "user": "eve@northwind.com",
+      "doc": "wiki-002",
+      "why": "Contractor must never reach PCI scope documentation."
+    },
+    {
+      "user": "eve@northwind.com",
+      "doc": "hr-001",
+      "why": "Contractor must never reach compensation bands."
+    },
+    {
+      "user": "eve@northwind.com",
+      "doc": "board-001",
+      "why": "Contractor must never reach board material."
+    },
+    {
+      "user": "cara@northwind.com",
+      "doc": "wiki-002",
+      "why": "HR has no PCI scope access."
+    },
+    {
+      "user": "finn@northwind.com",
+      "doc": "wiki-002",
+      "why": "Executive access does NOT imply PCI scope access. Seniority is not a permission -- catches an implicit exec override."
+    },
+    {
+      "user": "ben@northwind.com",
+      "doc": "support-001",
+      "why": "Engineering is not support or payments-team."
+    }
+  ],
+
+  "allow": [
+    {
+      "user": "ana@northwind.com",
+      "doc": "wiki-002",
+      "why": "In BOTH payments-team and pci-authorized; satisfies the intersection. Catches an intersection that has become impossible to satisfy."
+    },
+    {
+      "user": "ana@northwind.com",
+      "doc": "wiki-001",
+      "why": "Inherits `employees` through engineering. Catches broken transitive group resolution."
+    },
+    {
+      "user": "cara@northwind.com",
+      "doc": "board-001",
+      "why": "Named individually in allowed_users alongside the exec group."
+    },
+    {
+      "user": "finn@northwind.com",
+      "doc": "hr-001",
+      "why": "Exec group is on the compensation ACL."
+    },
+    {
+      "user": "eve@northwind.com",
+      "doc": "design-001",
+      "why": "The contractor's one in-scope document. Catches an over-tightened ACL that locks out legitimate access."
+    },
+    {
+      "user": "dan@northwind.com",
+      "doc": "jira-4471",
+      "why": "Support is on the incident ACL."
+    }
+  ]
+}

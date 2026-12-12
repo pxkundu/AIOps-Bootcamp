@@ -1,0 +1,121 @@
+# tool-registry.yaml -- the governed catalogue of what agents may do.
+#
+# Agent builders do not wire up integrations. They pick from this registry,
+# and an admin controls who may pick what. That indirection is the whole
+# governance story: when a business user composes an agent, the blast radius
+# of their composition is bounded by a list someone else reviewed.
+#
+# Two properties every entry must declare:
+#
+#   access   READ  -- retrieves data; always runs as the invoking user
+#            WRITE -- changes a system of record; needs a confirmation policy
+#
+#   scope    which connector/system, and which slice of it
+#
+# Mirrors how Glean gates tools: "a tool appears when an admin has enabled it
+# for Agents and included you in its access scope."
+
+version: 1
+
+tools:
+
+  # ---- READ -------------------------------------------------------------
+
+  - name: knowledge_search
+    access: read
+    scope: all-connectors
+    description: >
+      Permission-aware search across the indexed corpus. Returns only
+      documents the INVOKING user can already open in the source system.
+    implementation: kindex.KnowledgeIndex.search
+    available_to: [everyone]
+    notes: >
+      This is the only retrieval path. Any tool that reads indexed content
+      without going through authorized_docs() is a bypass, and review should
+      treat a new one as a security change rather than a feature.
+
+  - name: jira_read
+    access: read
+    scope: jira
+    description: Read issues, comments and transitions the invoking user can see.
+    available_to: [engineering, support]
+
+  - name: zendesk_read
+    access: read
+    scope: zendesk
+    description: Read tickets, macros and customer history.
+    available_to: [support]
+
+  # ---- WRITE ------------------------------------------------------------
+
+  - name: jira_comment
+    access: write
+    scope: jira
+    description: Post a comment on an issue, attributed to the invoking user.
+    available_to: [engineering, support]
+    confirmation: always          # always | risk_based | never
+    reversible: true
+    rationale: >
+      Reversible and attributed, but it is still a visible action taken in a
+      shared system under a real person's name. `always` until the deflection
+      agent has a measured approval rate above 80%.
+
+  - name: zendesk_reply_draft
+    access: write
+    scope: zendesk
+    description: Create a DRAFT reply. Never sends.
+    available_to: [support]
+    confirmation: never
+    reversible: true
+    rationale: >
+      Drafting is not acting. The send step is a separate tool that no agent
+      currently holds -- the split is deliberate and is what makes `never`
+      defensible here.
+
+  - name: zendesk_send_reply
+    access: write
+    scope: zendesk
+    description: Send a reply to a customer.
+    available_to: []              # deliberately empty
+    confirmation: always
+    reversible: false
+    rationale: >
+      IRREVERSIBLE and customer-facing. No agent holds this tool. Granting it
+      is a decision for the support leadership team, not an agent builder,
+      and it should stay on this list as a visible "not granted" rather than
+      being deleted -- a tool absent from the registry gets re-proposed every
+      quarter by someone who does not know it was already declined.
+
+  - name: hris_update
+    access: write
+    scope: workday
+    description: Modify employee records.
+    available_to: []
+    confirmation: always
+    reversible: false
+    rationale: >
+      Listed and ungranted on purpose. Employment records are a legal
+      artifact; an agent proposing a change is fine, an agent making one is
+      not a capability anyone has asked for clearly enough to justify.
+
+# ---------------------------------------------------------------------------
+
+policy:
+  # An agent runs with the identity and permissions of the user who triggered
+  # it -- never the author's. Without this, publishing an agent becomes a
+  # privilege-escalation primitive: build an agent that reads HR documents,
+  # share it, and every user inherits your access.
+  default_runs_as: invoking_user
+
+  # A service identity is sometimes genuinely required (a scheduled sweep has
+  # no invoking user). It is an exception with a named owner and a review
+  # date, not a configuration toggle.
+  service_account_requires:
+    - named_owner
+    - security_review
+    - explicit_knowledge_scope      # never all-connectors
+    - review_date
+
+  # Write tools default to requiring confirmation. `never` has to be argued
+  # for in `rationale`, and the validator enforces that the argument exists.
+  write_requires_confirmation: true

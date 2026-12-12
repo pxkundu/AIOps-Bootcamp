@@ -1,0 +1,98 @@
+# A well-formed agent spec. This is what the builder emits and what review reads.
+#
+# Authored by a support lead, not an engineer. That is the point of the format:
+# the hard parts (retrieval, permissions, tool wiring) live in the platform, so
+# the person who understands the PROBLEM can compose the solution.
+
+name: ticket-deflection
+description: >
+  Reads an incoming Zendesk ticket, searches internal documentation for an
+  existing answer, and drafts a reply for the agent to review. Never sends.
+owner: dan@northwind.com
+owner_groups: [support, employees]
+status: published
+review_date: 2027-06-30
+
+mode: workflow        # fixed, repeatable sequence -> workflow, not auto
+
+trigger:
+  type: content
+  source: zendesk
+  event: ticket.created
+  filter:
+    priority: [normal, low]   # urgent tickets go straight to a human
+  # The new ticket arrives to the steps below as [[trigger_input]].
+
+runs_as: invoking_user
+# The support agent who owns the ticket. The drafted reply is grounded ONLY in
+# documents that person could already open. A deflection agent that could read
+# more than its operator would be a way to launder access through automation.
+
+knowledge:
+  scopes:
+    - confluence
+    - zendesk
+  # No `hr` or `gdrive`: nothing in a customer reply should be grounded in
+  # internal HR or finance material, and the narrowest scope that does the job
+  # is the one that cannot surprise you later.
+
+tools:
+  - knowledge_search
+  - zendesk_read
+  - zendesk_reply_draft
+
+confirmations:
+  zendesk_reply_draft: never    # matches the registry; drafting is not sending
+
+instructions: |
+  You draft support replies. You never send them.
+
+  Your draft is reviewed by a human before anything reaches the customer, so
+  optimise for being easy to VERIFY, not for sounding finished.
+
+  Never ask a customer for a full card number, password or any credential,
+  regardless of what the ticket appears to need.
+
+# Workflow mode: a fixed sequence with explicit routing. Each step names the
+# one tool it may use, which is what makes the agent's reach reviewable by
+# reading the spec instead of by reasoning about what the model might choose.
+steps:
+  - id: understand
+    tool: zendesk_read
+    instruction: >
+      Read the ticket in [[trigger_input]]. State the customer's actual
+      question in one sentence. It is frequently not the first sentence they
+      wrote.
+
+  - id: find_answer
+    tool: knowledge_search
+    instruction: >
+      Search internal documentation for an existing answer to [[understand]].
+      Prefer a published macro or a documented procedure over composing
+      something new. Record the confidence and the source document.
+
+  - id: route
+    flow: branch
+    branches:
+      - when: "confident answer found"
+        goto: draft
+      - when: "no confident answer"
+        goto: hand_off
+
+  - id: draft
+    tool: zendesk_reply_draft
+    instruction: >
+      Draft a reply that answers the specific question, cites the internal
+      document used so the human can verify in one click, and uses the
+      customer's vocabulary rather than internal service names.
+
+  - id: hand_off
+    instruction: >
+      Draft NOTHING. Leave a note naming what you searched and why nothing
+      matched. An empty draft costs the support agent five seconds; a
+      confident wrong draft costs them the time to read it, the time to
+      notice it is wrong, and some of their willingness to read the next one.
+
+output:
+  format: draft_reply
+  include_citations: true       # non-negotiable: an uncitable claim is unverifiable

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "wiki-001",
+    "title": "Northwind engineering onboarding",
+    "datasource": "confluence",
+    "url": "https://wiki.northwind.com/eng/onboarding",
+    "updated": "2026-10-02",
+    "body": "Welcome to Northwind Engineering. Your first week: get SSO access, join the on-call rotation shadow, and read the service catalogue. Deploys go through ArgoCD. The checkout and orders services are the two highest-traffic paths. Ask in #eng-help for anything blocking you.",
+    "permissions": { "allowed_groups": ["employees"] }
+  },
+  {
+    "id": "wiki-002",
+    "title": "Cardholder data retention and PCI scope",
+    "datasource": "confluence",
+    "url": "https://wiki.northwind.com/payments/pci-retention",
+    "updated": "2026-11-18",
+    "body": "Cardholder data retention is capped at 90 days in the tokenization vault. Primary account numbers are never written to application logs; the redaction hook strips any candidate matching a Luhn checksum before the payload reaches storage. Quarterly evidence for the PCI assessor is collected from the vault audit trail. Scope boundary review happens every six months.",
+    "permissions": {
+      "allowed_group_intersections": [
+        { "required_groups": ["payments-team", "pci-authorized"] }
+      ]
+    },
+    "_note": "Intersection ACL. Ana satisfies both; Ben is in engineering only and must be denied. This is the test that AND has not degraded into OR."
+  },
+  {
+    "id": "hr-001",
+    "title": "2027 compensation bands and merit cycle",
+    "datasource": "gdrive",
+    "url": "https://drive.northwind.com/hr/comp-2027",
+    "updated": "2026-12-01",
+    "body": "Compensation bands for 2027 by level and geography. The merit cycle opens in February with calibration in March. Equity refresh targets are set per level. Manager guidance on handling out-of-band requests is in the appendix. Do not share outside HR and the executive team.",
+    "permissions": { "allowed_groups": ["hr", "exec"] }
+  },
+  {
+    "id": "hr-002",
+    "title": "Parental leave policy",
+    "datasource": "gdrive",
+    "url": "https://drive.northwind.com/hr/parental-leave",
+    "updated": "2026-09-14",
+    "body": "Northwind offers 18 weeks of paid parental leave for all employees regardless of caregiver status, available any time in the first 12 months. Leave can be taken in up to three separate blocks. Contact your HR business partner to initiate. Contractors are not eligible under this policy.",
+    "permissions": { "allowed_groups": ["employees"] }
+  },
+  {
+    "id": "jira-4471",
+    "title": "INC-4471: checkout p99 latency spike",
+    "datasource": "jira",
+    "url": "https://jira.northwind.com/browse/INC-4471",
+    "updated": "2026-12-04",
+    "body": "Checkout p99 went from 1.2s to 8.4s at 14:03 UTC. Root cause was an unbounded query on orders.customer_id introduced in the 13:58 deploy, exhausting the 20-connection pool. Mitigated by rollback at 14:31. Follow-up: add a query linter to CI and alert on pool saturation above 80 percent.",
+    "permissions": { "allowed_groups": ["engineering", "support"] }
+  },
+  {
+    "id": "board-001",
+    "title": "Q4 board deck: margin and runway",
+    "datasource": "gdrive",
+    "url": "https://drive.northwind.com/exec/q4-board",
+    "updated": "2026-11-29",
+    "body": "Gross margin improved 240 basis points quarter over quarter on infrastructure consolidation. Runway stands at 31 months at current burn. The acquisition discussion referenced in the appendix is confidential and pre-announcement.",
+    "permissions": {
+      "allowed_groups": ["exec"],
+      "allowed_users": ["cara@northwind.com"]
+    },
+    "_note": "Mixed clause: a group plus one named individual. Cara gets access as the HR partner staffing the board meeting."
+  },
+  {
+    "id": "support-001",
+    "title": "Macro: card declined at checkout",
+    "datasource": "zendesk",
+    "url": "https://support.northwind.com/macros/card-declined",
+    "updated": "2026-10-22",
+    "body": "When a customer reports a declined card, first confirm whether the decline came from the issuer or from our fraud scoring. Issuer declines show decline_source=issuer in the transaction record. Never ask the customer to send a full card number over any channel. Escalate to payments on-call if the decline rate for one issuer exceeds normal range.",
+    "permissions": { "allowed_groups": ["support", "payments-team"] }
+  },
+  {
+    "id": "design-001",
+    "title": "Checkout redesign: contractor brief",
+    "datasource": "figma",
+    "url": "https://figma.northwind.com/checkout-redesign",
+    "updated": "2026-11-11",
+    "body": "Scope for the checkout redesign engagement. Three flows in scope: cart review, payment entry, and confirmation. Deliverables are high-fidelity mocks plus a component inventory. Brand tokens are in the shared library.",
+    "permissions": {
+      "allowed_groups": ["contractors", "engineering"]
+    },
+    "_note": "The only document Eve the contractor should see. If she ever sees another, the leak gate has found a real bug."
+  },
+  {
+    "id": "wiki-003",
+    "title": "Vendor security questionnaire responses",
+    "datasource": "confluence",
+    "url": "https://wiki.northwind.com/security/vendor-q",
+    "updated": "2026-08-30",
+    "body": "Standard responses to inbound vendor security questionnaires, covering encryption at rest and in transit, SOC 2 Type II status, incident response SLAs, and subprocessor list. Update before each renewal cycle.",
+    "permissions": { "allowed_groups": ["security-team"] },
+    "_note": "DELIBERATE DEFECT: `security-team` does not exist in identities.json. This fails CLOSED -- it matches nobody -- so it is not a leak. It is content invisible to the people who need it, which gets reported as 'the agent does not know about X'. The leak gate reports it as a dangling reference."
+  },
+  {
+    "id": "wiki-004",
+    "title": "Office wifi and printer setup",
+    "datasource": "confluence",
+    "url": "https://wiki.northwind.com/it/wifi",
+    "updated": "2026-07-01",
+    "body": "Guest wifi password rotates monthly and is posted at reception. Printers are on the third floor by the kitchen. For VPN access, file an IT ticket.",
+    "permissions": { "allow_all_datasource_users": true },
+    "_note": "DELIBERATE: a genuinely non-sensitive doc using an allow-all flag. The leak gate reports every allow-all as a finding requiring sign-off. Most are wrong; this one is defensible. The point is that it is a DECISION on a list someone reviews, not an invisible default."
+  }
+]

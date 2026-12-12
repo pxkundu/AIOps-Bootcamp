@@ -1,0 +1,91 @@
+# A DEFENSIBLE service-account agent.
+#
+# Most service accounts in these platforms are an escalation wearing a
+# scheduling excuse. This one is not, and the difference is worth being able
+# to articulate:
+#
+#   - It runs on a cron. There is genuinely no invoking user to run as.
+#   - Its knowledge scope is ONE connector, named explicitly.
+#   - A named human owns it, and security reviewed that specific scope.
+#   - Its only write is reversible and attributed.
+#
+# Compare with BAD-policy-helper.agent.yaml, where a service account was used
+# on a CHAT trigger -- which has an invoking user -- purely to see more.
+
+name: nightly-stale-doc-sweep
+description: >
+  Finds engineering documentation not updated in 12 months and files a Jira
+  ticket to the owning team proposing a review. Files tickets only; never
+  edits documentation.
+owner: dan@northwind.com
+owner_groups: [support, employees]
+status: published
+review_date: 2027-03-31
+
+mode: workflow
+
+trigger:
+  type: schedule
+  cron: "0 6 * * 1"            # Mondays 06:00
+  timezone: America/New_York
+  # Avoids 01:00-03:00: wall-clock DST makes those times fire twice or not at
+  # all. Same lesson as Week 4 Day 20.
+
+runs_as: service_account
+
+security_review:
+  reviewer: security@northwind.com
+  date: 2026-12-12
+  scope_note: >
+    Reads the engineering Confluence space only. No HR, finance, customer or
+    payment data is in scope. The sole write is a Jira ticket, which is
+    reversible and attributed to the sweep account. Reviewed against the
+    question "if this agent's instructions were fully subverted, what could it
+    reach?" -- answer: engineering wiki content, which is already readable by
+    all employees.
+
+knowledge:
+  scopes:
+    - confluence
+  # Explicit and narrow. `all-connectors` is REJECTED by the validator for
+  # service accounts: a user-identity agent is bounded by the invoking user's
+  # ACLs, but nothing bounds a service identity except this line.
+
+tools:
+  - knowledge_search
+  - jira_read
+
+instructions: |
+  You propose documentation reviews. You never edit documentation and you
+  never close a ticket.
+
+  Stale is not the same as wrong. Plenty of twelve-month-old documents are
+  correct and finished. Your output is a prompt for a human to look, not an
+  assertion that anything is broken -- phrase it that way, or the owning team
+  will learn to ignore the whole sweep.
+
+  If you cannot determine a document's owner, say so rather than guessing.
+  A ticket filed to the wrong team is worse than no ticket.
+
+steps:
+  - id: find_stale
+    tool: knowledge_search
+    instruction: >
+      Find engineering documentation whose last update is more than 12 months
+      old. Return title, owner and last-updated date.
+
+  - id: check_existing
+    tool: jira_read
+    instruction: >
+      For each stale document, check whether an open review ticket already
+      exists. Skip anything already tracked -- a sweep that re-files the same
+      ticket weekly trains the owning team to ignore it entirely.
+
+  - id: report
+    instruction: >
+      Write the proposed review list to the run output, grouped by owning
+      team, with the count and the oldest document per team.
+
+output:
+  format: report
+  include_citations: true

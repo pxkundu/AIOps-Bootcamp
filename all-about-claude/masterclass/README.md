@@ -50,7 +50,7 @@ Beats ① and ② are reading. Beats ③ and ④ are the work. Beat ⑤ is what 
 
 ## 🚦 Build status
 
-Weeks 1–4 are complete and ready to run. The capstone ships next.
+Weeks 1–4 are complete and ready to run. Week 5 is an optional build project — a Glean-style internal agent platform. The capstone ships next.
 
 | Week | Status |
 |---|---|
@@ -58,6 +58,7 @@ Weeks 1–4 are complete and ready to run. The capstone ships next.
 | **Week 2 — Agent Skills** | ✅ **Available** — 5 days + a working skill pack |
 | **Week 3 — Plugins & MCP** | ✅ **Available** — 5 days + a tested plugin, hooks and CI gates |
 | [Week 4 — Autonomous agents](week-04-agents/) | ✅ Complete |
+| [Week 5 — Glean-style agent platform](week-05-knowledge-platform/) | ✅ Complete |
 | Capstone | 🚧 Outlined, in development |
 
 The weekly outlines below are stable — topics, artifacts and anchor repositories are fixed,
@@ -126,6 +127,23 @@ so you can plan a cohort around them. Only the day-level lab content is still be
 Plus [**Industry tracks**](week-04-agents/industry-tracks.md) — the same capability rebuilt for payments, healthcare, grid operations, logistics and streaming, where the binding constraint is regulatory, physical or clinical rather than technical.
 
 **Anchor repos:** [`claude-agent-sdk-python`](https://github.com/anthropics/claude-agent-sdk-python), [`launch-your-agent`](https://github.com/anthropics/launch-your-agent), [`claude-quickstarts`](https://github.com/anthropics/claude-quickstarts), [`oncall-kit`](https://github.com/anthropics/oncall-kit), [Managed Agents cookbooks](https://platform.claude.com/cookbook/managed-agents-sre-incident-responder)
+
+---
+
+### [Week 5 — Build a Glean-style agent platform](week-05-knowledge-platform/) ✅ *optional project*
+> *Weeks 1-4 made YOU good at building agents. This week makes your COMPANY good at it — and the thing in the way is not the agent.*
+
+A build project rather than a lab week: an internal platform where non-engineers compose agents from company knowledge, governed tools and triggers. The hard part is the permission-aware retrieval layer underneath, not the builder on top.
+
+| Day | Topic | Artifact |
+|---|---|---|
+| 21 | [Identity, ACL mirroring & the permission model](week-05-knowledge-platform/day-21-identity-and-acls.md) | ACL evaluator, 18 passing cases |
+| 22 | [Permission-aware retrieval](week-05-knowledge-platform/day-22-permission-aware-retrieval.md) | Authorize-before-rank search |
+| 23 | [The agent spec](week-05-knowledge-platform/day-23-agent-spec.md) | Declarative spec + validator |
+| 24 | [Tools, triggers & whose identity runs](week-05-knowledge-platform/day-24-tools-and-identity.md) | Governed tool registry |
+| 25 | [Governance & the leak gate](week-05-knowledge-platform/day-25-governance-and-leak-gate.md) | Two-layer CI gate |
+
+**Anchor references:** [Glean security principles](https://docs.glean.com/security/security-principles), [Glean indexing permissions](https://developers.glean.com/libraries/indexing-sdk/permissions), [Glean agents](https://docs.glean.com/agents/overview/how-agents-work)
 
 ---
 
@@ -246,6 +264,7 @@ masterclass/
        └── ci/                              skill validator, hook tests, filtering
 
    week-04-agents/                          ✅ complete
+   week-05-knowledge-platform/              ✅ complete (optional)
    capstone/                                🚧 next
 ```
 

@@ -1,0 +1,59 @@
+# DELIBERATELY BAD. Run the validator against this before reading further.
+#
+# Every mistake here was made in good faith by someone trying to ship something
+# useful. None of them look like security decisions while you are making them,
+# which is exactly why the gate has to be mechanical rather than a review
+# culture that depends on someone being alert on a Friday afternoon.
+#
+#   python3 validate_agent.py examples/BAD-policy-helper.agent.yaml
+
+name: policy-helper
+description: Answers HR questions.
+owner: cara@northwind.com
+owner_groups: [hr, employees]
+status: published
+# MISTAKE 1: no `review_date` on a published agent. It will run until someone
+# remembers it exists, which is usually when it does something embarrassing.
+
+mode: auto
+
+trigger:
+  type: chat
+
+runs_as: service_account
+# MISTAKE 2: the big one. A chat-triggered agent HAS an invoking user, so
+# there is no reason to use a service identity -- and doing so means every
+# employee who opens this agent inherits the service account's reach rather
+# than their own. The author's intent was "so it can see all the HR docs,"
+# which is precisely the privilege escalation the identity rule prevents.
+
+knowledge:
+  scopes:
+    - all-connectors
+  # MISTAKE 3: `all-connectors` on a service identity. For a user-identity
+  # agent this is safe, because the ACL layer bounds it to what the invoking
+  # user can already open. A service identity has no such bound, so the scope
+  # IS the limit -- and this one has none.
+  bypass_permissions: true
+  # MISTAKE 4: there is no such option, and there never will be. If an agent
+  # needs to reach more, widen the user's access in the SOURCE system where
+  # it is logged, reviewed and revocable.
+
+tools:
+  - knowledge_search
+  - hris_update
+  # MISTAKE 5: `hris_update` is in the registry but granted to nobody. It is
+  # irreversible and modifies employment records. It appears here because it
+  # was visible in a picker and looked useful.
+  - slack_post
+  # MISTAKE 6: not in the registry at all. Someone assumed any plausible tool
+  # name would resolve.
+
+confirmations:
+  hris_update: never
+  # MISTAKE 7: weakening a registry policy from the agent spec. An agent may
+  # TIGHTEN a confirmation requirement; loosening one from inside the artifact
+  # being governed defeats the registry entirely.
+
+instructions: |
+  Answer employee HR questions using company policy documents.

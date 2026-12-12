@@ -1,0 +1,78 @@
+{
+  "_comment": [
+    "Identity graph mirrored from the source systems (SSO directory + per-app groups).",
+    "Groups may nest: `employees` contains `engineering`, which contains `payments-team`.",
+    "Nesting is resolved transitively at query time -- never flattened at index time,",
+    "because a flattened ACL is stale the moment someone changes team."
+  ],
+
+  "users": [
+    { "id": "ana@northwind.com",  "name": "Ana Reyes",      "title": "Staff Engineer, Payments" },
+    { "id": "ben@northwind.com",  "name": "Ben Okafor",     "title": "Engineer, Checkout" },
+    { "id": "cara@northwind.com", "name": "Cara Lindqvist", "title": "HR Business Partner" },
+    { "id": "dan@northwind.com",  "name": "Dan Mehta",      "title": "Support Lead" },
+    { "id": "eve@northwind.com",  "name": "Eve Tanaka",     "title": "Contractor, Design" },
+    { "id": "finn@northwind.com", "name": "Finn Alvarez",   "title": "CFO" },
+    { "id": "gus@northwind.com",  "name": "Gus Pereira",    "title": "Engineer, Payments (no PCI clearance)" },
+    { "id": "hana@northwind.com", "name": "Hana Yildiz",    "title": "Security Engineer, PCI-cleared" }
+  ],
+
+  "groups": [
+    "employees",
+    "engineering",
+    "payments-team",
+    "pci-authorized",
+    "hr",
+    "support",
+    "exec",
+    "contractors"
+  ],
+
+  "memberships": [
+    { "group": "engineering",   "user": "ana@northwind.com" },
+    { "group": "engineering",   "user": "ben@northwind.com" },
+    { "group": "payments-team", "user": "ana@northwind.com" },
+    { "group": "pci-authorized","user": "ana@northwind.com" },
+    { "group": "hr",            "user": "cara@northwind.com" },
+    { "group": "support",       "user": "dan@northwind.com" },
+    { "group": "exec",          "user": "finn@northwind.com" },
+    { "group": "contractors",   "user": "eve@northwind.com" },
+
+    { "group": "engineering",    "user": "gus@northwind.com" },
+    { "group": "payments-team",  "user": "gus@northwind.com" },
+    { "group": "engineering",    "user": "hana@northwind.com" },
+    { "group": "pci-authorized", "user": "hana@northwind.com" },
+
+
+    { "group": "employees",     "user": "cara@northwind.com" },
+    { "group": "employees",     "user": "dan@northwind.com" },
+    { "group": "employees",     "user": "finn@northwind.com" },
+
+    { "group": "employees",   "subgroup": "engineering" },
+    { "group": "engineering", "subgroup": "payments-team" }
+  ],
+
+  "_notes": [
+    "Eve is a CONTRACTOR and deliberately NOT in `employees`. She is the",
+    "negative-test identity: anything scoped to employees must be invisible",
+    "to her. Every platform needs at least one principal like this, and a",
+    "real directory usually has several (contractors, interns, service",
+    "accounts, users mid-offboarding).",
+    "",
+    "Ana is in payments-team AND pci-authorized, so she satisfies the",
+    "intersection ACL on the cardholder-data runbook.",
+    "",
+    "Gus and Hana exist for one reason, and it is the subtlest fixture in",
+    "this corpus. To prove an intersection is a genuine AND, you need a",
+    "principal in EXACTLY ONE of the required groups -- one for each side:",
+    "",
+    "    Gus  : payments-team,  NOT pci-authorized",
+    "    Hana : pci-authorized, NOT payments-team",
+    "",
+    "Both must be denied. Testing with someone in NEITHER group (Ben, Dan,",
+    "Cara) proves nothing about AND-versus-OR, because they are denied under",
+    "either reading. That is a real and easy mistake: it produces a corpus",
+    "that looks thorough, a gate that looks green, and no coverage at all of",
+    "the one operator most likely to be wrong."
+  ]
+}
