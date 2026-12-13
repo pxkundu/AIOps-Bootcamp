@@ -111,9 +111,35 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
 .day[open-state=true] .chev{transform:rotate(90deg)}
 .dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
 .day[open-state=true] .dbody{display:block}
-.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
-.kv b{color:var(--mute);font-weight:650;min-width:72px}
-.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;gap:9px;font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650}
+.dsum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:15px}
+
+/* the per-day learning index, read out of the day guide at build time */
+.dindex{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:18px;
+  background:#00000038;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mute);display:flex;align-items:center;gap:7px}
+.idx h4 i{font-style:normal;color:var(--accent2);font-size:14px}
+.idx h4 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;opacity:.75}
+.idx ol,.idx ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.idx li{font-size:13.5px;line-height:1.45;color:#c6cce0}
+.idx li::marker{color:var(--mute)}
+.idx ul.dw{list-style:none;padding-left:0}
+.idx ul.dw li{padding-left:19px;position:relative}
+.idx ul.dw li::before{content:"\2610";position:absolute;left:0;color:var(--accent2)}
+.drefs{margin-top:15px}
+.drefs h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+.reflist{display:flex;flex-wrap:wrap;gap:7px}
+.ref{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;
+  border-radius:8px;background:#ffffff08;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--accent);text-decoration:none}
+.ref code{background:none;border:0;padding:0;font-size:12.5px}
+.rk{font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:4px;padding:1px 5px}
+.qn{font-size:12.5px;color:var(--mute)}
+.dact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
 .lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
   padding:8px 13px;border-radius:9px;text-decoration:none;
   background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
@@ -171,7 +197,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <div class="stats">
       <div class="stat"><b>5</b><span>Lab days</span></div>
       <div class="stat"><b>~15h</b><span>Hands on</span></div>
-      <div class="stat"><b>5</b><span>Artifacts</span></div>
+      <div class="stat"><b>72</b><span>Index entries</span></div>
       <div class="stat"><b>6</b><span>Lab assets</span></div>
     </div>
 
@@ -224,7 +250,12 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 
   <section class="panel" id="days">
     <h2>Days 26–30</h2>
-    <p class="sub">Click a day to expand it. Tick them off as you go — progress is saved in this browser.</p>
+    <p class="sub">Click a day to open its full index — every concept, lab step, hardening
+      topic and checkpoint, read straight out of the guide, with 19 source links.
+      Tick days off as you go; progress is saved in this browser.</p>
+    <div class="dact" style="margin:0 0 16px">
+      <button class="btn" id="expandall" type="button">Expand all days</button>
+    </div>
     <div class="days">
         <article class="day" data-day="26" open-state="false">
           <div class="dhead">
@@ -235,12 +266,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What guarantees break when you wire it all together?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Running system + integration inventory</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What guarantees break when you wire it all together?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Running system + integration inventory</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The five seams</li><li>Seam 1 — identity when nobody typed</li><li>Seam 2 — what actually enters the context</li><li>Seam 3 — the path that skips the hook</li><li>Seam 4 — where propose stops</li><li>Seam 5 — a trail you can actually audit</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Draw the assembled system</li><li>Wire the entry point</li><li>Walk the seams with a table</li><li>Run one incident end to end</li><li>Prove a seam is real</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Make the inventory a living document</li><li>Version the whole assembly, not the parts</li><li>Decide the degraded-mode behaviour</li><li>Give it a kill switch that does not require a deploy</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>An alert payload produces a cited diagnosis end to end</li><li>The held-out split is <strong>sealed and committed</strong> before any tuning</li><li>All five seams have a row in the inventory</li><li>The Gap column contains at least one honest finding</li><li>The trigger identity is a named account with an enumerated scope</li><li>You attacked one seam and recorded the result</li><li>Degraded-mode behaviour is decided and written down</li><li>A kill switch exists that does not require a deploy</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-17-multi-agent.md" data-local="../week-04-agents/day-17-multi-agent.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-17-multi-agent.md"><span class="rk">Course</span>Week 4 Day 17</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-12-hooks-policy.md" data-local="../week-03-plugins-mcp/day-12-hooks-policy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-12-hooks-policy.md"><span class="rk">Course</span>Week 3 Day 12</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-24-tools-and-identity.md" data-local="../week-05-knowledge-platform/day-24-tools-and-identity.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-24-tools-and-identity.md"><span class="rk">Course</span>Week 5 Day 24</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md" data-local="../SCENARIO.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md"><span class="rk">Course</span><code>SCENARIO.md</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-26-assembly.md"
-                 data-local="./day-26-assembly.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-26-assembly.md">
-                 Open Day 26 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-26-assembly.md" data-local="./day-26-assembly.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-26-assembly.md">
+                 Read the full Day 26 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -253,12 +293,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do you build a score you cannot award yourself?</div></div>
-            <div class="kv"><b>You ship</b><div><code>A sealed split + attributed eval history</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do you build a score you cannot award yourself?</div></div>
+              <div class="kv"><b>You ship</b><div><code>A sealed split + attributed eval history</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Three things a corpus has to do</li><li>The overfit signal</li><li>Evidence discipline is not a regex</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Seal the corpus</li><li>Score the naive submission</li><li>Try to cheat, and fail</li><li>Read the traps you got wrong</li><li>Build your own eval history</li><li>Score the version that holds up</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Rotate the held-out set</li><li>Score on arrival, not in a batch</li><li>Watch the class-level numbers, not just the aggregate</li><li>Make fabricated citations a hard failure in production</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>splits.json</code> is committed, and its commit predates your tuning</li><li>You edited a held-out incident and watched the harness refuse</li><li>Your eval history has ≥ 2 runs with a stated change on each</li><li>You scored ≥ 80% on held-out, and dev-to-held-out gap is under 30 points</li><li>Every claim cites a link present in the artifact registry</li><li>Each held-out diagnosis carries at least three claims</li><li>Per-class accuracy is recorded, not just the aggregate</li><li>You can name which held-out incident you still get wrong, and why</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md" data-local="../week-04-agents/day-19-agent-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md"><span class="rk">Course</span>Week 4 Day 19</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-10-skill-evals.md" data-local="../week-02-skills/day-10-skill-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-10-skill-evals.md"><span class="rk">Course</span>Week 2 Day 10</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md" data-local="../week-05-knowledge-platform/day-25-governance-and-leak-gate.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md"><span class="rk">Course</span>Week 5 Day 25</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-27-scoring-harness.md"
-                 data-local="./day-27-scoring-harness.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-27-scoring-harness.md">
-                 Open Day 27 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-27-scoring-harness.md" data-local="./day-27-scoring-harness.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-27-scoring-harness.md">
+                 Read the full Day 27 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -271,12 +320,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>Can you cut alert noise without hiding an incident?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Under 4:1 with zero buried incidents</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>Can you cut alert noise without hiding an incident?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Under 4:1 with zero buried incidents</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>What the ratio actually measures</li><li>The three metrics you need</li><li>Why time-window correlation fails</li><li>What causal correlation adds</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>See all three strategies at once</li><li>Find out what was lost</li><li>Watch the gate make the right call</li><li>Earn the number instead</li><li>Probe where it breaks</li><li>Write the metric into your own system</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Measure burial in production, where you have no labels</li><li>Never collapse severity across a merge</li><li>Make the ratio un-gameable by construction</li><li>Keep a known-concurrent fixture in CI</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>python3 correlate.py --self-test</code> passes 17/17</li><li>You ran <code>--compare</code> and can explain why the best ratio is the worst strategy</li><li>Your correlator reports buried and fragmented next to the ratio</li><li>The gate fails on burial <strong>regardless</strong> of ratio</li><li>You probed window sensitivity and know where burial begins</li><li>Your production window sits well clear of that edge</li><li>Your real fixtures contain at least one pair of concurrent incidents</li><li>Severity is preserved per incident across a merge</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-17-multi-agent.md" data-local="../week-04-agents/day-17-multi-agent.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-17-multi-agent.md"><span class="rk">Course</span>Week 4 Day 17</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md" data-local="../week-05-knowledge-platform/day-25-governance-and-leak-gate.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md"><span class="rk">Course</span>Week 5 Day 25</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md" data-local="../SCENARIO.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md"><span class="rk">Course</span><code>SCENARIO.md</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-28-correlation.md"
-                 data-local="./day-28-correlation.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-28-correlation.md">
-                 Open Day 28 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-28-correlation.md" data-local="./day-28-correlation.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-28-correlation.md">
+                 Read the full Day 28 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -289,12 +347,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What does it really cost, and can you prove it is safe?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Cost that survives an auditor</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What does it really cost, and can you prove it is safe?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Cost that survives an auditor</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Absence of evidence</li><li>Four states, and why each is logged</li><li>Recompute cost, never read it</li><li>Saved hours is the number that gets challenged</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Run the safety audit</li><li>Break it three ways</li><li>Get the cost number wrong, then right</li><li>Fix it for real</li><li>Build the economics slide</li><li>Score the whole thing</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Make the ledger append-only in infrastructure, not in intent</li><li>Alert on the absence of denials</li><li>Budget per incident, not per month</li><li>Re-derive cost history when prices change</li><li>Put the saved-hours assumptions where they can be argued with</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>python3 ledger.py --self-test</code> passes 13/13</li><li>The audit blocks on an empty ledger, and you have seen it</li><li>The audit blocks when denials are absent, and you understand why that ledger looks *better*</li><li>Every execution traces to an approval with an approver and a change record</li><li>PCI-scope actions require more than an approver</li><li>Cost is recomputed from tokens, never read from a cost field</li><li>Your cost number includes failed attempts, and you know what percentage they are</li><li>Saved hours shows the formula and cites the baseline source</li><li>You can read out three real denials from the trail</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-05-telemetry-roi.md" data-local="../week-01-foundations/day-05-telemetry-roi.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-05-telemetry-roi.md"><span class="rk">Course</span>Week 1 Day 5</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-12-hooks-policy.md" data-local="../week-03-plugins-mcp/day-12-hooks-policy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-12-hooks-policy.md"><span class="rk">Course</span>Week 3 Day 12</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md" data-local="../week-04-agents/day-20-production-rollout.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md"><span class="rk">Course</span>Week 4 Day 20</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md" data-local="../week-05-knowledge-platform/day-25-governance-and-leak-gate.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md"><span class="rk">Course</span>Week 5 Day 25</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-29-economics-and-safety.md"
-                 data-local="./day-29-economics-and-safety.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-29-economics-and-safety.md">
-                 Open Day 29 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-29-economics-and-safety.md" data-local="./day-29-economics-and-safety.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-29-economics-and-safety.md">
+                 Read the full Day 29 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -307,12 +374,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>Can you defend it to a room that has been burned?</div></div>
-            <div class="kv"><b>You ship</b><div><code>A 20-minute defence + rollout plan</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>Can you defend it to a room that has been burned?</div></div>
+              <div class="kv"><b>You ship</b><div><code>A 20-minute defence + rollout plan</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>How the forty points split</li><li>The twenty minutes</li><li>Lead with the limits</li><li>The six questions</li><li>Rollout: exit criteria, not dates</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Fill in the brief</li><li>Write the limits section first</li><li>Rehearse the six questions cold</li><li>Prepare the correlation slide carefully</li><li>Run the demo on INC-4533</li><li>Decide what you will concede</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Put a date on the next review before you leave the room</li><li>Publish the score, including when it drops</li><li>Write the postmortem for the first failure now</li><li>Keep the capstone artifacts as the onboarding path</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>The brief is complete, with <strong>your</strong> numbers</li><li>The limits section was written first and has at least five entries</li><li>You can answer all six questions in under thirty seconds each, cold</li><li>Question 2 is answered with a complete enumerated list</li><li>The correlation slide shows all three strategies, including the one you declined</li><li>The rollout plan has numeric exit criteria, not dates</li><li>Stage 3 names specific reversible actions, not a category</li><li>You know which concessions you will refuse, and why</li><li>A review date is set</li><li>You presented it to someone who was allowed to say no</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/lab-assets/cab-brief.md" data-local="lab-assets/cab-brief.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/lab-assets/cab-brief.md"><span class="rk">Asset</span><code>lab-assets/cab-brief.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/ASSESSMENT.md" data-local="../ASSESSMENT.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/ASSESSMENT.md"><span class="rk">Course</span><code>ASSESSMENT.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md" data-local="../SCENARIO.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md"><span class="rk">Course</span><code>SCENARIO.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md" data-local="../week-04-agents/day-20-production-rollout.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md"><span class="rk">Course</span>Week 4 Day 20</a><a class="ref" href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener"><span class="rk">Docs</span>Anthropic: building effective agents</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-30-cab-defence.md"
-                 data-local="./day-30-cab-defence.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-30-cab-defence.md">
-                 Open Day 30 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-30-cab-defence.md" data-local="./day-30-cab-defence.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-30-cab-defence.md">
+                 Read the full Day 30 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article></div>
@@ -373,6 +449,14 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
       var d=hd.parentElement;
       d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
     });
+  });
+
+  var xa=document.getElementById('expandall');
+  xa.addEventListener('click',function(){
+    var days=[].slice.call(document.querySelectorAll('.day'));
+    var open=days.every(function(d){return d.getAttribute('open-state')==='true'});
+    days.forEach(function(d){d.setAttribute('open-state',open?'false':'true')});
+    xa.textContent = open ? 'Expand all days' : 'Collapse all days';
   });
 
   // progress

@@ -129,9 +129,35 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
 .day[open-state=true] .chev{transform:rotate(90deg)}
 .dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
 .day[open-state=true] .dbody{display:block}
-.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
-.kv b{color:var(--mute);font-weight:650;min-width:72px}
-.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;gap:9px;font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650}
+.dsum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:15px}
+
+/* the per-day learning index, read out of the day guide at build time */
+.dindex{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:18px;
+  background:#00000038;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mute);display:flex;align-items:center;gap:7px}
+.idx h4 i{font-style:normal;color:var(--accent2);font-size:14px}
+.idx h4 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;opacity:.75}
+.idx ol,.idx ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.idx li{font-size:13.5px;line-height:1.45;color:#c6cce0}
+.idx li::marker{color:var(--mute)}
+.idx ul.dw{list-style:none;padding-left:0}
+.idx ul.dw li{padding-left:19px;position:relative}
+.idx ul.dw li::before{content:"\\2610";position:absolute;left:0;color:var(--accent2)}
+.drefs{margin-top:15px}
+.drefs h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+.reflist{display:flex;flex-wrap:wrap;gap:7px}
+.ref{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;
+  border-radius:8px;background:#ffffff08;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--accent);text-decoration:none}
+.ref code{background:none;border:0;padding:0;font-size:12.5px}
+.rk{font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:4px;padding:1px 5px}
+.qn{font-size:12.5px;color:var(--mute)}
+.dact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
 .lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
   padding:8px 13px;border-radius:9px;text-decoration:none;
   background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
@@ -191,6 +217,14 @@ JS = """
       var d=hd.parentElement;
       d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
     });
+  });
+
+  var xa=document.getElementById('expandall');
+  xa.addEventListener('click',function(){
+    var days=[].slice.call(document.querySelectorAll('.day'));
+    var open=days.every(function(d){return d.getAttribute('open-state')==='true'});
+    days.forEach(function(d){d.setAttribute('open-state',open?'false':'true')});
+    xa.textContent = open ? 'Expand all days' : 'Collapse all days';
   });
 
   // progress
@@ -277,6 +311,123 @@ HUB_JS = """
 """
 
 
+MD_LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+STEP_PREFIX = re.compile(r"^Step\s+\d+\s*[—–-]\s*")
+
+
+def md_inline(s: str) -> str:
+    """Render the small subset of inline markdown that appears in headings."""
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+    s = MD_LINK.sub(r"\1", s)
+    return s
+
+
+def parse_day(path: Path) -> dict:
+    """Pull the learning index out of a day guide.
+
+    Every day follows the same five beats, so the H3s under each beat are the
+    day's real table of contents. Reading them here keeps the landing pages
+    honest: if a day guide gains a section, the page gains it on next build.
+    """
+    out = {"concepts": [], "steps": [], "hardening": [], "done": [],
+           "questions": 0, "refs": [], "lab_minutes": 90}
+    beat = None
+    sub = None
+    fence = False
+
+    def add_ref(label: str, url: str, kind: str | None = None) -> None:
+        """Record a reference, resolving repo-relative links so they can be
+        rendered as either a GitHub link or a local file link."""
+        if url.startswith("http"):
+            out["refs"].append({"label": md_inline(label), "kind": kind or ref_kind(url),
+                                "href": url, "rel": None, "raw": url})
+            return
+        if url.startswith("#"):
+            return
+        target = (path.parent / url.split("#")[0]).resolve()
+        try:
+            rel = target.relative_to(MASTERCLASS)
+        except ValueError:
+            return
+        out["refs"].append({"label": md_inline(label),
+                            "kind": kind or ("Asset" if "lab-assets" in url else "Course"),
+                            "href": None, "rel": str(rel) + ("/" if url.endswith("/") else ""),
+                            "raw": url})
+
+    for line in path.read_text().splitlines():
+        stripped = line.strip()
+        if stripped.startswith(("```", "~~~")):
+            fence = not fence
+            continue
+        if fence:
+            continue
+
+        if stripped.startswith("## "):
+            head = stripped[3:].strip()
+            sub = None
+            beat = ("why" if "①" in head else
+                    "concept" if "②" in head else
+                    "lab" if "③" in head else
+                    "harden" if "④" in head else
+                    "artifact" if "⑤" in head else
+                    "deeper" if "Going deeper" in head else None)
+            if beat == "lab":
+                m = re.search(r"(\d+)\s*min", head)
+                if m:
+                    out["lab_minutes"] = int(m.group(1))
+            continue
+
+        if stripped.startswith("### "):
+            sub = stripped[4:].strip()
+            if beat == "concept":
+                out["concepts"].append(md_inline(sub))
+            elif beat == "lab":
+                out["steps"].append(md_inline(STEP_PREFIX.sub("", sub)))
+            elif beat == "harden":
+                out["hardening"].append(md_inline(sub))
+            continue
+
+        # Checklist and checkpoint questions live under ⑤.
+        if beat == "artifact" and sub:
+            if sub.startswith("Done when") and re.match(r"^- \[[ x]\]", stripped):
+                out["done"].append(md_inline(re.sub(r"^- \[[ x]\]\s*", "", stripped)))
+            elif sub.startswith("Checkpoint question") and re.match(r"^\d+\.", stripped):
+                out["questions"] += 1
+
+        if beat == "deeper" and stripped.startswith("-"):
+            for label, url in MD_LINK.findall(stripped):
+                add_ref(label, url)
+
+        # Day guides point at the week's lab assets; surface those too.
+        for label, url in MD_LINK.findall(line):
+            if "lab-assets/" in url and not url.startswith("http"):
+                add_ref(label, url, "Asset")
+
+    # Assets first, then source material; de-duplicated, order preserved.
+    seen, uniq = set(), []
+    for r in sorted(out["refs"], key=lambda r: r["kind"] != "Asset"):
+        key = r["rel"] or r["href"]
+        if key not in seen:
+            seen.add(key)
+            uniq.append(r)
+    out["refs"] = uniq
+    return out
+
+
+DOC_HOSTS = ("claude.com", "anthropic.com", "agentskills.io", "modelcontextprotocol.io")
+
+
+def ref_kind(url: str) -> str:
+    if "github.com" in url:
+        return "GitHub"
+    if "glean.com" in url:
+        return "Glean"
+    if any(h in url for h in DOC_HOSTS):
+        return "Docs"
+    return "Link"
+
+
 def gh_url(repo: dict, *parts: str) -> str:
     path = "/".join(p.strip("/") for p in parts if p)
     return (f"https://github.com/{repo['owner']}/{repo['name']}/blob/"
@@ -289,7 +440,44 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
     n_assets = len(w.get("assets", []))
     extras = w.get("extras", [])
 
+    parsed = {d["n"]: parse_day(MASTERCLASS / slug / d["file"]) for d in days}
+
+    def ref_link(r: dict) -> str:
+        badge = f'<span class="rk">{r["kind"]}</span>{r["label"]}'
+        if r["href"]:
+            return (f'<a class="ref" href="{r["href"]}" target="_blank" '
+                    f'rel="noopener">{badge}</a>')
+        kind = "tree" if r["rel"].endswith("/") else "blob"
+        gh = (f"https://github.com/{repo['owner']}/{repo['name']}/{kind}/"
+              f"{repo['branch']}/{root}/{r['rel'].rstrip('/')}"
+              f"{'/' if r['rel'].endswith('/') else ''}")
+        return (f'<a class="ref" data-gh="{gh}" data-local="{r["raw"]}" '
+                f'href="{gh}">{badge}</a>')
+
+    def block(mark: str, label: str, items: list[str], tag: str,
+              aside: str = "", cls: str = "") -> str:
+        if not items:
+            return ""
+        lis = "".join(f"<li>{i}</li>" for i in items)
+        return (f'<div class="idx"><h4><i>{mark}</i> {label}'
+                f'{f"<em>{aside}</em>" if aside else ""}</h4>'
+                f'<{tag}{f" class={cls}" if cls else ""}>{lis}</{tag}></div>')
+
+    n_index = sum(len(p["concepts"]) + len(p["steps"]) + len(p["hardening"])
+                  for p in parsed.values())
+    n_refs = sum(len(p["refs"]) for p in parsed.values())
+
     def day_card(d: dict) -> str:
+        p = parsed[d["n"]]
+        day_gh = gh_url(repo, root, slug, d["file"])
+
+        refs = "".join(ref_link(r) for r in p["refs"])
+        refs_html = (f'<div class="drefs"><h4>References &amp; source material</h4>'
+                     f'<div class="reflist">{refs}</div></div>') if refs else ""
+
+        qn = (f'<span class="qn">{p["questions"]} checkpoint questions</span>'
+              if p["questions"] else "")
+
         return f"""
         <article class="day" data-day="{d['n']}" open-state="false">
           <div class="dhead">
@@ -300,12 +488,21 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>{d['q']}</div></div>
-            <div class="kv"><b>You ship</b><div><code>{d['artifact']}</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>{d['q']}</div></div>
+              <div class="kv"><b>You ship</b><div><code>{d['artifact']}</code></div></div>
+            </div>
+            <div class="dindex">
+              {block('②', 'Concept brief', p['concepts'], 'ol')}
+              {block('③', 'Guided lab', p['steps'], 'ol', f"{p['lab_minutes']} min")}
+              {block('④', 'Hardening', p['hardening'], 'ul')}
+              {block('⑤', 'Done when', p['done'], 'ul', cls='dw')}
+            </div>
+            {refs_html}
             <div class="dact">
-              <a class="lnk" data-gh="{gh_url(repo, root, slug, d['file'])}"
-                 data-local="./{d['file']}" href="{gh_url(repo, root, slug, d['file'])}">
-                 Open Day {d['n']} →</a>
+              <a class="lnk" data-gh="{day_gh}" data-local="./{d['file']}" href="{day_gh}">
+                 Read the full Day {d['n']} guide →</a>
+              {qn}
             </div>
           </div>
         </article>"""
@@ -369,7 +566,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
     <div class="stats">
       <div class="stat"><b>{len(days)}</b><span>Lab days</span></div>
       <div class="stat"><b>~{len(days)*3}h</b><span>Hands on</span></div>
-      <div class="stat"><b>{len(days)}</b><span>Artifacts</span></div>
+      <div class="stat"><b>{n_index}</b><span>Index entries</span></div>
       <div class="stat"><b>{n_assets}</b><span>Lab assets</span></div>
     </div>
 
@@ -417,7 +614,12 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
 
   <section class="panel" id="days">
     <h2>Days {days[0]['n']}–{days[-1]['n']}</h2>
-    <p class="sub">Click a day to expand it. Tick them off as you go — progress is saved in this browser.</p>
+    <p class="sub">Click a day to open its full index — every concept, lab step, hardening
+      topic and checkpoint, read straight out of the guide, with {n_refs} source links.
+      Tick days off as you go; progress is saved in this browser.</p>
+    <div class="dact" style="margin:0 0 16px">
+      <button class="btn" id="expandall" type="button">Expand all days</button>
+    </div>
     <div class="days">{''.join(day_card(d) for d in days)}</div>
   </section>
 
@@ -590,6 +792,20 @@ def main() -> int:
             if not (wd / e["file"]).exists():
                 problems.append(f"{w['slug']}: missing extra {e['file']}")
 
+        # The index and its links are scraped from the guides, so a guide that
+        # loses its structure, or gains a dead cross-reference, must fail loudly
+        # rather than quietly emptying a card.
+        for d in w["days"]:
+            if not (wd / d["file"]).exists():
+                continue
+            p = parse_day(wd / d["file"])
+            for beat in ("concepts", "steps", "done"):
+                if not p[beat]:
+                    problems.append(f"{w['slug']} day {d['n']}: no {beat} parsed")
+            for r in p["refs"]:
+                if r["rel"] and not (MASTERCLASS / r["rel"].rstrip("/")).exists():
+                    problems.append(f"{w['slug']} day {d['n']}: dead ref {r['raw']}")
+
     if problems:
         print("Problems found:")
         for p in problems:
@@ -599,8 +815,11 @@ def main() -> int:
         print()
 
     if args.check:
-        print(f"OK — {sum(len(w['days']) for w in weeks)} day links across "
-              f"{len(weeks)} weeks all resolve.")
+        idx = [parse_day(MASTERCLASS / w["slug"] / d["file"])
+               for w in weeks for d in w["days"]]
+        print(f"OK — {len(idx)} days across {len(weeks)} weeks parsed; "
+              f"{sum(len(p['concepts']) + len(p['steps']) + len(p['hardening']) for p in idx)} "
+              f"index entries and {sum(len(p['refs']) for p in idx)} references all resolve.")
         return 0
 
     written = []

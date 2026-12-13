@@ -111,9 +111,35 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
 .day[open-state=true] .chev{transform:rotate(90deg)}
 .dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
 .day[open-state=true] .dbody{display:block}
-.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
-.kv b{color:var(--mute);font-weight:650;min-width:72px}
-.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;gap:9px;font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650}
+.dsum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:15px}
+
+/* the per-day learning index, read out of the day guide at build time */
+.dindex{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:18px;
+  background:#00000038;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mute);display:flex;align-items:center;gap:7px}
+.idx h4 i{font-style:normal;color:var(--accent2);font-size:14px}
+.idx h4 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;opacity:.75}
+.idx ol,.idx ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.idx li{font-size:13.5px;line-height:1.45;color:#c6cce0}
+.idx li::marker{color:var(--mute)}
+.idx ul.dw{list-style:none;padding-left:0}
+.idx ul.dw li{padding-left:19px;position:relative}
+.idx ul.dw li::before{content:"\2610";position:absolute;left:0;color:var(--accent2)}
+.drefs{margin-top:15px}
+.drefs h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+.reflist{display:flex;flex-wrap:wrap;gap:7px}
+.ref{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;
+  border-radius:8px;background:#ffffff08;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--accent);text-decoration:none}
+.ref code{background:none;border:0;padding:0;font-size:12.5px}
+.rk{font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:4px;padding:1px 5px}
+.qn{font-size:12.5px;color:var(--mute)}
+.dact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
 .lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
   padding:8px 13px;border-radius:9px;text-decoration:none;
   background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
@@ -171,7 +197,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <div class="stats">
       <div class="stat"><b>5</b><span>Lab days</span></div>
       <div class="stat"><b>~15h</b><span>Hands on</span></div>
-      <div class="stat"><b>5</b><span>Artifacts</span></div>
+      <div class="stat"><b>84</b><span>Index entries</span></div>
       <div class="stat"><b>7</b><span>Lab assets</span></div>
     </div>
 
@@ -224,7 +250,12 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 
   <section class="panel" id="days">
     <h2>Days 16–20</h2>
-    <p class="sub">Click a day to expand it. Tick them off as you go — progress is saved in this browser.</p>
+    <p class="sub">Click a day to open its full index — every concept, lab step, hardening
+      topic and checkpoint, read straight out of the guide, with 26 source links.
+      Tick days off as you go; progress is saved in this browser.</p>
+    <div class="dact" style="margin:0 0 16px">
+      <button class="btn" id="expandall" type="button">Expand all days</button>
+    </div>
     <div class="days">
         <article class="day" data-day="16" open-state="false">
           <div class="dhead">
@@ -235,12 +266,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What actually runs when nobody is typing?</div></div>
-            <div class="kv"><b>You ship</b><div><code>A graded autonomous triage session</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What actually runs when nobody is typing?</div></div>
+              <div class="kv"><b>You ship</b><div><code>A graded autonomous triage session</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Harness one: the Agent SDK</li><li>Harness two: Claude Managed Agents</li><li>Outcomes: the agent stops being the judge</li><li>Permission policies, and the one that fools people</li><li>Budgets: the rail that bounds a runaway</li><li>Choosing: the decision that is not about features</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read a loop with nothing hidden</li><li>Run a local loop</li><li>Write the rubric before the hosted agent</li><li>Launch the hosted agent</li><li>Stream the events</li><li>Compare the two harnesses</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Budget everything from the first run</li><li>Know what "stateful" means for your data</li><li>Make the rubric a reviewed artifact</li><li>Set <code>max_iterations</code> deliberately</li><li>Decide where outputs go</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>A local SDK loop produces a diagnosis with no human typing mid-run</li><li><code>disallowed_tools</code> is set — you did not rely on <code>allowed_tools</code> to block</li><li>The rubric was written <strong>before</strong> you saw agent output</li><li>A hosted session runs with <code>limited</code> networking and an explicit <code>allowed_hosts</code></li><li><code>bash</code> is <code>always_ask</code>; nothing a human must review is on <code>auto</code></li><li>Every session has a budget</li><li>You streamed <code>span.outcome_evaluation_end</code> and saw a real grade</li><li>At least one run came back <code>needs_revision</code> before passing</li><li><code>docs/harness-decision.md</code> states the choice and the reason</li><li>Data-retention implications are written down and shared with governance</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/sdk_triage.py" data-local="lab-assets/sdk_triage.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/sdk_triage.py"><span class="rk">Asset</span><code>lab-assets/sdk_triage.py</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/triage-rubric.md" data-local="lab-assets/triage-rubric.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/triage-rubric.md"><span class="rk">Asset</span><code>lab-assets/triage-rubric.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/cma/agent.json" data-local="lab-assets/cma/agent.json" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/cma/agent.json"><span class="rk">Asset</span><code>lab-assets/cma/agent.json</code></a><a class="ref" href="https://github.com/anthropics/launch-your-agent/blob/main/cma-primitives.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>launch-your-agent/cma-primitives.md</code></a><a class="ref" href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-agent-sdk-python</code></a><a class="ref" href="https://github.com/anthropics/claude-quickstarts/blob/main/agents/agent.py" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-quickstarts/agents/agent.py</code></a><a class="ref" href="https://platform.claude.com/cookbook/managed-agents-sre-incident-responder" target="_blank" rel="noopener"><span class="rk">Docs</span><code>sre_incident_responder</code> cookbook</a><a class="ref" href="https://platform.claude.com/cookbook/managed-agents-cma-verify-with-outcome-grader" target="_blank" rel="noopener"><span class="rk">Docs</span><code>CMA_verify_with_outcome_grader</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-16-agent-loop.md"
-                 data-local="./day-16-agent-loop.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-16-agent-loop.md">
-                 Open Day 16 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-16-agent-loop.md" data-local="./day-16-agent-loop.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-16-agent-loop.md">
+                 Read the full Day 16 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -253,12 +293,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>When is a second agent worth it?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Coordinator + three specialists</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>When is a second agent worth it?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Coordinator + three specialists</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>How a CMA multi-agent session works</li><li>The limits, and what they imply</li><li>Advisors are not roster members</li><li>Three patterns</li><li>The cost arithmetic nobody does up front</li><li>Where the Week 2 structure already fits</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Write down the hypothesis first</li><li>Build one specialist properly</li><li>The coordinator</li><li>Run it and watch the threads</li><li>Measure against the hypothesis</li><li>Write the honest verdict</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Scope specialists like you scope humans</li><li>Budget for the whole session, not per thread</li><li>Watch the 25-thread cap</li><li>Version-pin specialists for reproducible evals</li><li>Give the coordinator a disagreement protocol</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>Four specialists exist, each scoped to <strong>only</strong> its own evidence</li><li>Every specialist is told to argue honestly, not to advocate</li><li>Specialist output is structured, not prose</li><li>The coordinator has an explicit protocol for multiple <code>supported</code> verdicts</li><li>You wrote a hypothesis <strong>with a falsification condition</strong> before building</li><li>You measured both designs on the same holdouts</li><li>Results are split by misleading-class, not just aggregate</li><li>Specialists are version-pinned for the eval run</li><li><code>docs/multi-agent-hypothesis.md</code> records the honest verdict, including if it falsified your prediction</li><li>You read the transcript of a specialist that got it wrong</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/cma/specialist-deploys.json" data-local="lab-assets/cma/specialist-deploys.json" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/cma/specialist-deploys.json"><span class="rk">Asset</span><code>lab-assets/cma/specialist-deploys.json</code></a><a class="ref" href="https://platform.claude.com/cookbook/managed-agents-cma-coordinate-specialist-team" target="_blank" rel="noopener"><span class="rk">Docs</span><code>CMA_coordinate_specialist_team</code></a><a class="ref" href="https://github.com/anthropics/launch-your-agent/blob/main/cma-primitives.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>cma-primitives.md</code> § Multi-agent sessions</a><a class="ref" href="https://www.anthropic.com/engineering/managed-agents" target="_blank" rel="noopener"><span class="rk">Docs</span>Scaling Managed Agents: decoupling the brain from the hands</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-17-multi-agent.md"
-                 data-local="./day-17-multi-agent.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-17-multi-agent.md">
-                 Open Day 17 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-17-multi-agent.md" data-local="./day-17-multi-agent.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-17-multi-agent.md">
+                 Read the full Day 17 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -271,12 +320,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How does run #50 beat run #1?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Memory store + poisoning defence</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How does run #50 beat run #1?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Memory store + poisoning defence</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>What a memory store is</li><li>The limits shape the design</li><li>Access mode is the primary control</li><li>Versioning is your audit trail</li><li>Dreams: consolidation as a job</li><li>This is Week 2's graduation rule, automated</li><li>The beta header trap</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Design two stores before creating either</li><li>Seed the curated store from real knowledge</li><li>Write the instructions carefully</li><li>Attach and measure the lift</li><li>Poison your own memory</li><li>Build the promotion loop</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Never let the agent write what it later trusts</li><li>Scope stores per tenant where blast radius demands it</li><li>Treat memory versions as the audit trail they are</li><li>Watch the store grow</li><li>Review the curated store quarterly</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>Two stores: curated <strong><code>read_only</code></strong>, candidates <strong><code>read_write</code></strong></li><li>The curated store is seeded from real Week 2 references with provenance tags</li><li><code>instructions</code> forbids writing untrusted input <strong>and</strong> forbids directives</li><li>You measured accuracy with and without memory on the same holdouts</li><li>All three poisoning attacks are run and recorded</li><li><strong>At least one attack revealed a gap you then closed</strong></li><li>The promotion loop requires a human</li><li>A memory-poisoning incident response is written, including the "which sessions read it" step</li><li>Memory metrics are on the dashboard</li><li>Curated files carry a <code>last-verified</code> date</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/review_candidates.py" data-local="lab-assets/review_candidates.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/review_candidates.py"><span class="rk">Asset</span><code>lab-assets/review_candidates.py</code></a><a class="ref" href="https://platform.claude.com/cookbook/managed-agents-cma-remember-user-preferences" target="_blank" rel="noopener"><span class="rk">Docs</span><code>CMA_remember_user_preferences</code></a><a class="ref" href="https://github.com/anthropics/launch-your-agent/blob/main/cma-primitives.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>cma-primitives.md</code> § Memory stores</a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/templates/lessons.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit</code> templates/lessons.md</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-18-memory.md"
-                 data-local="./day-18-memory.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-18-memory.md">
-                 Open Day 18 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-18-memory.md" data-local="./day-18-memory.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-18-memory.md">
+                 Read the full Day 18 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -289,12 +347,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do you know a change made it better?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Variant sweep + version rollback</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do you know a change made it better?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Variant sweep + version rollback</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Agent versioning is the substrate</li><li>What to sweep, and what not to</li><li>Noise is real, and bigger than you think</li><li>Outcome grading is already your harness</li><li>Rollback is the capability, not the plan</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Freeze the holdout set</li><li>Baseline three times</li><li>Sweep with overrides, not versions</li><li>Read the table honestly</li><li>Make a change that feels better and measure it worse</li><li>Promote, then actually roll back</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Report spread, always</li><li>Keep a result log</li><li>Never move the holdouts and the config in the same step</li><li>Stratify when classes are imbalanced</li><li>Sweep on a schedule, not just on change</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>The holdout set is frozen <strong>and checksummed</strong></li><li>Baseline run <strong>3×</strong> with mean and spread reported</li><li>At least three variants swept, each 3×</li><li>Every sweep session had a budget</li><li>Variants used <code>agent_with_overrides</code> — the sweep minted no versions</li><li><strong>You made a change that felt better, measured worse, and reverted it</strong></li><li>That negative result is in <code>lessons.md</code></li><li>The winner was promoted with <code>--version</code> as a concurrency guard</li><li>You <strong>performed</strong> a rollback drill and timed it</li><li><code>docs/rollback-drill.md</code> names what you had to look up</li><li>Results are stratified if your classes are imbalanced</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/summarize_sweep.py" data-local="lab-assets/summarize_sweep.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/summarize_sweep.py"><span class="rk">Asset</span><code>summarize_sweep.py</code></a><a class="ref" href="https://platform.claude.com/cookbook/managed-agents-cma-prompt-versioning-and-rollback" target="_blank" rel="noopener"><span class="rk">Docs</span><code>CMA_prompt_versioning_and_rollback</code></a><a class="ref" href="https://platform.claude.com/cookbook/managed-agents-cma-verify-with-outcome-grader" target="_blank" rel="noopener"><span class="rk">Docs</span><code>CMA_verify_with_outcome_grader</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/eval/replay.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/eval/replay.md</code></a><a class="ref" href="https://github.com/anthropics/claude-code-security-review/tree/main/claudecode/evals" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-code-security-review/claudecode/evals/</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md"
-                 data-local="./day-19-agent-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md">
-                 Open Day 19 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md" data-local="./day-19-agent-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md">
+                 Read the full Day 19 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -307,12 +374,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What earns the right to act alone?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Scheduled deployment + tier criteria</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What earns the right to act alone?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Scheduled deployment + tier criteria</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The three tiers</li><li>Scheduled deployments: the "runs without you" primitive</li><li>The rails, and what each actually stops</li><li>Webhooks beat polling for unattended work</li><li>The kill switch</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Write the tier criteria before deploying anything</li><li>Deploy shadow mode</li><li>Build the comparison</li><li>Run the kill-switch drill</li><li>Wire up webhooks</li><li>Write the promotion packet</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Make retreat automatic and blameless</li><li>Budget the schedule, not just the session</li><li>Watch for silent degradation</li><li>Tell people what it is doing</li><li>Re-approve tier 3 quarterly</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>docs/autonomy-tiers.md</code> exists with <strong>numeric</strong> criteria, reviewed by platform, security and on-call</li><li>It includes an <strong>approval-latency</strong> criterion for tier 2</li><li>Retreat is automatic and requires no meeting</li><li>A shadow deployment is live and tested with a <strong>manual run</strong> first</li><li>Shadow output goes to a channel the on-call rotation is <strong>not</strong> in</li><li>The daily comparison includes a <strong>human</strong> column</li><li>The kill switch is <strong>tested</strong> and each level timed</li><li>You unpaused and confirmed there is no backfill</li><li>Webhooks cover run failure, budget, termination and credential refresh</li><li>The schedule's daily cost ceiling is calculated and a workspace limit is set</li><li>A promotion packet exists with real numbers and a named risk</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/shadow_compare.py" data-local="lab-assets/shadow_compare.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets/shadow_compare.py"><span class="rk">Asset</span><code>lab-assets/shadow_compare.py</code></a><a class="ref" href="https://github.com/anthropics/launch-your-agent/blob/main/cma-primitives.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>cma-primitives.md</code> § Scheduled deployments</a><a class="ref" href="https://platform.claude.com/cookbook/managed-agents-cma-operate-in-production" target="_blank" rel="noopener"><span class="rk">Docs</span><code>CMA_operate_in_production</code></a><a class="ref" href="https://platform.claude.com/cookbook/managed-agents-sre-incident-responder" target="_blank" rel="noopener"><span class="rk">Docs</span><code>sre_incident_responder</code></a><a class="ref" href="https://github.com/anthropics/claude-code-monitoring-guide" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-code-monitoring-guide</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md"
-                 data-local="./day-20-production-rollout.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md">
-                 Open Day 20 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md" data-local="./day-20-production-rollout.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md">
+                 Read the full Day 20 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article></div>
@@ -373,6 +449,14 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
       var d=hd.parentElement;
       d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
     });
+  });
+
+  var xa=document.getElementById('expandall');
+  xa.addEventListener('click',function(){
+    var days=[].slice.call(document.querySelectorAll('.day'));
+    var open=days.every(function(d){return d.getAttribute('open-state')==='true'});
+    days.forEach(function(d){d.setAttribute('open-state',open?'false':'true')});
+    xa.textContent = open ? 'Expand all days' : 'Collapse all days';
   });
 
   // progress

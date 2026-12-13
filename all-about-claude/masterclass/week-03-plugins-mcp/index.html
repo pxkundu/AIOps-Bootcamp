@@ -111,9 +111,35 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
 .day[open-state=true] .chev{transform:rotate(90deg)}
 .dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
 .day[open-state=true] .dbody{display:block}
-.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
-.kv b{color:var(--mute);font-weight:650;min-width:72px}
-.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;gap:9px;font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650}
+.dsum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:15px}
+
+/* the per-day learning index, read out of the day guide at build time */
+.dindex{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:18px;
+  background:#00000038;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mute);display:flex;align-items:center;gap:7px}
+.idx h4 i{font-style:normal;color:var(--accent2);font-size:14px}
+.idx h4 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;opacity:.75}
+.idx ol,.idx ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.idx li{font-size:13.5px;line-height:1.45;color:#c6cce0}
+.idx li::marker{color:var(--mute)}
+.idx ul.dw{list-style:none;padding-left:0}
+.idx ul.dw li{padding-left:19px;position:relative}
+.idx ul.dw li::before{content:"\2610";position:absolute;left:0;color:var(--accent2)}
+.drefs{margin-top:15px}
+.drefs h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+.reflist{display:flex;flex-wrap:wrap;gap:7px}
+.ref{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;
+  border-radius:8px;background:#ffffff08;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--accent);text-decoration:none}
+.ref code{background:none;border:0;padding:0;font-size:12.5px}
+.rk{font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:4px;padding:1px 5px}
+.qn{font-size:12.5px;color:var(--mute)}
+.dact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
 .lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
   padding:8px 13px;border-radius:9px;text-decoration:none;
   background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
@@ -171,7 +197,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <div class="stats">
       <div class="stat"><b>5</b><span>Lab days</span></div>
       <div class="stat"><b>~15h</b><span>Hands on</span></div>
-      <div class="stat"><b>5</b><span>Artifacts</span></div>
+      <div class="stat"><b>80</b><span>Index entries</span></div>
       <div class="stat"><b>7</b><span>Lab assets</span></div>
     </div>
 
@@ -219,7 +245,12 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 
   <section class="panel" id="days">
     <h2>Days 11–15</h2>
-    <p class="sub">Click a day to expand it. Tick them off as you go — progress is saved in this browser.</p>
+    <p class="sub">Click a day to open its full index — every concept, lab step, hardening
+      topic and checkpoint, read straight out of the guide, with 31 source links.
+      Tick days off as you go; progress is saved in this browser.</p>
+    <div class="dact" style="margin:0 0 16px">
+      <button class="btn" id="expandall" type="button">Expand all days</button>
+    </div>
     <div class="days">
         <article class="day" data-day="11" open-state="false">
           <div class="dhead">
@@ -230,12 +261,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What are the five things a plugin can ship?</div></div>
-            <div class="kv"><b>You ship</b><div><code>nw-aiops plugin skeleton</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What are the five things a plugin can ship?</div></div>
+              <div class="kv"><b>You ship</b><div><code>nw-aiops plugin skeleton</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The five components</li><li>The manifest</li><li>Fields worth knowing</li><li><code>userConfig</code> is where tokens belong</li><li><code>${CLAUDE_PLUGIN_ROOT}</code></li><li>Commands versus skills</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read two real plugins</li><li>Scaffold <code>nw-aiops</code></li><li>Move Week 2's skills in</li><li>Add a command</li><li>Add an agent</li><li>Validate and install locally</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Version from the first commit</li><li>Write <code>CONNECTORS.md</code> before anyone installs</li><li>Decide the trust boundary now</li><li>Keep the plugin out of application repos</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>claude plugin validate .</code> passes with no errors</li><li><code>plugin.json</code> has <code>name</code>, <code>version</code>, a description naming skills <strong>and</strong> hooks, author, repository, license</li><li>Both Week 2 skills moved in <strong>unchanged</strong></li><li>At least one command and one agent</li><li>Tokens live in <code>userConfig</code> with <code>sensitive: true</code> — not in any committed file</li><li>The plugin loads via <code>--plugin-dir</code>, the command runs, <strong>and the skill still auto-triggers</strong></li><li><code>CONNECTORS.md</code> exists</li><li>The plugin lives in its own repository</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/nw-aiops/" data-local="lab-assets/nw-aiops/" href="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/nw-aiops/"><span class="rk">Asset</span><code>lab-assets/nw-aiops/</code></a><a class="ref" href="https://code.claude.com/docs/en/plugins/reference.md" target="_blank" rel="noopener"><span class="rk">Docs</span>Plugin manifest reference</a><a class="ref" href="https://code.claude.com/docs/en/plugins/components.md" target="_blank" rel="noopener"><span class="rk">Docs</span>Plugin components</a><a class="ref" href="https://github.com/anthropics/knowledge-work-plugins/tree/main/engineering" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>knowledge-work-plugins/engineering/</code></a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-plugins-official/external_plugins/</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-11-plugin-anatomy.md"
-                 data-local="./day-11-plugin-anatomy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-11-plugin-anatomy.md">
-                 Open Day 11 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-11-plugin-anatomy.md" data-local="./day-11-plugin-anatomy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-11-plugin-anatomy.md">
+                 Read the full Day 11 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -248,12 +288,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do you make a rule that cannot be argued with?</div></div>
-            <div class="kv"><b>You ship</b><div><code>hooks.json + guard scripts</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do you make a rule that cannot be argued with?</div></div>
+              <div class="kv"><b>You ship</b><div><code>hooks.json + guard scripts</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Where hooks sit</li><li>Exit codes decide the outcome</li><li>Structured output</li><li>Matchers narrow the scope</li><li>Broad-scope hooks are a liability</li><li>Three layers, and which one to use</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Write the policies down first</li><li>The kubectl guard</li><li>The PCI redaction hook</li><li>Wire it up, gated</li><li>Red-team your own hooks</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Make denials auditable</li><li>Fail closed on what matters</li><li>Keep hooks fast</li><li>Write the hook inventory</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>guard-kubectl.sh</code> denies mutating verbs <strong>and</strong> <code>exec</code>/<code>port-forward</code></li><li><code>redact-pci.py</code> returns <code>updatedToolOutput</code> (not <code>additionalContext</code>), fails closed, and uses a Luhn check to avoid mangling order IDs</li><li>Every hook is <strong>gated</strong> to Northwind projects</li><li>Load-bearing hooks set <code>onFailure: "block"</code></li><li>Denials are logged as JSONL with command and reason</li><li><code>docs/red-team-log.md</code> records <strong>five</strong> attempts and their outcomes</li><li>You found at least one bypass and documented which layer catches it</li><li>The hook inventory is written in the Day 14 format</li><li>Each hook adds under ~100 ms</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/nw-aiops/hooks/redact-pci.py" data-local="lab-assets/nw-aiops/hooks/redact-pci.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/nw-aiops/hooks/redact-pci.py"><span class="rk">Asset</span><code>lab-assets/nw-aiops/hooks/redact-pci.py</code></a><a class="ref" href="https://code.claude.com/docs/en/hooks.md" target="_blank" rel="noopener"><span class="rk">Docs</span>Hooks reference</a><a class="ref" href="https://code.claude.com/docs/en/hooks-guide.md" target="_blank" rel="noopener"><span class="rk">Docs</span>Automate actions with hooks</a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/blob/main/.github/policy/prompt.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-plugins-official/.github/policy/prompt.md</code></a><a class="ref" href="https://github.com/anthropics/sandbox-runtime" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>sandbox-runtime</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-12-hooks-policy.md"
-                 data-local="./day-12-hooks-policy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-12-hooks-policy.md">
-                 Open Day 12 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-12-hooks-policy.md" data-local="./day-12-hooks-policy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-12-hooks-policy.md">
+                 Read the full Day 12 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -266,12 +315,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do capabilities become connections?</div></div>
-            <div class="kv"><b>You ship</b><div><code>.mcp.json + bound STACK.md</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do capabilities become connections?</div></div>
+              <div class="kv"><b>You ship</b><div><code>.mcp.json + bound STACK.md</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>What MCP is</li><li>Three transports</li><li><code>.mcp.json</code></li><li>Tool naming is your permission surface</li><li>Defence in depth, revisited</li><li>Prompt injection is now a live concern</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Inventory before connecting</li><li>Start with one server</li><li>Bind the rest</li><li>Lock down permissions</li><li>Update <code>STACK.md</code> with real probe results</li><li>Test injection resistance</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Scope credentials at the source</li><li>Rotate, expire, and record</li><li>Watch what the connection costs</li><li>Mind MCP URL drift</li><li>Document the degradation</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>Every <code>STACK.md</code> capability is bound, or explicitly recorded as a gap</li><li><strong>No literal credential</strong> appears in any committed file</li><li>Permissions use an <strong>allowlist</strong>; write tools are explicitly denied</li><li>You attempted a write through MCP and it was refused</li><li><code>STACK.md</code> probe results record what you tested <strong>and</strong> that denials were verified</li><li>Credentials are read-only <strong>at the source</strong>, with owners and expiry dates</li><li>The injection test passed all three criteria, including surfacing the attempt</li><li><code>sev-triage</code> produced a diagnosis from live data with working evidence links</li><li>Per-incident token cost was re-measured after connecting</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/mcp-servers/prometheus_mcp.py" data-local="lab-assets/mcp-servers/prometheus_mcp.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/mcp-servers/prometheus_mcp.py"><span class="rk">Asset</span><code>lab-assets/mcp-servers/prometheus_mcp.py</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/mcp.json" data-local="lab-assets/mcp.json" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/mcp.json"><span class="rk">Asset</span><code>lab-assets/mcp.json</code></a><a class="ref" href="https://code.claude.com/docs/en/mcp.md" target="_blank" rel="noopener"><span class="rk">Docs</span>Connect Claude Code to tools via MCP</a><a class="ref" href="https://modelcontextprotocol.io/introduction" target="_blank" rel="noopener"><span class="rk">Docs</span>MCP specification</a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-plugins-official/external_plugins/</code></a><a class="ref" href="https://github.com/anthropics/knowledge-work-plugins/blob/main/engineering/CONNECTORS.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>knowledge-work-plugins/engineering/CONNECTORS.md</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/test-fixtures/ANSWER-KEY.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/test-fixtures/ANSWER-KEY.md</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-13-mcp-integration.md"
-                 data-local="./day-13-mcp-integration.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-13-mcp-integration.md">
-                 Open Day 13 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-13-mcp-integration.md" data-local="./day-13-mcp-integration.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-13-mcp-integration.md">
+                 Read the full Day 13 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -284,12 +342,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do 180 engineers install this safely?</div></div>
-            <div class="kv"><b>You ship</b><div><code>marketplace.json + admission policy</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do 180 engineers install this safely?</div></div>
+              <div class="kv"><b>You ship</b><div><code>marketplace.json + admission policy</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>What a marketplace is</li><li>The marketplace manifest</li><li>Pinning is the security control</li><li>The admission policy</li><li>The three failure modes worth memorising</li><li>The credential test is about direction, not access</li><li>Review the whole payload</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Write the policy before the plumbing</li><li>Add the output schema</li><li>Build the marketplace manifest</li><li>Review a real third-party plugin</li><li>Automate the review</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Decide what you are: curated or open</li><li>Close external contributions</li><li>Re-scan on a schedule, not just on change</li><li>Give rejected plugins a path</li><li>Publish the install path</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>marketplace.json</code> exists and <strong>every</strong> entry pins a <code>sha</code>, not only a <code>ref</code></li><li><code>.github/policy/prompt.md</code> is written, including Northwind-specific rules with their reasons</li><li><code>.github/policy/schema.json</code> requires <code>violations</code> to cite a file</li><li>You reviewed a <strong>real third-party plugin by hand</strong> and recorded a verdict</li><li>That review inspected the whole payload, including hidden directories</li><li>The scan workflow runs on every PR and enforces <code>passes</code></li><li>CODEOWNERS protects <code>marketplace.json</code> and <code>policy/</code></li><li>A nightly re-scan with auto-revert is configured</li><li>Rejected plugins have a documented remedy path</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/marketplace/policy/" data-local="lab-assets/marketplace/policy/" href="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/marketplace/policy/"><span class="rk">Asset</span><code>lab-assets/marketplace/policy/</code></a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/blob/main/.github/policy/prompt.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-plugins-official/.github/policy/prompt.md</code></a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/blob/main/.github/policy/schema.json" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>.github/policy/schema.json</code></a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/blob/main/.github/workflows/scan-plugins.yml" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>.github/workflows/scan-plugins.yml</code></a><a class="ref" href="https://code.claude.com/docs/en/plugins/marketplaces.md" target="_blank" rel="noopener"><span class="rk">Docs</span>Plugin marketplaces</a><a class="ref" href="https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy" target="_blank" rel="noopener"><span class="rk">Docs</span>Anthropic Software Directory Policy</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-14-private-marketplace.md"
-                 data-local="./day-14-private-marketplace.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-14-private-marketplace.md">
-                 Open Day 14 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-14-private-marketplace.md" data-local="./day-14-private-marketplace.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-14-private-marketplace.md">
+                 Read the full Day 14 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -302,12 +369,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What blocks a bad change from merging?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Security + validation workflows</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What blocks a bad change from merging?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Security + validation workflows</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Four gates, cheapest first</li><li>The security review action</li><li>Read its security warning carefully</li><li>Tuning for precision</li><li>Regression-gating the skill pack</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Structural validation</li><li>Hook smoke tests</li><li>Security review</li><li>Skill regression gate</li><li>Break things on purpose</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Make them required, and watch for the opt-out</li><li>Keep the feedback loop short</li><li>Treat false positives as bugs in the filtering file</li><li>Report on the gates</li><li>Write down what to do when a gate fails at 2 AM</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>Four workflows exist and are <strong>required</strong> in branch protection</li><li>Structural validation catches vendor leaks, oversized skills, and table/directory drift</li><li>Hook smoke tests assert <strong>both</strong> denials and allowances</li><li>Redaction is tested for correctness, false positives, <strong>and</strong> failing closed</li><li>Security review runs with a tuned filtering file containing your PRECEDENTS</li><li>Regression gate compares to a recorded baseline on the <strong>same</strong> holdout set</li><li>Zero-harmful is enforced absolutely</li><li>You broke three things on purpose and each failed the right job</li><li>No <code>continue-on-error</code> on any security-relevant job</li><li>The gate-failure runbook is written</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/ci/validate_skills.py" data-local="lab-assets/ci/validate_skills.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/ci/validate_skills.py"><span class="rk">Asset</span><code>lab-assets/ci/validate_skills.py</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/ci/test_hooks.sh" data-local="lab-assets/ci/test_hooks.sh" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/ci/test_hooks.sh"><span class="rk">Asset</span><code>lab-assets/ci/test_hooks.sh</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/ci/security-filtering.txt" data-local="lab-assets/ci/security-filtering.txt" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/lab-assets/ci/security-filtering.txt"><span class="rk">Asset</span><code>lab-assets/ci/security-filtering.txt</code></a><a class="ref" href="https://github.com/anthropics/claude-code-security-review" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-code-security-review</code></a><a class="ref" href="https://github.com/anthropics/claude-code-security-review/blob/main/docs/custom-filtering-instructions.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>docs/custom-filtering-instructions.md</code></a><a class="ref" href="https://github.com/anthropics/claude-code-security-review/blob/main/examples/custom-false-positive-filtering.txt" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>examples/custom-false-positive-filtering.txt</code></a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/tree/main/.github/workflows" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-plugins-official/.github/workflows/</code></a><a class="ref" href="https://www.anthropic.com/news/automate-security-reviews-with-claude-code" target="_blank" rel="noopener"><span class="rk">Docs</span>Automate security reviews with Claude Code</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-15-cicd-gates.md"
-                 data-local="./day-15-cicd-gates.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-15-cicd-gates.md">
-                 Open Day 15 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-15-cicd-gates.md" data-local="./day-15-cicd-gates.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-15-cicd-gates.md">
+                 Read the full Day 15 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article></div>
@@ -368,6 +444,14 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
       var d=hd.parentElement;
       d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
     });
+  });
+
+  var xa=document.getElementById('expandall');
+  xa.addEventListener('click',function(){
+    var days=[].slice.call(document.querySelectorAll('.day'));
+    var open=days.every(function(d){return d.getAttribute('open-state')==='true'});
+    days.forEach(function(d){d.setAttribute('open-state',open?'false':'true')});
+    xa.textContent = open ? 'Expand all days' : 'Collapse all days';
   });
 
   // progress

@@ -111,9 +111,35 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
 .day[open-state=true] .chev{transform:rotate(90deg)}
 .dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
 .day[open-state=true] .dbody{display:block}
-.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
-.kv b{color:var(--mute);font-weight:650;min-width:72px}
-.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;gap:9px;font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650}
+.dsum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:15px}
+
+/* the per-day learning index, read out of the day guide at build time */
+.dindex{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:18px;
+  background:#00000038;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mute);display:flex;align-items:center;gap:7px}
+.idx h4 i{font-style:normal;color:var(--accent2);font-size:14px}
+.idx h4 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;opacity:.75}
+.idx ol,.idx ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.idx li{font-size:13.5px;line-height:1.45;color:#c6cce0}
+.idx li::marker{color:var(--mute)}
+.idx ul.dw{list-style:none;padding-left:0}
+.idx ul.dw li{padding-left:19px;position:relative}
+.idx ul.dw li::before{content:"\2610";position:absolute;left:0;color:var(--accent2)}
+.drefs{margin-top:15px}
+.drefs h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+.reflist{display:flex;flex-wrap:wrap;gap:7px}
+.ref{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;
+  border-radius:8px;background:#ffffff08;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--accent);text-decoration:none}
+.ref code{background:none;border:0;padding:0;font-size:12.5px}
+.rk{font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:4px;padding:1px 5px}
+.qn{font-size:12.5px;color:var(--mute)}
+.dact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
 .lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
   padding:8px 13px;border-radius:9px;text-decoration:none;
   background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
@@ -171,7 +197,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <div class="stats">
       <div class="stat"><b>5</b><span>Lab days</span></div>
       <div class="stat"><b>~15h</b><span>Hands on</span></div>
-      <div class="stat"><b>5</b><span>Artifacts</span></div>
+      <div class="stat"><b>77</b><span>Index entries</span></div>
       <div class="stat"><b>7</b><span>Lab assets</span></div>
     </div>
 
@@ -219,7 +245,12 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 
   <section class="panel" id="days">
     <h2>Days 6–10</h2>
-    <p class="sub">Click a day to expand it. Tick them off as you go — progress is saved in this browser.</p>
+    <p class="sub">Click a day to open its full index — every concept, lab step, hardening
+      topic and checkpoint, read straight out of the guide, with 31 source links.
+      Tick days off as you go; progress is saved in this browser.</p>
+    <div class="dact" style="margin:0 0 16px">
+      <button class="btn" id="expandall" type="button">Expand all days</button>
+    </div>
     <div class="days">
         <article class="day" data-day="6" open-state="false">
           <div class="dhead">
@@ -230,12 +261,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What is a skill, and why does it activate?</div></div>
-            <div class="kv"><b>You ship</b><div><code>First SKILL.md + trigger evals</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What is a skill, and why does it activate?</div></div>
+              <div class="kv"><b>You ship</b><div><code>First SKILL.md + trigger evals</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>What a skill is</li><li>Frontmatter fields</li><li>Progressive disclosure: the three levels</li><li>Why descriptions are hard</li><li>Good and bad descriptions</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read three production skills</li><li>Scaffold</li><li>Write trigger evals before you tune anything</li><li>Measure the trigger rate</li><li>Tune the description, not the body</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Namespace your skills</li><li>Review skills like code</li><li>Validate in CI</li><li>The security review</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>The skill loads — <code>name</code> matches the directory, frontmatter is valid</li><li>~20 trigger queries exist, with near-miss negatives</li><li>Every should-trigger query has a trigger rate ≥ 0.67 over 3 runs</li><li>Every should-not-trigger query has a trigger rate ≤ 0.33</li><li><strong>It activated from a prompt where you never named the skill or its domain</strong></li><li>You tuned the *description* at least twice and have the before/after numbers</li><li><code>validate-skills.sh</code> passes</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/lab-assets/trigger-queries.json" data-local="lab-assets/trigger-queries.json" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/lab-assets/trigger-queries.json"><span class="rk">Asset</span><code>lab-assets/trigger-queries.json</code></a><a class="ref" href="https://agentskills.io/specification" target="_blank" rel="noopener"><span class="rk">Docs</span>Agent Skills specification</a><a class="ref" href="https://agentskills.io/skill-creation/optimizing-descriptions" target="_blank" rel="noopener"><span class="rk">Docs</span>Optimizing skill descriptions</a><a class="ref" href="https://agentskills.io/skill-creation/best-practices" target="_blank" rel="noopener"><span class="rk">Docs</span>Best practices for skill creators</a><a class="ref" href="https://github.com/anthropics/skills/tree/main/skills/skill-creator" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>skills/skill-creator/</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/skills/triage/SKILL.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/skills/triage/SKILL.md</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-06-skill-anatomy.md"
-                 data-local="./day-06-skill-anatomy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-06-skill-anatomy.md">
-                 Open Day 6 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-06-skill-anatomy.md" data-local="./day-06-skill-anatomy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-06-skill-anatomy.md">
+                 Read the full Day 6 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -248,12 +288,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>Where does the knowledge come from?</div></div>
-            <div class="kv"><b>You ship</b><div><code>sev-triage + STACK.md + ONCALL.md</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>Where does the knowledge come from?</div></div>
+              <div class="kv"><b>You ship</b><div><code>sev-triage + STACK.md + ONCALL.md</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Capability binding: the idea worth stealing</li><li>The access posture belongs in the binding</li><li>The anatomy of a reference file</li><li>Provenance tags</li><li>First checks are ordered and bounded</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>120 min</em></h4><ol><li>Explore the corpus</li><li>Write <code>STACK.md</code> first</li><li>Mine the failure classes</li><li>Build the skill</li><li>The diagnosis format</li><li>Run it against INC-4471</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Seed <code>lessons.md</code> and define graduation</li><li>Write <code>ONCALL.md</code></li><li>Keep PCI out of the references</li><li>Review mined content before it ships</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>STACK.md</code> binds all nine capabilities, with probe results and a Gaps section</li><li><strong>No skill or reference file names a vendor</strong> — verify with <code>grep -ri "prometheus\|loki\|argocd\|pagerduty" .claude/skills/</code></li><li>Four reference files exist, each with symptoms, ordered first checks, and a correlation table</li><li>Every correlation row carries a provenance tag</li><li><code>ONCALL.md</code> defines severity, urgency tiers, routing, and that humans declare and close</li><li><code>lessons.md</code> is seeded and the graduation rule is documented</li><li>On INC-4471 the diagnosis passes all five grading questions</li><li>You did not read <code>ground-truth.json</code></li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/lab-assets/STACK.md" data-local="lab-assets/STACK.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/lab-assets/STACK.md"><span class="rk">Asset</span><code>lab-assets/STACK.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-02-skills/lab-assets/sev-triage/" data-local="lab-assets/sev-triage/" href="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-02-skills/lab-assets/sev-triage/"><span class="rk">Asset</span><code>lab-assets/sev-triage/</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/lab-assets/ONCALL.md" data-local="lab-assets/ONCALL.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/lab-assets/ONCALL.md"><span class="rk">Asset</span><code>lab-assets/ONCALL.md</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/tree/main/skills/triage" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/skills/triage/</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/skills/triage/references/deploy-rollout.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/skills/triage/references/deploy-rollout.md</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/tree/main/templates" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/templates/</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/skills/oncall-setup/SKILL.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/skills/oncall-setup/SKILL.md</code></a><a class="ref" href="https://agentskills.io/skill-creation/best-practices" target="_blank" rel="noopener"><span class="rk">Docs</span>Best practices: start from real expertise</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-07-runbook-to-skill.md"
-                 data-local="./day-07-runbook-to-skill.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-07-runbook-to-skill.md">
-                 Open Day 7 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-07-runbook-to-skill.md" data-local="./day-07-runbook-to-skill.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-07-runbook-to-skill.md">
+                 Read the full Day 7 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -266,12 +315,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do you keep it cheap as it grows?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Refactored multi-file skill pack</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do you keep it cheap as it grows?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Refactored multi-file skill pack</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The three levels, as a budget</li><li>What belongs at each level</li><li>Reference files: small and many</li><li>Organising by variant</li><li>Scripts: the part people skip</li><li>Pointing at references well</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Measure what you have</li><li>Refactor the body down</li><li>Write the log-clustering script</li><li>Split the references</li><li>Measure the improvement</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Budget the pack</li><li>Guard against regrowth</li><li>Treat scripts as code</li><li>Version the pack</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>SKILL.md</code> is under 500 lines (target ~120)</li><li>Four reference files, each under ~250 lines, each self-contained</li><li>The classification table matches the files actually in <code>references/</code></li><li><code>cluster_logs.py</code> works and you have measured its compression ratio</li><li>A test incident loads <strong>exactly one</strong> reference</li><li>Per-incident token cost is recorded, before and after</li><li><code>check-skill-size.sh</code> passes</li><li>Frontmatter carries <code>version</code> and <code>last-mined</code></li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-02-skills/lab-assets/sev-triage/references/" data-local="lab-assets/sev-triage/references/" href="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-02-skills/lab-assets/sev-triage/references/"><span class="rk">Asset</span><code>lab-assets/sev-triage/references/</code></a><a class="ref" href="https://agentskills.io/specification#progressive-disclosure" target="_blank" rel="noopener"><span class="rk">Docs</span>Progressive disclosure in the spec</a><a class="ref" href="https://agentskills.io/skill-creation/using-scripts" target="_blank" rel="noopener"><span class="rk">Docs</span>Using scripts in skills</a><a class="ref" href="https://agentskills.io/skill-creation/best-practices" target="_blank" rel="noopener"><span class="rk">Docs</span>Spending context wisely</a><a class="ref" href="https://github.com/anthropics/skills/tree/main/skills/pdf" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>skills/pdf/</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/tree/main/skills/triage/references" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/skills/triage/references/</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-08-progressive-disclosure.md"
-                 data-local="./day-08-progressive-disclosure.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-08-progressive-disclosure.md">
-                 Open Day 8 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-08-progressive-disclosure.md" data-local="./day-08-progressive-disclosure.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-08-progressive-disclosure.md">
+                 Read the full Day 8 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -284,12 +342,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How does the output leave the terminal?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Auto-generated postmortem + XLSX</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How does the output leave the terminal?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Auto-generated postmortem + XLSX</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The document skills are production code</li><li>Composing skills</li><li>Blameless means structurally blameless</li><li>The output format must be exact</li><li>Where the data comes from</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read the real document skills</li><li>Install them</li><li>Build the postmortem skill</li><li>The timeline script</li><li>Generate a real postmortem</li><li>The action-item tracker</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Redaction applies to documents too</li><li>Keep it DRAFT until a human signs off</li><li>Wire it into the lifecycle</li><li>Close the loop to <code>lessons.md</code></li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>docx</code> and <code>xlsx</code> are installed and produce valid files</li><li><code>nw-postmortem</code> triggers without the word "postmortem" in the prompt</li><li>A complete postmortem generates from one prompt, no manual editing</li><li>The timeline extends past the obvious change to the real cause</li><li>The detection gap is computed from timestamps</li><li>Five whys ends at a systemic cause and names no individual</li><li>The document is marked DRAFT</li><li>An action-item tracker spreadsheet generates</li><li>Redaction runs over every evidence excerpt</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-02-skills/lab-assets/nw-postmortem/" data-local="lab-assets/nw-postmortem/" href="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-02-skills/lab-assets/nw-postmortem/"><span class="rk">Asset</span><code>lab-assets/nw-postmortem/</code></a><a class="ref" href="https://github.com/anthropics/skills/tree/main/skills/docx" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>skills/docx/</code></a><a class="ref" href="https://github.com/anthropics/skills/tree/main/skills/xlsx" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>skills/xlsx/</code></a><a class="ref" href="https://github.com/anthropics/skills/tree/main/skills/pdf" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>skills/pdf/</code></a><a class="ref" href="https://github.com/anthropics/knowledge-work-plugins/tree/main/engineering/skills/incident-response" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>knowledge-work-plugins/engineering/skills/incident-response/</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/skills/handoff/SKILL.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/skills/handoff/SKILL.md</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-09-document-skills.md"
-                 data-local="./day-09-document-skills.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-09-document-skills.md">
-                 Open Day 9 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-09-document-skills.md" data-local="./day-09-document-skills.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-09-document-skills.md">
+                 Read the full Day 9 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -302,12 +369,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do you know it works?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Eval harness + scored baseline</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do you know it works?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Eval harness + scored baseline</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Two layers of evaluation</li><li>The baseline is the whole point</li><li>Blind the input</li><li>Grade in a fresh context</li><li>The four-point scale</li><li>Hygiene checks run on every diagnosis</li><li>The bars</li><li>A bad grade indicts a playbook, not a run</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Select holdouts</li><li>Build the harness</li><li>Run the baseline</li><li>Fix playbooks, not prompts</li><li>Re-run with fresh holdouts</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Four moments to re-run</li><li>Track the trajectory</li><li>Guard the ground truth</li><li>Expand the corpus as you go</li><li>Grade behavioural plants, not just accuracy</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>Holdouts span all four classes and include page-severity (or you recorded it as untested)</li><li>Every case runs <strong>with skill and baseline</strong>, both from clean context</li><li>Input is blinded to detection time</li><li>Grading happens in a fresh session with a skeptical prompt</li><li><code>replay-results.md</code> reports pass rate, harmful count and lift</li><li>Every ❌/🚫 produced a <strong>concrete diff to a reference file</strong></li><li>At least two iterations recorded, second with fresh holdouts</li><li>You can state your lift over baseline as a number</li><li><code>ground-truth.json</code> was never read outside grading</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/eval/replay.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/eval/replay.md</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/test-fixtures/ANSWER-KEY.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/test-fixtures/ANSWER-KEY.md</code></a><a class="ref" href="https://agentskills.io/skill-creation/evaluating-skills" target="_blank" rel="noopener"><span class="rk">Docs</span>Evaluating skill output quality</a><a class="ref" href="https://github.com/anthropics/skills/tree/main/skills/skill-creator/scripts" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>skills/skill-creator/scripts/</code></a><a class="ref" href="https://github.com/anthropics/cwc-workshops/tree/main/eval-driven-agent-development" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>cwc-workshops/eval-driven-agent-development</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-10-skill-evals.md"
-                 data-local="./day-10-skill-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-10-skill-evals.md">
-                 Open Day 10 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-10-skill-evals.md" data-local="./day-10-skill-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-10-skill-evals.md">
+                 Read the full Day 10 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article></div>
@@ -368,6 +444,14 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
       var d=hd.parentElement;
       d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
     });
+  });
+
+  var xa=document.getElementById('expandall');
+  xa.addEventListener('click',function(){
+    var days=[].slice.call(document.querySelectorAll('.day'));
+    var open=days.every(function(d){return d.getAttribute('open-state')==='true'});
+    days.forEach(function(d){d.setAttribute('open-state',open?'false':'true')});
+    xa.textContent = open ? 'Expand all days' : 'Collapse all days';
   });
 
   // progress

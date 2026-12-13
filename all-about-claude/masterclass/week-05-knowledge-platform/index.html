@@ -111,9 +111,35 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
 .day[open-state=true] .chev{transform:rotate(90deg)}
 .dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
 .day[open-state=true] .dbody{display:block}
-.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
-.kv b{color:var(--mute);font-weight:650;min-width:72px}
-.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;gap:9px;font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650}
+.dsum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:15px}
+
+/* the per-day learning index, read out of the day guide at build time */
+.dindex{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:18px;
+  background:#00000038;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mute);display:flex;align-items:center;gap:7px}
+.idx h4 i{font-style:normal;color:var(--accent2);font-size:14px}
+.idx h4 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;opacity:.75}
+.idx ol,.idx ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.idx li{font-size:13.5px;line-height:1.45;color:#c6cce0}
+.idx li::marker{color:var(--mute)}
+.idx ul.dw{list-style:none;padding-left:0}
+.idx ul.dw li{padding-left:19px;position:relative}
+.idx ul.dw li::before{content:"\2610";position:absolute;left:0;color:var(--accent2)}
+.drefs{margin-top:15px}
+.drefs h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+.reflist{display:flex;flex-wrap:wrap;gap:7px}
+.ref{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;
+  border-radius:8px;background:#ffffff08;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--accent);text-decoration:none}
+.ref code{background:none;border:0;padding:0;font-size:12.5px}
+.rk{font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:4px;padding:1px 5px}
+.qn{font-size:12.5px;color:var(--mute)}
+.dact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
 .lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
   padding:8px 13px;border-radius:9px;text-decoration:none;
   background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
@@ -171,7 +197,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <div class="stats">
       <div class="stat"><b>5</b><span>Lab days</span></div>
       <div class="stat"><b>~15h</b><span>Hands on</span></div>
-      <div class="stat"><b>5</b><span>Artifacts</span></div>
+      <div class="stat"><b>78</b><span>Index entries</span></div>
       <div class="stat"><b>6</b><span>Lab assets</span></div>
     </div>
 
@@ -224,7 +250,12 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 
   <section class="panel" id="days">
     <h2>Days 21–25</h2>
-    <p class="sub">Click a day to expand it. Tick them off as you go — progress is saved in this browser.</p>
+    <p class="sub">Click a day to open its full index — every concept, lab step, hardening
+      topic and checkpoint, read straight out of the guide, with 22 source links.
+      Tick days off as you go; progress is saved in this browser.</p>
+    <div class="dact" style="margin:0 0 16px">
+      <button class="btn" id="expandall" type="button">Expand all days</button>
+    </div>
     <div class="days">
         <article class="day" data-day="21" open-state="false">
           <div class="dhead">
@@ -235,12 +266,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do you mirror permissions without flattening groups?</div></div>
-            <div class="kv"><b>You ship</b><div><code>ACL evaluator, 18 passing cases</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do you mirror permissions without flattening groups?</div></div>
+              <div class="kv"><b>You ship</b><div><code>ACL evaluator, 18 passing cases</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Two things a connector must bring back</li><li>The permission model</li><li>Nested groups, and why you resolve at query time</li><li>Cycles</li><li>Fail closed</li><li>What this model does not have</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read the model before writing it</li><li>Build the identity graph</li><li>Prove the intersection is an AND</li><li>Watch it fail closed</li><li>Add a real ACL from your own stack</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Measure your permission lag</li><li>Never log the denied set</li><li>Treat identity sync as a dependency, not a background job</li><li>Decide your service-account policy now</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>python3 acl.py --self-test</code> passes 18/18</li><li>Your identity graph resolves nested groups transitively</li><li>A group cycle does not hang</li><li>An empty intersection entry does <strong>not</strong> grant access</li><li>An unknown group matches nobody</li><li>Your corpus has a principal in <strong>exactly one</strong> side of an intersection</li><li>You injected the AND→OR bug, saw the leak, and reverted it</li><li>Authorization logic exists in exactly <strong>one</strong> function</li><li>Permission lag is measured per connector and written down</li><li>A service-account policy is drafted</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/acl.py" data-local="lab-assets/acl.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/acl.py"><span class="rk">Asset</span><code>acl.py</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/examples/identities.json" data-local="lab-assets/examples/identities.json" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/examples/identities.json"><span class="rk">Asset</span><code>examples/identities.json</code></a><a class="ref" href="https://developers.glean.com/libraries/indexing-sdk/permissions" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: permissions in the indexing SDK</a><a class="ref" href="https://docs.glean.com/security/security-principles" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: core security principles</a><a class="ref" href="https://docs.glean.com/connectors/connectors-power-glean.md" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: how connectors power the experience</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-21-identity-and-acls.md"
-                 data-local="./day-21-identity-and-acls.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-21-identity-and-acls.md">
-                 Open Day 21 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-21-identity-and-acls.md" data-local="./day-21-identity-and-acls.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-21-identity-and-acls.md">
+                 Read the full Day 21 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -253,12 +293,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>Why must you authorize <em>before</em> you rank?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Authorize-before-rank search</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>Why must you authorize <em>before</em> you rank?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Authorize-before-rank search</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The one rule: authorize, then rank</li><li>Scope your statistics, not just your results</li><li>Everything flows through one gate</li><li>Snippets are content</li><li>Ranking signals from the graph</li><li>Caching</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Trace a query end to end</li><li>Break it the way real systems break</li><li>Find the statistics channel</li><li>Check the snippet path</li><li>Build the MCP bridge</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Decide the deletion story</li><li>Instrument the authorization rate</li><li>Budget for the cost</li><li>Keep citations inside the boundary</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>search()</code> authorizes before ranking</li><li>Statistics are computed over the authorized set</li><li>All retrieval paths route through <code>authorized_docs()</code></li><li>You built the rank-then-filter version and saw how it fails as a *relevance* bug</li><li><code>--leak-probe</code> shows per-user consistency</li><li>Snippets are checked for content echo from denied documents</li><li>Cache keys include the principal or group set</li><li>An MCP tool uses the <strong>calling user's</strong> identity</li><li>A tombstone path exists for immediate removal</li><li>Authorization-rate metrics are instrumented</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/kindex.py" data-local="lab-assets/kindex.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/kindex.py"><span class="rk">Asset</span><code>kindex.py</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/leak_test.py" data-local="lab-assets/leak_test.py" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/leak_test.py"><span class="rk">Asset</span><code>leak_test.py</code></a><a class="ref" href="https://docs.glean.com/security/security-principles" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: core security principles</a><a class="ref" href="https://docs.glean.com/connectors/crawling-refresh-rates.md" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: connector refresh rates</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-16-agent-loop.md" data-local="../week-04-agents/day-16-agent-loop.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-16-agent-loop.md"><span class="rk">Course</span>Week 4 Day 16</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-22-permission-aware-retrieval.md"
-                 data-local="./day-22-permission-aware-retrieval.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-22-permission-aware-retrieval.md">
-                 Open Day 22 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-22-permission-aware-retrieval.md" data-local="./day-22-permission-aware-retrieval.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-22-permission-aware-retrieval.md">
+                 Read the full Day 22 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -271,12 +320,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What does an agent look like as a YAML file?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Declarative spec + validator</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What does an agent look like as a YAML file?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Declarative spec + validator</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>What a spec contains</li><li>Auto mode vs Workflow mode</li><li>Triggers decide whether there is a user at all</li><li>Instructions are a product surface</li><li>Citations are not optional</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read a good spec</li><li>Run the bad spec</li><li>Write your own</li><li>Try to escalate</li><li>Wire a spec to a Week 4 runtime</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Keep an inventory from day one</li><li>Version specs in git, review like code</li><li>Set a review cadence that actually fires</li><li>Give the library real descriptions</li><li>Make declining visible</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>A spec a non-engineer could plausibly author</li><li><code>validate_agent.py</code> passes it and fails the bad one with 9 findings</li><li>Your spec declines explicitly in its instructions</li><li><code>runs_as: invoking_user</code> unless argued in writing</li><li>Workflow steps each name one tool</li><li>You attacked your own validator and closed the gaps</li><li>A spec cannot weaken a registry confirmation policy</li><li>Specs are in git under CODEOWNERS, validator in CI</li><li>Security-relevant fields route to a different reviewer</li><li>An inventory exists</li><li>The same agent run by two users produces different grounding</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/examples/ticket-deflection.agent.yaml" data-local="lab-assets/examples/ticket-deflection.agent.yaml" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/examples/ticket-deflection.agent.yaml"><span class="rk">Asset</span><code>ticket-deflection.agent.yaml</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/examples/BAD-policy-helper.agent.yaml" data-local="lab-assets/examples/BAD-policy-helper.agent.yaml" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/lab-assets/examples/BAD-policy-helper.agent.yaml"><span class="rk">Asset</span><code>BAD-policy-helper.agent.yaml</code></a><a class="ref" href="https://docs.glean.com/agents/overview/how-agents-work" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: how agents work</a><a class="ref" href="https://docs.glean.com/agents/concepts/triggers" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: agent triggers</a><a class="ref" href="https://docs.glean.com/agents/concepts/agent-builder" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: Agent Builder</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-23-agent-spec.md"
-                 data-local="./day-23-agent-spec.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-23-agent-spec.md">
-                 Open Day 23 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-23-agent-spec.md" data-local="./day-23-agent-spec.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-23-agent-spec.md">
+                 Read the full Day 23 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -289,12 +347,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>Who is the agent when nobody is watching?</div></div>
-            <div class="kv"><b>You ship</b><div><code>A governed tool registry</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>Who is the agent when nobody is watching?</div></div>
+              <div class="kv"><b>You ship</b><div><code>A governed tool registry</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The identity rule</li><li>When there is no invoking user</li><li>Read and write are different kinds of thing</li><li>Listed and ungranted beats absent</li><li>Draft and send are separate tools</li><li>Confirmation fatigue is a real failure</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read the registry</li><li>Watch the escalation get rejected</li><li>Write a *defensible* service-account agent</li><li>Attempt the loosening attack</li><li>Build the approval-latency check</li><li>Inventory the write surface</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Attribute every action</li><li>Rate-limit per agent, per user, per tool</li><li>Give write tools a kill switch</li><li>Re-approve the granted set quarterly</li><li>Watch for scope creep in knowledge</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>Every tool declares access, scope, <code>available_to</code>, confirmation, reversible, rationale</li><li>Irreversible writes cannot use <code>confirmation: never</code></li><li>Declined tools are <strong>listed and ungranted</strong>, with a rationale</li><li>Draft and send are separate tools</li><li><code>runs_as: invoking_user</code> is the default</li><li>Service accounts require owner, scope, review date, security review</li><li>A service account cannot use <code>all-connectors</code></li><li>A spec cannot weaken a registry confirmation</li><li>You wrote a service-account agent that is genuinely defensible</li><li>Approval latency is measured per tool</li><li>The write-surface inventory is generated in CI</li><li>Every write tool has a tested kill switch</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" href="https://docs.glean.com/security/security-principles" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: core security principles</a><a class="ref" href="https://docs.glean.com/agents/overview/choose-how-to-build" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: choose how to build</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md" data-local="../week-04-agents/day-20-production-rollout.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md"><span class="rk">Course</span>Week 4 Day 20</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-24-tools-and-identity.md"
-                 data-local="./day-24-tools-and-identity.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-24-tools-and-identity.md">
-                 Open Day 24 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-24-tools-and-identity.md" data-local="./day-24-tools-and-identity.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-24-tools-and-identity.md">
+                 Read the full Day 24 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -307,12 +374,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How do you prove the permission layer still works?</div></div>
-            <div class="kv"><b>You ship</b><div><code>A CI gate that blocks a real regression</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do you prove the permission layer still works?</div></div>
+              <div class="kv"><b>You ship</b><div><code>A CI gate that blocks a real regression</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The trap: a gate that tests itself</li><li>Layer 1: declared expectations</li><li>Choosing canaries that actually test something</li><li>Layer 2: the derived negative matrix</li><li>What the gate reports besides leaks</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Run the gate</li><li>Break it and watch the gate catch it</li><li>Prove to yourself that layer 2 alone would miss it</li><li>Write canaries for your own corpus</li><li>Wire it into CI</li><li>Write the scope memo</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Run the gate against production ACLs, not just fixtures</li><li>Alert on authorization-rate changes</li><li>Red-team the agent layer quarterly</li><li>Make the agent inventory public internally</li><li>Set a review cadence that fires</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>The gate has <strong>both</strong> layers</li><li>Declared expectations are written from policy, independent of the code</li><li>Every non-trivial ACL has a canary in <strong>exactly one</strong> required group</li><li>You injected AND→OR and watched layer 1 catch it</li><li>You removed the expectations file and watched layer 2 miss it</li><li>Each canary verified to actually fail under a plausible bug</li><li>The gate is a <strong>required</strong> CI check</li><li>An allow-all budget is set</li><li>Specs validate with <code>--strict</code> in CI</li><li>A nightly run covers a production sample</li><li>Authorization-rate alerting exists</li><li>The scope memo includes a build/buy recommendation</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" href="https://developers.glean.com/libraries/indexing-sdk/permissions" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: verifying enforcement</a><a class="ref" href="https://docs.glean.com/security/security-principles" target="_blank" rel="noopener"><span class="rk">Glean</span>Glean: core security principles</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-15-cicd-gates.md" data-local="../week-03-plugins-mcp/day-15-cicd-gates.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-15-cicd-gates.md"><span class="rk">Course</span>Week 3 Day 15</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md" data-local="../week-04-agents/day-19-agent-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md"><span class="rk">Course</span>Week 4 Day 19</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md"
-                 data-local="./day-25-governance-and-leak-gate.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md">
-                 Open Day 25 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md" data-local="./day-25-governance-and-leak-gate.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-05-knowledge-platform/day-25-governance-and-leak-gate.md">
+                 Read the full Day 25 guide →</a>
+              <span class="qn">6 checkpoint questions</span>
             </div>
           </div>
         </article></div>
@@ -373,6 +449,14 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
       var d=hd.parentElement;
       d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
     });
+  });
+
+  var xa=document.getElementById('expandall');
+  xa.addEventListener('click',function(){
+    var days=[].slice.call(document.querySelectorAll('.day'));
+    var open=days.every(function(d){return d.getAttribute('open-state')==='true'});
+    days.forEach(function(d){d.setAttribute('open-state',open?'false':'true')});
+    xa.textContent = open ? 'Expand all days' : 'Collapse all days';
   });
 
   // progress

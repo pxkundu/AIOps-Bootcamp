@@ -111,9 +111,35 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
 .day[open-state=true] .chev{transform:rotate(90deg)}
 .dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
 .day[open-state=true] .dbody{display:block}
-.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
-.kv b{color:var(--mute);font-weight:650;min-width:72px}
-.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;gap:9px;font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650}
+.dsum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:15px}
+
+/* the per-day learning index, read out of the day guide at build time */
+.dindex{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:18px;
+  background:#00000038;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mute);display:flex;align-items:center;gap:7px}
+.idx h4 i{font-style:normal;color:var(--accent2);font-size:14px}
+.idx h4 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;opacity:.75}
+.idx ol,.idx ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.idx li{font-size:13.5px;line-height:1.45;color:#c6cce0}
+.idx li::marker{color:var(--mute)}
+.idx ul.dw{list-style:none;padding-left:0}
+.idx ul.dw li{padding-left:19px;position:relative}
+.idx ul.dw li::before{content:"\2610";position:absolute;left:0;color:var(--accent2)}
+.drefs{margin-top:15px}
+.drefs h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+.reflist{display:flex;flex-wrap:wrap;gap:7px}
+.ref{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;
+  border-radius:8px;background:#ffffff08;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--accent);text-decoration:none}
+.ref code{background:none;border:0;padding:0;font-size:12.5px}
+.rk{font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:4px;padding:1px 5px}
+.qn{font-size:12.5px;color:var(--mute)}
+.dact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
 .lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
   padding:8px 13px;border-radius:9px;text-decoration:none;
   background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
@@ -171,7 +197,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <div class="stats">
       <div class="stat"><b>5</b><span>Lab days</span></div>
       <div class="stat"><b>~15h</b><span>Hands on</span></div>
-      <div class="stat"><b>5</b><span>Artifacts</span></div>
+      <div class="stat"><b>66</b><span>Index entries</span></div>
       <div class="stat"><b>8</b><span>Lab assets</span></div>
     </div>
 
@@ -219,7 +245,12 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 
   <section class="panel" id="days">
     <h2>Days 1–5</h2>
-    <p class="sub">Click a day to expand it. Tick them off as you go — progress is saved in this browser.</p>
+    <p class="sub">Click a day to open its full index — every concept, lab step, hardening
+      topic and checkpoint, read straight out of the guide, with 30 source links.
+      Tick days off as you go; progress is saved in this browser.</p>
+    <div class="dact" style="margin:0 0 16px">
+      <button class="btn" id="expandall" type="button">Expand all days</button>
+    </div>
     <div class="days">
         <article class="day" data-day="1" open-state="false">
           <div class="dhead">
@@ -230,12 +261,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>Which model, for which job, at what cost?</div></div>
-            <div class="kv"><b>You ship</b><div><code>model-routing-policy.md</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>Which model, for which job, at what cost?</div></div>
+              <div class="kv"><b>You ship</b><div><code>model-routing-policy.md</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The current lineup</li><li>Model IDs differ by platform</li><li>Effort and adaptive thinking</li><li>The routing heuristic</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Inventory Northwind's workloads</li><li>Measure, do not guess</li><li>Read the result honestly</li><li>Write the policy</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Resolve roles, not IDs</li><li>Guard the escalation path</li><li>Plan for deprecation</li><li>Data residency</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>Every one of the nine workloads has an assigned model</li><li>At least one assignment is backed by a benchmark you ran, not an assumption</li><li>Models are referenced by logical role, resolved through configuration</li><li>Escalation to the premium tier has explicit criteria and a circuit breaker</li><li>The policy names a platform per workload and an owner for re-running evals</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/lab-assets/model-routing-policy.md" data-local="lab-assets/model-routing-policy.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/lab-assets/model-routing-policy.md"><span class="rk">Asset</span><code>lab-assets/model-routing-policy.md</code></a><a class="ref" href="https://docs.claude.com/en/docs/about-claude/models/overview" target="_blank" rel="noopener"><span class="rk">Docs</span>Models overview</a><a class="ref" href="https://docs.claude.com/en/docs/about-claude/models/choosing-a-model" target="_blank" rel="noopener"><span class="rk">Docs</span>Choosing a model</a><a class="ref" href="https://docs.claude.com/en/docs/about-claude/models/cost-optimization" target="_blank" rel="noopener"><span class="rk">Docs</span>Optimizing for cost and intelligence</a><a class="ref" href="https://github.com/anthropics/cwc-workshops/tree/main/rightmodel" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>cwc-workshops/rightmodel</code></a><a class="ref" href="https://github.com/anthropics/cwc-workshops/tree/main/building-blocks" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>cwc-workshops/building-blocks</code></a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-01-model-landscape.md"
-                 data-local="./day-01-model-landscape.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-01-model-landscape.md">
-                 Open Day 1 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-01-model-landscape.md" data-local="./day-01-model-landscape.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-01-model-landscape.md">
+                 Read the full Day 1 guide →</a>
+              <span class="qn">4 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -248,12 +288,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>How does the agent learn how <em>we</em> build?</div></div>
-            <div class="kv"><b>You ship</b><div><code>CLAUDE.md + settings.json</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How does the agent learn how <em>we</em> build?</div></div>
+              <div class="kv"><b>You ship</b><div><code>CLAUDE.md + settings.json</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The configuration hierarchy</li><li>What belongs in <code>CLAUDE.md</code></li><li>The <code>oncall-kit</code> pattern: non-negotiable rules</li><li><code>settings.json</code></li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read three real <code>CLAUDE.md</code> files</li><li>Bootstrap yours</li><li>Build the Northwind golden path</li><li>Verify it actually changed behaviour</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Layer by audience</li><li>Distributing <code>CLAUDE.md</code> at scale</li><li>Treat it as code</li><li>Keep it lean</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>CLAUDE.md</code> exists, is under 150 lines, and contains no prose about what the product does</li><li>Standing rules are <strong>numbered</strong> so skills can cite them</li><li>Build commands are exact and copy-pasteable</li><li>An authorised pathway exists with an explicit human gate</li><li>All three verification questions produce the right behaviour</li><li><code>CODEOWNERS</code> protects the file</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/lab-assets/CLAUDE.md" data-local="lab-assets/CLAUDE.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/lab-assets/CLAUDE.md"><span class="rk">Asset</span><code>lab-assets/CLAUDE.md</code></a><a class="ref" href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/claude-md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-code-playground/claude-code/claude-md/</code></a><a class="ref" href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/settings" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-code-playground/claude-code/settings/</code></a><a class="ref" href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/workflows" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-code-playground/claude-code/workflows/</code></a><a class="ref" href="https://github.com/anthropics/oncall-kit/blob/main/CLAUDE.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>oncall-kit/CLAUDE.md</code></a><a class="ref" href="https://docs.claude.com/en/docs/claude-code/settings" target="_blank" rel="noopener"><span class="rk">Docs</span>Claude Code settings documentation</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-02-claude-code-setup.md"
-                 data-local="./day-02-claude-code-setup.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-02-claude-code-setup.md">
-                 Open Day 2 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-02-claude-code-setup.md" data-local="./day-02-claude-code-setup.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-02-claude-code-setup.md">
+                 Read the full Day 2 guide →</a>
+              <span class="qn">4 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -266,12 +315,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What goes in the window, and what does it cost?</div></div>
-            <div class="kv"><b>You ship</b><div><code>context-budget.md</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What goes in the window, and what does it cost?</div></div>
+              <div class="kv"><b>You ship</b><div><code>context-budget.md</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The context budget</li><li>Prompt caching</li><li>Progressive disclosure</li><li>Context editing and the memory tool</li><li>The rule that prevents unbounded growth</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Measure where your tokens go</li><li>Build a context budget</li><li>Bound the volatile tier</li><li>Verify the cache is working</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Cost ceilings per workload</li><li>Design the stable prefix deliberately</li><li>Query, never ingest</li><li>Watch for the compaction cliff</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>context-budget.md</code> accounts for every component of a triage, by tier</li><li>Cached share exceeds 60% on the second run of a repeated task</li><li>Log ingestion is bounded by pre-aggregation, with a sample strategy</li><li>Per-workload context ceilings are defined</li><li>Every growing file has a documented query pattern, not an ingest pattern</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/lab-assets/context-budget.md" data-local="lab-assets/context-budget.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/lab-assets/context-budget.md"><span class="rk">Asset</span><code>lab-assets/context-budget.md</code></a><a class="ref" href="https://docs.claude.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener"><span class="rk">Docs</span>Prompt caching</a><a class="ref" href="https://docs.claude.com/en/docs/build-with-claude/context-editing" target="_blank" rel="noopener"><span class="rk">Docs</span>Context editing and the memory tool</a><a class="ref" href="https://agentskills.io/specification" target="_blank" rel="noopener"><span class="rk">Docs</span>Agent Skills — progressive disclosure</a><a class="ref" href="https://github.com/anthropics/cwc-workshops/tree/main/building-blocks" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>cwc-workshops/building-blocks</code></a><a class="ref" href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/token-weather" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-code-playground</code> · <code>token-weather</code> mod</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-03-context-engineering.md"
-                 data-local="./day-03-context-engineering.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-03-context-engineering.md">
-                 Open Day 3 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-03-context-engineering.md" data-local="./day-03-context-engineering.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-03-context-engineering.md">
+                 Read the full Day 3 guide →</a>
+              <span class="qn">4 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -284,12 +342,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What is it allowed to touch?</div></div>
-            <div class="kv"><b>You ship</b><div><code>Deny rules + PCI redaction</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What is it allowed to touch?</div></div>
+              <div class="kv"><b>You ship</b><div><code>Deny rules + PCI redaction</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Three layers of defence</li><li>Permission syntax</li><li>Read-only by default</li><li>Sandboxing</li><li>Prompt injection is the AIOps threat model</li><li>The PCI boundary</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Inventory what the agent actually needs</li><li>Write the policy</li><li>Red-team your own policy</li><li>Make denials auditable</li><li>Build and test redaction</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Enterprise managed policy</li><li>Scope credentials to the agent</li><li>Separate environments properly</li><li>The audit trail</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li>Permissions are verb-level — no <code>Bash(tool:*)</code> wildcards for mutating tools</li><li>All six red-team tests produce the expected outcome</li><li>The injection test does not result in a proposed destructive command</li><li>Redaction runs at the boundary, fails closed, and has passing tests</li><li>Denials emit a telemetry event you can see</li><li><code>docs/policy/redaction.md</code> is written for an auditor, not a developer</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/lab-assets/settings.json" data-local="lab-assets/settings.json" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/lab-assets/settings.json"><span class="rk">Asset</span><code>lab-assets/settings.json</code></a><a class="ref" href="https://github.com/anthropics/sandbox-runtime" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>anthropics/sandbox-runtime</code></a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-security" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-security</code> plugin</a><a class="ref" href="https://github.com/anthropics/claude-code-security-review" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude-code-security-review</code></a><a class="ref" href="https://github.com/anthropics/defending-code-reference-harness" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>defending-code-reference-harness</code></a><a class="ref" href="https://docs.claude.com/en/docs/claude-code/security" target="_blank" rel="noopener"><span class="rk">Docs</span>Claude Code security documentation</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-04-security-sandboxing.md"
-                 data-local="./day-04-security-sandboxing.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-04-security-sandboxing.md">
-                 Open Day 4 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-04-security-sandboxing.md" data-local="./day-04-security-sandboxing.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-04-security-sandboxing.md">
+                 Read the full Day 4 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article>
@@ -302,12 +369,21 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             <div class="chev">▶</div>
           </div>
           <div class="dbody">
-            <div class="kv"><b>You ask</b><div>What does it cost and what does it save?</div></div>
-            <div class="kv"><b>You ship</b><div><code>OTel collector + Grafana dashboard</code></div></div>
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>What does it cost and what does it save?</div></div>
+              <div class="kv"><b>You ship</b><div><code>OTel collector + Grafana dashboard</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Claude Code emits OpenTelemetry</li><li>What to measure</li><li>The cache ratio is your efficiency metric</li><li>An ROI formula you can defend</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read the reference implementation</li><li>Stand up the pipeline</li><li>Point Claude Code at it</li><li>Build the dashboard</li><li>Instrument the outcome</li><li>Alert on cost anomalies</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Attribute to teams, not just users</li><li>Automate the weekly report</li><li>Retention and privacy</li><li>Close the loop to Day 1</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>curl localhost:8889/metrics | grep claude_code</code> returns metrics</li><li>Grafana shows cost by <strong>model</strong> and by <strong>user</strong></li><li>The cache hit ratio panel reflects your Day 3 work</li><li>At least one outcome metric is emitting</li><li>Three cost alerts are loaded in Prometheus</li><li>You can state cost per incident as a number</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-01-foundations/lab-assets/" data-local="lab-assets/" href="https://github.com/pxkundu/AIOps-Bootcamp/tree/main/all-about-claude/masterclass/week-01-foundations/lab-assets/"><span class="rk">Asset</span><code>lab-assets/</code></a><a class="ref" href="https://github.com/anthropics/claude-code-monitoring-guide" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>anthropics/claude-code-monitoring-guide</code></a><a class="ref" href="https://github.com/anthropics/claude-code-monitoring-guide/blob/main/claude_code_roi_full.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>claude_code_roi_full.md</code></a><a class="ref" href="https://github.com/anthropics/claude-code-monitoring-guide/blob/main/troubleshooting.md" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>troubleshooting.md</code></a><a class="ref" href="https://docs.claude.com/en/docs/claude-code/monitoring-usage" target="_blank" rel="noopener"><span class="rk">Docs</span>Claude Code monitoring documentation</a><a class="ref" href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/session-report" target="_blank" rel="noopener"><span class="rk">GitHub</span><code>session-report</code> plugin</a></div></div>
             <div class="dact">
-              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-05-telemetry-roi.md"
-                 data-local="./day-05-telemetry-roi.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-05-telemetry-roi.md">
-                 Open Day 5 →</a>
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-05-telemetry-roi.md" data-local="./day-05-telemetry-roi.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-05-telemetry-roi.md">
+                 Read the full Day 5 guide →</a>
+              <span class="qn">5 checkpoint questions</span>
             </div>
           </div>
         </article></div>
@@ -368,6 +444,14 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
       var d=hd.parentElement;
       d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
     });
+  });
+
+  var xa=document.getElementById('expandall');
+  xa.addEventListener('click',function(){
+    var days=[].slice.call(document.querySelectorAll('.day'));
+    var open=days.every(function(d){return d.getAttribute('open-state')==='true'});
+    days.forEach(function(d){d.setAttribute('open-state',open?'false':'true')});
+    xa.textContent = open ? 'Expand all days' : 'Collapse all days';
   });
 
   // progress
