@@ -4,6 +4,9 @@
 >
 > **Theme:** Weeks 1–4 made *you* good at building agents. This week makes your **company** good at it — and the thing standing in the way is not the agent.
 
+> **Interactive week page:** **[Open Week 5 in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/week-05-knowledge-platform/)** — day-by-day index, lab-asset tour and a progress tracker.
+> No server needed offline either: open [`index.html`](index.html) from this folder.
+
 ---
 
 ## What Glean actually is

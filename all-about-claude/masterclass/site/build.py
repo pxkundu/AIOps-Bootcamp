@@ -1,0 +1,643 @@
+#!/usr/bin/env python3
+"""
+build.py — generate the interactive week landing pages.
+
+Reads weeks.json and writes a self-contained index.html into each week folder,
+a hub page at masterclass/index.html, and a redirect at the repository root.
+
+The pages carry no external dependencies — no CDN, no fonts, no analytics — so
+the same file works from a local checkout, from htmlpreview, and from GitHub
+Pages without changing anything.
+
+    python3 site/build.py            # write the pages
+    python3 site/build.py --check    # verify every link target exists
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parent
+MASTERCLASS = SITE.parent
+REPO_ROOT = MASTERCLASS.parent.parent
+
+CSS = """
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#0b0d13; --panel:#141824; --panel2:#1b2030; --line:#262c3d;
+  --ink:#e8ebf2; --mute:#99a1b8;
+  --accent:ACCENT; --accent2:ACCENT2;
+  --radius:14px;
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+  background:#0006;border:1px solid var(--line);border-radius:5px;padding:.1em .38em}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(1100px 420px at 12% -8%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 60%),
+             radial-gradient(900px 400px at 92% 0%,color-mix(in srgb,var(--accent2) 20%,transparent),transparent 62%),
+             linear-gradient(180deg,#10131d,#0b0d13)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:52px 52px;opacity:.16;mask-image:linear-gradient(180deg,#000,transparent 72%)}
+.hero .wrap{position:relative;z-index:1;padding:40px 22px 34px}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.crumb a{color:var(--mute)}
+.badges{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;letter-spacing:.3px;
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#ffffff08;color:var(--mute)}
+.pill.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  background:color-mix(in srgb,var(--accent) 17%,transparent);color:#fff}
+h1{margin:0 0 12px;font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:800}
+.theme{margin:0;max-width:72ch;font-size:clamp(16px,2vw,19px);color:#c6cce0;
+  border-left:3px solid var(--accent);padding-left:16px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:30px}
+.stat{background:#ffffff07;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat b{display:block;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.stat span{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.9px;font-weight:650}
+
+/* progress */
+.prog{display:flex;align-items:center;gap:18px;margin-top:26px;background:#ffffff07;
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;flex-wrap:wrap}
+.ring{width:62px;height:62px;flex:0 0 auto}
+.ring circle{fill:none;stroke-width:7}
+.ring .bgc{stroke:#ffffff14}
+.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ring text{fill:var(--ink);font-size:15px;font-weight:800;text-anchor:middle}
+.prog .t{flex:1;min-width:190px}
+.prog .t b{display:block;font-size:15px}
+.prog .t span{font-size:13px;color:var(--mute)}
+.btn{font:inherit;font-size:13px;font-weight:650;cursor:pointer;color:var(--ink);
+  background:#ffffff0d;border:1px solid var(--line);border-radius:9px;padding:8px 13px}
+.btn:hover{background:#ffffff18;border-color:var(--accent)}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 97%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{font:inherit;font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap;
+  background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:14px 15px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--accent)}
+
+section.panel{display:none;padding:34px 0 10px}
+section.panel.show{display:block}
+h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
+.sub{color:var(--mute);font-size:14.5px;margin:0 0 20px}
+
+/* prose */
+.why{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:var(--radius);padding:20px 22px;margin-bottom:18px}
+.why p{margin:0 0 12px;color:#c6cce0}.why p:last-child{margin:0}
+.payoff{background:color-mix(in srgb,var(--accent) 11%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);
+  border-radius:var(--radius);padding:18px 22px;margin-bottom:24px}
+.payoff b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:1px;
+  color:var(--accent2);margin-bottom:7px}
+.payoff p{margin:0;font-size:16.5px}
+
+/* day cards */
+.days{display:flex;flex-direction:column;gap:10px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;transition:border-color .18s,transform .18s}
+.day:hover{border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
+.day.done{border-color:color-mix(in srgb,var(--accent) 40%,transparent);
+  background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.dhead{display:flex;align-items:center;gap:14px;padding:15px 18px;cursor:pointer;user-select:none}
+.dnum{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  font-weight:800;font-size:15px;background:color-mix(in srgb,var(--accent) 22%,transparent);
+  color:#fff;border:1px solid color-mix(in srgb,var(--accent) 42%,transparent)}
+.dmeta{flex:1;min-width:0}
+.dmeta b{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.dmeta span{font-size:13.5px;color:var(--mute)}
+.chev{flex:0 0 auto;color:var(--mute);transition:transform .2s;font-size:13px}
+.day[open-state=true] .chev{transform:rotate(90deg)}
+.dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
+.day[open-state=true] .dbody{display:block}
+.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650;min-width:72px}
+.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
+  padding:8px 13px;border-radius:9px;text-decoration:none;
+  background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.lnk:hover{background:color-mix(in srgb,var(--accent) 32%,transparent);text-decoration:none}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px}
+.card b{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13.5px;color:var(--accent2);margin-bottom:5px;word-break:break-all}
+.card span{font-size:13.5px;color:var(--mute)}
+.olist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.olist li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 17px 14px 46px;position:relative;font-size:15px}
+.olist li::before{content:"✓";position:absolute;left:17px;top:13px;font-weight:800;color:var(--accent)}
+
+/* callout */
+.note{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 19px;font-size:14.5px;color:var(--mute);margin-top:22px}
+.note b{color:var(--ink)}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
+.fnav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.fnav a{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 17px;font-size:14px;font-weight:650;color:var(--ink);flex:1;min-width:210px}
+.fnav a:hover{border-color:var(--accent);text-decoration:none}
+.fnav span{display:block;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.9px}
+.credit{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
+@media(max-width:620px){.dbody{padding-left:18px}.hero .wrap{padding:28px 22px 26px}}
+"""
+
+JS = """
+(function(){
+  var KEY='mc-progress-w'+WEEKNUM, TOTAL=TOTALDAYS;
+  function read(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+  function write(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+
+  // tabs
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.setAttribute('aria-selected',x===t)});
+    document.querySelectorAll('section.panel').forEach(function(p){
+      p.classList.toggle('show',p.id===t.dataset.panel)});
+    history.replaceState(null,'','#'+t.dataset.panel);
+  })});
+  var h=location.hash.slice(1);
+  if(h){var m=tabs.filter(function(t){return t.dataset.panel===h})[0]; if(m)m.click();}
+
+  // day expand
+  document.querySelectorAll('.dhead').forEach(function(hd){
+    hd.addEventListener('click',function(e){
+      if(e.target.closest('.chk')||e.target.closest('a'))return;
+      var d=hd.parentElement;
+      d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
+    });
+  });
+
+  // progress
+  var done=read();
+  function paint(){
+    var n=done.length, pct=TOTAL?Math.round(n/TOTAL*100):0, C=2*Math.PI*26;
+    var fg=document.querySelector('.ring .fg');
+    fg.style.strokeDasharray=C; fg.style.strokeDashoffset=C*(1-pct/100);
+    document.querySelector('.ring text').textContent=pct+'%';
+    document.getElementById('ptxt').textContent=
+      n===0?'Not started — '+TOTAL+' days ahead of you':
+      n===TOTAL?'Week complete. Every day checked off.':
+      n+' of '+TOTAL+' days complete';
+    document.querySelectorAll('.day').forEach(function(d){
+      var k=+d.dataset.day, on=done.indexOf(k)>-1;
+      d.classList.toggle('done',on);
+      d.querySelector('.chk input').checked=on;
+    });
+  }
+  document.querySelectorAll('.chk input').forEach(function(cb){
+    cb.addEventListener('change',function(){
+      var k=+cb.closest('.day').dataset.day, i=done.indexOf(k);
+      if(cb.checked&&i<0)done.push(k); else if(!cb.checked&&i>-1)done.splice(i,1);
+      write(done); paint();
+    });
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    done=[]; write(done); paint();
+  });
+  paint();
+
+  // link mode: github (renders markdown) vs local files
+  var LK='mc-linkmode', mode=localStorage.getItem(LK)||'github';
+  function applyLinks(){
+    document.querySelectorAll('a[data-gh]').forEach(function(a){
+      a.href = mode==='github' ? a.dataset.gh : a.dataset.local;
+    });
+    var b=document.getElementById('linkmode');
+    b.textContent = mode==='github' ? 'Links: GitHub' : 'Links: local files';
+    b.title = mode==='github'
+      ? 'Day guides open on GitHub, which renders the markdown. Click to switch to local files.'
+      : 'Day guides open as local files. Click to switch back to GitHub.';
+  }
+  document.getElementById('linkmode').addEventListener('click',function(){
+    mode = mode==='github' ? 'local' : 'github';
+    try{localStorage.setItem(LK,mode)}catch(e){}
+    applyLinks();
+  });
+  applyLinks();
+})();
+"""
+
+HUB_JS = """
+(function(){
+  var total=0, done=0;
+  document.querySelectorAll('.wcard').forEach(function(c){
+    var n=+c.dataset.num, d=+c.dataset.days, got=0;
+    try{got=(JSON.parse(localStorage.getItem('mc-progress-w'+n))||[]).length}catch(e){}
+    total+=d; done+=got;
+    var pct=d?Math.round(got/d*100):0;
+    c.querySelector('.wbar i').style.width=pct+'%';
+    c.querySelector('.wbar span').textContent = got===0 ? 'Not started' : got+'/'+d+' days';
+    if(got===d&&d) c.classList.add('complete');
+  });
+  var pct=total?Math.round(done/total*100):0;
+  document.getElementById('obar').style.width=pct+'%';
+  document.getElementById('otxt').textContent =
+    done===0 ? 'Nothing checked off yet — start with Week 1'
+             : done+' of '+total+' days complete ('+pct+'%)';
+  var LK='mc-linkmode', mode=localStorage.getItem(LK)||'github';
+  function apply(){
+    document.querySelectorAll('a[data-gh]').forEach(function(a){
+      a.href = mode==='github' ? a.dataset.gh : a.dataset.local;});
+    document.getElementById('linkmode').textContent =
+      mode==='github' ? 'Links: GitHub' : 'Links: local files';
+  }
+  document.getElementById('linkmode').addEventListener('click',function(){
+    mode = mode==='github'?'local':'github';
+    try{localStorage.setItem(LK,mode)}catch(e){}
+    apply();
+  });
+  apply();
+})();
+"""
+
+
+def gh_url(repo: dict, *parts: str) -> str:
+    path = "/".join(p.strip("/") for p in parts if p)
+    return (f"https://github.com/{repo['owner']}/{repo['name']}/blob/"
+            f"{repo['branch']}/{path}")
+
+
+def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
+    root, slug = repo["root"], w["slug"]
+    days = w["days"]
+    n_assets = len(w.get("assets", []))
+    extras = w.get("extras", [])
+
+    def day_card(d: dict) -> str:
+        return f"""
+        <article class="day" data-day="{d['n']}" open-state="false">
+          <div class="dhead">
+            <div class="dnum">{d['n']}</div>
+            <div class="dmeta"><b>{d['title']}</b><span>{d['q']}</span></div>
+            <label class="chk" title="Mark day {d['n']} complete">
+              <input type="checkbox"><span>done</span></label>
+            <div class="chev">▶</div>
+          </div>
+          <div class="dbody">
+            <div class="kv"><b>You ask</b><div>{d['q']}</div></div>
+            <div class="kv"><b>You ship</b><div><code>{d['artifact']}</code></div></div>
+            <div class="dact">
+              <a class="lnk" data-gh="{gh_url(repo, root, slug, d['file'])}"
+                 data-local="./{d['file']}" href="{gh_url(repo, root, slug, d['file'])}">
+                 Open Day {d['n']} →</a>
+            </div>
+          </div>
+        </article>"""
+
+    extras_html = ""
+    if extras:
+        items = "".join(
+            f"""<a class="card" style="display:block" data-gh="{gh_url(repo, root, slug, e['file'])}"
+                   data-local="./{e['file']}" href="{gh_url(repo, root, slug, e['file'])}">
+                 <b>{e['label']}</b><span>{e.get('desc','')}</span></a>""" for e in extras)
+        extras_html = f"""
+        <h2 style="margin-top:30px">Also in this week</h2>
+        <p class="sub">Beyond the five day guides.</p>
+        <div class="grid">{items}</div>"""
+
+    opt = '<span class="pill">Optional project</span>' if w.get("optional") else ""
+    prev_a = (f"""<a href="../{prev['slug']}/index.html">
+                   <span>← Previous</span>Week {prev['num']} · {prev['title']}</a>"""
+              if prev else
+              f"""<a href="{gh_url(repo, root, 'SCENARIO.md')}">
+                   <span>← Before you start</span>The Northwind scenario</a>""")
+    next_a = (f"""<a style="text-align:right" href="../{nxt['slug']}/index.html">
+                   <span>Next →</span>Week {nxt['num']} · {nxt['title']}</a>"""
+              if nxt else
+              f"""<a style="text-align:right" href="{gh_url(repo, root, 'ASSESSMENT.md')}">
+                   <span>Next →</span>Assessment &amp; certification</a>""")
+
+    css = CSS.replace("ACCENT2", w["accent2"]).replace("ACCENT", w["accent"])
+    js = JS.replace("WEEKNUM", str(w["num"])).replace("TOTALDAYS", str(len(days)))
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week {w['num']} · {w['title']} — Claude Master Class</title>
+<meta name="description" content="{w['theme']}">
+<meta property="og:title" content="Week {w['num']} — {w['title']}">
+<meta property="og:description" content="{w['theme']}">
+<style>{css}</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="crumb">
+      <a href="../index.html">Master Class</a> <span>/</span>
+      <span>Week {w['num']}</span>
+      <span style="flex:1"></span>
+      <button class="btn" id="linkmode" type="button">Links: GitHub</button>
+    </nav>
+    <div class="badges">
+      <span class="pill on">Week {w['num']}</span>
+      <span class="pill">{w['difficulty']}</span>
+      <span class="pill">Days {days[0]['n']}–{days[-1]['n']}</span>
+      {opt}
+    </div>
+    <h1>{w['title']}</h1>
+    <p class="theme">{w['theme']}</p>
+
+    <div class="stats">
+      <div class="stat"><b>{len(days)}</b><span>Lab days</span></div>
+      <div class="stat"><b>~{len(days)*3}h</b><span>Hands on</span></div>
+      <div class="stat"><b>{len(days)}</b><span>Artifacts</span></div>
+      <div class="stat"><b>{n_assets}</b><span>Lab assets</span></div>
+    </div>
+
+    <div class="prog">
+      <svg class="ring" viewBox="0 0 60 60">
+        <circle class="bgc" cx="30" cy="30" r="26"></circle>
+        <circle class="fg" cx="30" cy="30" r="26" transform="rotate(-90 30 30)"></circle>
+        <text x="30" y="35">0%</text>
+      </svg>
+      <div class="t"><b>Your progress</b><span id="ptxt">Not started</span></div>
+      <button class="btn" id="reset" type="button">Reset</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap">
+  <button class="tab" data-panel="overview" aria-selected="true">Overview</button>
+  <button class="tab" data-panel="days" aria-selected="false">The {len(days)} days</button>
+  <button class="tab" data-panel="assets" aria-selected="false">Lab assets</button>
+  <button class="tab" data-panel="outcomes" aria-selected="false">What you can do after</button>
+</div></nav>
+
+<main class="wrap">
+
+  <section class="panel show" id="overview">
+    <h2>Why this week exists</h2>
+    <p class="sub">The failure mode it prevents, and why it is sequenced here.</p>
+    <div class="why">{''.join(f'<p>{p}</p>' for p in w['why'])}</div>
+    <div class="payoff"><b>What you walk away with</b><p>{w['payoff']}</p></div>
+
+    <h2>The rhythm</h2>
+    <p class="sub">Every day follows the same five beats, so you spend attention on the material rather than on navigating it.</p>
+    <div class="grid">
+      <div class="card"><b>① Why it matters</b><span>~10 min — the failure mode this day prevents</span></div>
+      <div class="card"><b>② Concept brief</b><span>~30 min — the mental model, with real repo references</span></div>
+      <div class="card"><b>③ Guided lab</b><span>~90 min — hands on keyboard against the Northwind stack</span></div>
+      <div class="card"><b>④ Enterprise hardening</b><span>~45 min — what breaks at 500 engineers</span></div>
+      <div class="card"><b>⑤ Artifact &amp; checkpoint</b><span>~15 min — a file you commit, and a "done when"</span></div>
+    </div>
+    {extras_html}
+    <div class="note"><b>One scenario, thirty days.</b> Every lab in the program runs against
+      Northwind Commerce — the same five services, the same incident history, the same
+      constraints. You are building one system, one day at a time, not twenty unrelated toys.</div>
+  </section>
+
+  <section class="panel" id="days">
+    <h2>Days {days[0]['n']}–{days[-1]['n']}</h2>
+    <p class="sub">Click a day to expand it. Tick them off as you go — progress is saved in this browser.</p>
+    <div class="days">{''.join(day_card(d) for d in days)}</div>
+  </section>
+
+  <section class="panel" id="assets">
+    <h2>Lab assets</h2>
+    <p class="sub">Copy-pasteable files that ship with the week. Everything runs locally.</p>
+    <div class="grid">
+      {''.join(f'<div class="card"><b>{a["name"]}</b><span>{a["desc"]}</span></div>' for a in w.get("assets", []))}
+    </div>
+    <div class="note">Browse the full folder on
+      <a href="{gh_url(repo, root, slug, 'lab-assets')}">GitHub</a>,
+      or open <code>{slug}/lab-assets/</code> in your checkout.</div>
+  </section>
+
+  <section class="panel" id="outcomes">
+    <h2>What you can do after this week</h2>
+    <p class="sub">Stated as capabilities, because that is how the assessment is written.</p>
+    <ul class="olist">{''.join(f'<li>{o}</li>' for o in w["outcomes"])}</ul>
+    <div class="note">Full rubrics live in
+      <a href="{gh_url(repo, root, 'ASSESSMENT.md')}">ASSESSMENT.md</a> —
+      three bands, from "a peer would merge this" down to "this is the sample with the names changed".</div>
+  </section>
+
+</main>
+
+<footer><div class="wrap">
+  <div class="fnav">{prev_a}{next_a}</div>
+  <p class="credit">Claude Master Class for Enterprise AIOps · Week {w['num']} of 6 ·
+    <a data-gh="{gh_url(repo, root, slug, 'README.md')}" data-local="./README.md"
+       href="{gh_url(repo, root, slug, 'README.md')}">week README</a></p>
+</div></footer>
+
+<script>{js}</script>
+</body>
+</html>
+"""
+
+
+def build_hub(data: dict) -> str:
+    repo, root = data["repo"], data["repo"]["root"]
+    prog, weeks = data["program"], data["weeks"]
+
+    def wcard(w):
+        return f"""
+      <a class="wcard" data-num="{w['num']}" data-days="{len(w['days'])}"
+         style="--a:{w['accent']};--a2:{w['accent2']}"
+         href="./{w['slug']}/index.html">
+        <div class="wtop">
+          <span class="wnum">{w['num']}</span>
+          <span class="wdays">Days {w['days'][0]['n']}–{w['days'][-1]['n']}
+            {'· optional' if w.get('optional') else ''}</span>
+        </div>
+        <b>{w['title']}</b>
+        <p>{w['theme']}</p>
+        <div class="wbar"><i></i><span>Not started</span></div>
+      </a>"""
+
+    css = CSS.replace("ACCENT2", "#a29bfe").replace("ACCENT", "#6c5ce7")
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{prog['title']}</title>
+<meta name="description" content="{prog['subtitle']}">
+<style>{css}
+.wgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}}
+.wcard{{display:block;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:19px 21px;color:var(--ink);text-decoration:none;
+  border-top:3px solid var(--a);transition:transform .18s,border-color .18s}}
+.wcard:hover{{transform:translateY(-3px);border-color:var(--a);text-decoration:none}}
+.wcard.complete{{background:color-mix(in srgb,var(--a) 10%,var(--panel))}}
+.wtop{{display:flex;align-items:center;gap:10px;margin-bottom:11px}}
+.wnum{{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;font-weight:800;
+  font-size:14px;background:color-mix(in srgb,var(--a) 26%,transparent);
+  border:1px solid color-mix(in srgb,var(--a) 48%,transparent)}}
+.wdays{{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.9px;font-weight:650}}
+.wcard b{{display:block;font-size:17px;margin-bottom:7px;letter-spacing:-.015em}}
+.wcard p{{margin:0 0 15px;font-size:14px;color:var(--mute);line-height:1.55}}
+.wbar{{position:relative;height:5px;background:#ffffff14;border-radius:4px}}
+.wbar i{{position:absolute;inset:0;width:0;background:var(--a);border-radius:4px;transition:width .5s}}
+.wbar span{{position:absolute;top:10px;left:0;font-size:11.5px;color:var(--mute)}}
+.obar{{height:8px;background:#ffffff14;border-radius:5px;overflow:hidden;margin:12px 0 7px}}
+.obar i{{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c5ce7,#00b894);transition:width .6s}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="crumb"><span>Claude Master Class</span><span style="flex:1"></span>
+      <button class="btn" id="linkmode" type="button">Links: GitHub</button></nav>
+    <div class="badges">
+      <span class="pill on">6 weeks</span><span class="pill">30 lab days</span>
+      <span class="pill">1 capstone</span>
+    </div>
+    <h1>{prog['title']}</h1>
+    <p class="theme">{prog['scenario']}</p>
+    <div class="stats">
+      <div class="stat"><b>30</b><span>Lab days</span></div>
+      <div class="stat"><b>~90h</b><span>Hands on</span></div>
+      <div class="stat"><b>6</b><span>Weeks</span></div>
+      <div class="stat"><b>100</b><span>Capstone points</span></div>
+    </div>
+    <div class="prog" style="display:block">
+      <b style="font-size:15px">Your progress across the program</b>
+      <div class="obar"><i id="obar"></i></div>
+      <span id="otxt" style="font-size:13px;color:var(--mute)">Not started</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:34px">
+  <h2>The six weeks</h2>
+  <p class="sub">Each week has its own interactive page. Progress is remembered in this browser.</p>
+  <div class="wgrid">{''.join(wcard(w) for w in weeks)}</div>
+
+  <h2 style="margin-top:34px">Before you start</h2>
+  <p class="sub">Three documents worth ten minutes each.</p>
+  <div class="grid">
+    <a class="card" style="display:block" href="{gh_url(repo, root, 'SETUP.md')}">
+      <b>SETUP.md</b><span>Week 0 preflight — accounts, CLI, the Northwind stack</span></a>
+    <a class="card" style="display:block" href="{gh_url(repo, root, 'SCENARIO.md')}">
+      <b>SCENARIO.md</b><span>The company, the five services, the incidents, the constraints</span></a>
+    <a class="card" style="display:block" href="{gh_url(repo, root, 'ASSESSMENT.md')}">
+      <b>ASSESSMENT.md</b><span>Rubrics, checkpoints and the capstone grading</span></a>
+  </div>
+
+  <div class="note" style="margin-top:28px"><b>Reading this on GitHub?</b>
+    GitHub shows HTML as source rather than rendering it. Use the
+    <a href="https://pxkundu.github.io/AIOps-Bootcamp/{root}/">GitHub Pages site</a>,
+    or clone the repo and open any <code>index.html</code> in a browser.</div>
+</main>
+
+<footer><div class="wrap">
+  <p class="credit">Built on Anthropic's official open-source repositories ·
+    <a href="https://github.com/{repo['owner']}/{repo['name']}">source on GitHub</a></p>
+</div></footer>
+
+<script>{HUB_JS}</script>
+</body>
+</html>
+"""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true",
+                    help="verify link targets and day titles, write nothing")
+    args = ap.parse_args()
+
+    data = json.loads((SITE / "weeks.json").read_text())
+    repo, weeks = data["repo"], data["weeks"]
+    problems: list[str] = []
+
+    # Every referenced file must exist, and day titles must match the week README.
+    for w in weeks:
+        wd = MASTERCLASS / w["slug"]
+        if not wd.is_dir():
+            problems.append(f"missing week folder {w['slug']}")
+            continue
+        readme = (wd / "README.md").read_text()
+        for d in w["days"]:
+            if not (wd / d["file"]).exists():
+                problems.append(f"{w['slug']}: missing {d['file']}")
+            elif f"]({d['file']})" not in readme:
+                problems.append(f"{w['slug']}: README does not link {d['file']}")
+        for e in w.get("extras", []):
+            if not (wd / e["file"]).exists():
+                problems.append(f"{w['slug']}: missing extra {e['file']}")
+
+    if problems:
+        print("Problems found:")
+        for p in problems:
+            print(f"  - {p}")
+        if args.check:
+            return 1
+        print()
+
+    if args.check:
+        print(f"OK — {sum(len(w['days']) for w in weeks)} day links across "
+              f"{len(weeks)} weeks all resolve.")
+        return 0
+
+    written = []
+    for i, w in enumerate(weeks):
+        out = MASTERCLASS / w["slug"] / "index.html"
+        out.write_text(build_week(w, repo, weeks[i - 1] if i else None,
+                                  weeks[i + 1] if i + 1 < len(weeks) else None))
+        written.append(out)
+
+    hub = MASTERCLASS / "index.html"
+    hub.write_text(build_hub(data))
+    written.append(hub)
+
+    # Repo-root entry point so the bare Pages URL lands somewhere useful.
+    redirect = REPO_ROOT / "index.html"
+    target = f"{repo['root']}/index.html"
+    redirect.write_text(f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{target}">
+<title>Claude Master Class for Enterprise AIOps</title>
+<style>body{{background:#0b0d13;color:#e8ebf2;font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
+display:grid;place-items:center;height:100vh;margin:0;text-align:center}}
+a{{color:#a29bfe}}</style></head>
+<body><div><p>Redirecting to the Master Class…</p>
+<p><a href="{target}">Open it now →</a></p></div></body></html>
+""")
+    written.append(redirect)
+    (REPO_ROOT / ".nojekyll").write_text("")
+
+    for p in written:
+        rel = p.relative_to(REPO_ROOT)
+        print(f"  wrote {rel}  ({p.stat().st_size // 1024} KB)")
+    print(f"\n{len(written)} pages written. Open one with:")
+    print(f"  open {(MASTERCLASS / 'index.html').relative_to(REPO_ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -2,6 +2,9 @@
 
 > **Theme:** A skill is a markdown file that teaches Claude to do one job the way *your* team does it. This is the highest-leverage week in the program.
 
+> **Interactive week page:** **[Open Week 2 in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/week-02-skills/)** — day-by-day index, lab-asset tour and a progress tracker.
+> No server needed offline either: open [`index.html`](index.html) from this folder.
+
 ---
 
 ## Why this week exists

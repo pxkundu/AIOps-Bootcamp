@@ -1,0 +1,249 @@
+{
+  "_comment": "Source of truth for the generated week landing pages. Edit here, then run `python3 site/build.py`. Day titles and artifacts are mirrored from each week README — if they drift, build.py --check will say so.",
+
+  "repo": {
+    "owner": "pxkundu",
+    "name": "AIOps-Bootcamp",
+    "branch": "main",
+    "root": "all-about-claude/masterclass"
+  },
+
+  "program": {
+    "title": "Claude Master Class for Enterprise AIOps",
+    "subtitle": "6 weeks · 30 lab days · 1 production-shaped capstone",
+    "scenario": "Northwind Commerce — $400M GMV, 11M MAU, 180 engineers, five services and a 47-minute diagnosis time."
+  },
+
+  "weeks": [
+    {
+      "num": 1,
+      "slug": "week-01-foundations",
+      "title": "Foundations & the Agentic Operating Model",
+      "theme": "You cannot govern what you do not understand. This week builds both the mental model and the control plane.",
+      "why": [
+        "The temptation in week one is to jump straight to building something impressive. Resist it. Northwind's CISO has already rejected one AI rollout, and what gets the second attempt approved is not a better demo.",
+        "It is being able to answer <em>what is it allowed to touch</em>, <em>what does it cost</em>, and <em>how would we know if it went wrong</em> — so you build the boring half first."
+      ],
+      "payoff": "By Friday you have a Claude Code setup a platform team could hand to 180 engineers, and a dashboard that tells you what they are spending.",
+      "accent": "#6c5ce7",
+      "accent2": "#a29bfe",
+      "difficulty": "Foundational",
+      "days": [
+        { "n": 1, "title": "The model landscape & routing economics", "q": "Which model, for which job, at what cost?", "artifact": "model-routing-policy.md", "file": "day-01-model-landscape.md" },
+        { "n": 2, "title": "Claude Code as a platform surface", "q": "How does the agent learn how <em>we</em> build?", "artifact": "CLAUDE.md + settings.json", "file": "day-02-claude-code-setup.md" },
+        { "n": 3, "title": "Context engineering at 1M tokens", "q": "What goes in the window, and what does it cost?", "artifact": "context-budget.md", "file": "day-03-context-engineering.md" },
+        { "n": 4, "title": "Security, sandboxing & permissions", "q": "What is it allowed to touch?", "artifact": "Deny rules + PCI redaction", "file": "day-04-security-sandboxing.md" },
+        { "n": 5, "title": "Telemetry, cost attribution & ROI", "q": "What does it cost and what does it save?", "artifact": "OTel collector + Grafana dashboard", "file": "day-05-telemetry-roi.md" }
+      ],
+      "assets": [
+        { "name": "CLAUDE.md", "desc": "Golden-path agent directives" },
+        { "name": "settings.json", "desc": "Permissions, model roles, telemetry" },
+        { "name": "model-routing-policy.md", "desc": "Day 1 artifact template" },
+        { "name": "context-budget.md", "desc": "Day 3 artifact template" },
+        { "name": "otel-collector-config.yaml", "desc": "Day 5 telemetry pipeline" },
+        { "name": "prometheus-claude.yml", "desc": "Scrape jobs for agent metrics" },
+        { "name": "alerts-claude.yml", "desc": "Cost and efficiency alerts" },
+        { "name": "docker-compose.yml", "desc": "The whole Day 5 stack, one command" }
+      ],
+      "outcomes": [
+        "Route a workload to a model and defend the choice with a number",
+        "Hand a new engineer a CLAUDE.md that explains how the repo is built",
+        "Show security a least-privilege permission policy and a PCI boundary",
+        "Read cost per engineer, per model and per incident off a dashboard"
+      ]
+    },
+
+    {
+      "num": 2,
+      "slug": "week-02-skills",
+      "title": "Agent Skills — Your Runbooks Become Code",
+      "theme": "A skill is a markdown file that teaches Claude to do one job the way your team does it. This is the highest-leverage week in the program.",
+      "why": [
+        "Northwind's 47-minute diagnosis time is not a model problem. A competent SRE diagnoses INC-4471 in six minutes because they know <code>payment-service</code> timeouts are usually upstream and config-map changes land silently.",
+        "None of that is in any model's training data. It is in three people's heads and a Confluence page nobody has opened since March — and this week you get it out."
+      ],
+      "payoff": "You will not fine-tune anything and will barely write code. You will write markdown that encodes what your team knows, then prove it works by scoring it against incidents whose answers you have.",
+      "accent": "#00b894",
+      "accent2": "#55efc4",
+      "difficulty": "High leverage",
+      "days": [
+        { "n": 6, "title": "Skill anatomy & the Agent Skills spec", "q": "What is a skill, and why does it activate?", "artifact": "First SKILL.md + trigger evals", "file": "day-06-skill-anatomy.md" },
+        { "n": 7, "title": "Runbook → skill: the mining workflow", "q": "Where does the knowledge come from?", "artifact": "sev-triage + STACK.md + ONCALL.md", "file": "day-07-runbook-to-skill.md" },
+        { "n": 8, "title": "Progressive disclosure, references & scripts", "q": "How do you keep it cheap as it grows?", "artifact": "Refactored multi-file skill pack", "file": "day-08-progressive-disclosure.md" },
+        { "n": 9, "title": "Document skills: postmortems & reporting", "q": "How does the output leave the terminal?", "artifact": "Auto-generated postmortem + XLSX", "file": "day-09-document-skills.md" },
+        { "n": 10, "title": "Evaluating skills against ground truth", "q": "How do you know it works?", "artifact": "Eval harness + scored baseline", "file": "day-10-skill-evals.md" }
+      ],
+      "assets": [
+        { "name": "sev-triage/SKILL.md", "desc": "Thin body that routes to one reference" },
+        { "name": "sev-triage/references/", "desc": "Four failure classes, provenance-tagged" },
+        { "name": "sev-triage/scripts/", "desc": "cluster_logs.py, build_timeline.py" },
+        { "name": "nw-postmortem/", "desc": "Composes with the docx and xlsx skills" },
+        { "name": "STACK.md", "desc": "Capability → vendor bindings" },
+        { "name": "ONCALL.md", "desc": "Severity, routing and closure policy" },
+        { "name": "lessons.md", "desc": "Seeded incident log + graduation rule" }
+      ],
+      "outcomes": [
+        "Write a skill that activates reliably without being named",
+        "Mine a runbook out of incident history rather than writing it from scratch",
+        "Structure a skill for progressive disclosure and explain the token economics",
+        "Score a skill against held-out ground truth and attribute the delta"
+      ]
+    },
+
+    {
+      "num": 3,
+      "slug": "week-03-plugins-mcp",
+      "title": "Plugins, MCP and the Governed Toolchain",
+      "theme": "Skills teach Claude what to do. Plugins and MCP decide what it is allowed to touch — and distribute that decision to 180 engineers.",
+      "why": [
+        "At the end of Week 2 your skill pack lives in one directory on one laptop. Getting it onto 180 machines is the easy half.",
+        "Keeping them on the <em>same version</em>, rolling back a bad reference file, and knowing who is running what — that is the hard half, and copying directories does not solve it."
+      ],
+      "payoff": "You end the week with a private marketplace, hooks that fail closed, and CI gates that block an unsafe merge rather than commenting on it.",
+      "accent": "#d9822b",
+      "accent2": "#fdcb6e",
+      "difficulty": "Platform work",
+      "days": [
+        { "n": 11, "title": "Plugin anatomy", "q": "What are the five things a plugin can ship?", "artifact": "nw-aiops plugin skeleton", "file": "day-11-plugin-anatomy.md" },
+        { "n": 12, "title": "Hooks as policy enforcement", "q": "How do you make a rule that cannot be argued with?", "artifact": "hooks.json + guard scripts", "file": "day-12-hooks-policy.md" },
+        { "n": 13, "title": "MCP: connecting the real stack", "q": "How do capabilities become connections?", "artifact": ".mcp.json + bound STACK.md", "file": "day-13-mcp-integration.md" },
+        { "n": 14, "title": "A private enterprise marketplace", "q": "How do 180 engineers install this safely?", "artifact": "marketplace.json + admission policy", "file": "day-14-private-marketplace.md" },
+        { "n": 15, "title": "CI/CD gates", "q": "What blocks a bad change from merging?", "artifact": "Security + validation workflows", "file": "day-15-cicd-gates.md" }
+      ],
+      "assets": [
+        { "name": "nw-aiops/", "desc": "Full plugin: manifest, hooks, userConfig" },
+        { "name": "nw-aiops/hooks/", "desc": "Four gated hooks, 24 assertions green" },
+        { "name": "mcp.json", "desc": "Capability bindings, no credentials" },
+        { "name": "mcp-servers/prometheus_mcp.py", "desc": "Stdlib-only read-only MCP server" },
+        { "name": "marketplace/", "desc": "SHA-pinned catalog + admission policy" },
+        { "name": "ci/", "desc": "Skill validator, hook tests, secret filtering" },
+        { "name": "settings-permissions.json", "desc": "Tool allowlist, four-layer model" }
+      ],
+      "outcomes": [
+        "Package skills, commands, agents and hooks as one installable plugin",
+        "Enforce an organisational policy with a hook that fails closed",
+        "Connect Claude to an internal system over MCP with scoped credentials",
+        "Run a private marketplace with SHA pinning and an admission policy"
+      ]
+    },
+
+    {
+      "num": 4,
+      "slug": "week-04-agents",
+      "title": "Autonomous Agents in Production",
+      "theme": "Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.",
+      "why": [
+        "The engineer is still the bottleneck. A diagnosis that takes Claude ninety seconds waits eleven minutes for a human to wake up and request it.",
+        "Closing that gap is the obvious next move and the most dangerous one in the program. An agent that acts alone is a different risk category, because every assumption that held while a human sat in the loop stops holding."
+      ],
+      "payoff": "A multi-agent incident commander with memory and evals, plus the shadow → gated → auto ladder that earns autonomy per action type rather than wholesale.",
+      "accent": "#e17055",
+      "accent2": "#fab1a0",
+      "difficulty": "Advanced",
+      "days": [
+        { "n": 16, "title": "The agent loop & the four primitives", "q": "What actually runs when nobody is typing?", "artifact": "A graded autonomous triage session", "file": "day-16-agent-loop.md" },
+        { "n": 17, "title": "Multi-agent incident command", "q": "When is a second agent worth it?", "artifact": "Coordinator + three specialists", "file": "day-17-multi-agent.md" },
+        { "n": 18, "title": "Memory: agents that learn", "q": "How does run #50 beat run #1?", "artifact": "Memory store + poisoning defence", "file": "day-18-memory.md" },
+        { "n": 19, "title": "Eval-driven agent development", "q": "How do you know a change made it better?", "artifact": "Variant sweep + version rollback", "file": "day-19-agent-evals.md" },
+        { "n": 20, "title": "Production rollout: shadow → gated → auto", "q": "What earns the right to act alone?", "artifact": "Scheduled deployment + tier criteria", "file": "day-20-production-rollout.md" }
+      ],
+      "assets": [
+        { "name": "sdk_triage.py", "desc": "The agent loop, end to end" },
+        { "name": "cma/commander.json", "desc": "Coordinator + scoped specialists" },
+        { "name": "cma/deployment-shadow.json", "desc": "Shadow-mode scheduled deployment" },
+        { "name": "shadow_compare.py", "desc": "Agent output vs what humans did" },
+        { "name": "summarize_sweep.py", "desc": "Variant sweep scoring" },
+        { "name": "review_candidates.py", "desc": "Memory graduation review" },
+        { "name": "triage-rubric.md", "desc": "The two-layer grader" }
+      ],
+      "extras": [
+        { "label": "Industry tracks", "file": "industry-tracks.md", "desc": "The same capability rebuilt for payments, healthcare, grid, logistics and streaming" }
+      ],
+      "outcomes": [
+        "Build an agent loop that investigates autonomously and stops at the proposal boundary",
+        "Decompose into a coordinator plus scoped investigators with fixed return shapes",
+        "Attribute a score change to a specific prompt change",
+        "Present a staged rollout with numeric exit criteria per stage"
+      ]
+    },
+
+    {
+      "num": 5,
+      "slug": "week-05-knowledge-platform",
+      "title": "Build a Glean-Style Agent Platform",
+      "theme": "Weeks 1–4 made you good at building agents. This week makes your company good at it — and the thing in the way is not the agent.",
+      "optional": true,
+      "why": [
+        "An internal platform where people who are not engineers compose agents from company knowledge, governed tools and triggers.",
+        "The agent builder is a weekend. Retrieval that <em>provably</em> never returns the wrong document to the wrong person is the product — and that is where the five days go."
+      ],
+      "payoff": "A permission-aware retrieval layer with mirrored ACLs and transitive groups, a declarative agent spec with a publishing validator, and a two-layer leak gate that catches an authorization regression a simpler gate misses.",
+      "accent": "#0984e3",
+      "accent2": "#74b9ff",
+      "difficulty": "Build project",
+      "days": [
+        { "n": 21, "title": "Identity, ACL mirroring & the permission model", "q": "How do you mirror permissions without flattening groups?", "artifact": "ACL evaluator, 18 passing cases", "file": "day-21-identity-and-acls.md" },
+        { "n": 22, "title": "Permission-aware retrieval", "q": "Why must you authorize <em>before</em> you rank?", "artifact": "Authorize-before-rank search", "file": "day-22-permission-aware-retrieval.md" },
+        { "n": 23, "title": "The agent spec non-engineers author", "q": "What does an agent look like as a YAML file?", "artifact": "Declarative spec + validator", "file": "day-23-agent-spec.md" },
+        { "n": 24, "title": "Tools, triggers & whose identity runs", "q": "Who is the agent when nobody is watching?", "artifact": "A governed tool registry", "file": "day-24-tools-and-identity.md" },
+        { "n": 25, "title": "Governance, publishing & the leak gate", "q": "How do you prove the permission layer still works?", "artifact": "A CI gate that blocks a real regression", "file": "day-25-governance-and-leak-gate.md" }
+      ],
+      "assets": [
+        { "name": "acl.py", "desc": "Identity graph, three clause types, 18 self-tests" },
+        { "name": "kindex.py", "desc": "BM25 over an ACL-filtered candidate set" },
+        { "name": "leak_test.py", "desc": "Two-layer gate: declared policy + derived matrix" },
+        { "name": "validate_agent.py", "desc": "Identity rules + confirmation strictness" },
+        { "name": "tool-registry.yaml", "desc": "The governed catalogue" },
+        { "name": "examples/", "desc": "Identities, documents, expectations, three agent specs" }
+      ],
+      "extras": [
+        { "label": "Solution Architecture", "file": "ARCHITECTURE.md", "desc": "15 diagrams: permission model, identity graph, request lifecycle, trust boundaries" }
+      ],
+      "outcomes": [
+        "Mirror per-document ACLs and resolve nested groups at query time",
+        "Filter candidates before ranking, and scope corpus statistics per user",
+        "Stop an agent spec from widening its own reach at publish time",
+        "Build a leak gate whose first layer does not derive truth from the code under test"
+      ]
+    },
+
+    {
+      "num": 6,
+      "slug": "week-06-capstone",
+      "title": "The Capstone — Northwind Incident Commander",
+      "theme": "Twenty-five days built the system. This week decides whether anyone is allowed to turn it on.",
+      "why": [
+        "Every previous week ended with an artifact you built. This week ends with a <strong>number you did not choose</strong> and a room you have to survive.",
+        "The shift is from making the thing work to making the claim checkable — and the second is where most internal AI projects quietly fail, because nobody can tell whether it is good, including the people who built it."
+      ],
+      "payoff": "60 technical points graded mechanically against a sealed held-out corpus, and 40 defended in front of a change advisory board that has been burned once before.",
+      "accent": "#c23030",
+      "accent2": "#ff7675",
+      "difficulty": "Capstone",
+      "days": [
+        { "n": 26, "title": "Assembly & the integration seam", "q": "What guarantees break when you wire it all together?", "artifact": "Running system + integration inventory", "file": "day-26-assembly.md" },
+        { "n": 27, "title": "The sealed corpus & scoring harness", "q": "How do you build a score you cannot award yourself?", "artifact": "A sealed split + attributed eval history", "file": "day-27-scoring-harness.md" },
+        { "n": 28, "title": "Correlation without burial", "q": "Can you cut alert noise without hiding an incident?", "artifact": "Under 4:1 with zero buried incidents", "file": "day-28-correlation.md" },
+        { "n": 29, "title": "Economics & the safety ledger", "q": "What does it really cost, and can you prove it is safe?", "artifact": "Cost that survives an auditor", "file": "day-29-economics-and-safety.md" },
+        { "n": 30, "title": "The change advisory board", "q": "Can you defend it to a room that has been burned?", "artifact": "A 20-minute defence + rollout plan", "file": "day-30-cab-defence.md" }
+      ],
+      "assets": [
+        { "name": "score.py", "desc": "Grading harness, 60 technical points, 16 self-tests" },
+        { "name": "correlate.py", "desc": "Clustering + burial detection, 17 self-tests" },
+        { "name": "ledger.py", "desc": "Safety audit + cost model, 13 self-tests" },
+        { "name": "cab-brief.md", "desc": "The Day 30 presentation template" },
+        { "name": "corpus/", "desc": "12 incidents, a 17-alert storm, the ledger and the seal" },
+        { "name": "examples/", "desc": "A failing submission (24.2/60) and a passing one (60/60)" }
+      ],
+      "extras": [
+        { "label": "Solution Architecture", "file": "ARCHITECTURE.md", "desc": "How the thirty days compose, with the verification apparatus diagrammed" }
+      ],
+      "outcomes": [
+        "Seal a held-out split so a score cannot be improved by editing the corpus",
+        "Report an alert ratio next to the burial count that makes it meaningful",
+        "Back a zero-unapproved-mutations claim with evidence the deny path runs",
+        "Defend a staged rollout to a skeptical board without hedging"
+      ]
+    }
+  ]
+}

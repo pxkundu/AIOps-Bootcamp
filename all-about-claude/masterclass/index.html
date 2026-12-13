@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Master Class for Enterprise AIOps</title>
+<meta name="description" content="6 weeks · 30 lab days · 1 production-shaped capstone">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#0b0d13; --panel:#141824; --panel2:#1b2030; --line:#262c3d;
+  --ink:#e8ebf2; --mute:#99a1b8;
+  --accent:#6c5ce7; --accent2:#a29bfe;
+  --radius:14px;
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+  background:#0006;border:1px solid var(--line);border-radius:5px;padding:.1em .38em}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(1100px 420px at 12% -8%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 60%),
+             radial-gradient(900px 400px at 92% 0%,color-mix(in srgb,var(--accent2) 20%,transparent),transparent 62%),
+             linear-gradient(180deg,#10131d,#0b0d13)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:52px 52px;opacity:.16;mask-image:linear-gradient(180deg,#000,transparent 72%)}
+.hero .wrap{position:relative;z-index:1;padding:40px 22px 34px}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.crumb a{color:var(--mute)}
+.badges{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;letter-spacing:.3px;
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#ffffff08;color:var(--mute)}
+.pill.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  background:color-mix(in srgb,var(--accent) 17%,transparent);color:#fff}
+h1{margin:0 0 12px;font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:800}
+.theme{margin:0;max-width:72ch;font-size:clamp(16px,2vw,19px);color:#c6cce0;
+  border-left:3px solid var(--accent);padding-left:16px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:30px}
+.stat{background:#ffffff07;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat b{display:block;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.stat span{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.9px;font-weight:650}
+
+/* progress */
+.prog{display:flex;align-items:center;gap:18px;margin-top:26px;background:#ffffff07;
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;flex-wrap:wrap}
+.ring{width:62px;height:62px;flex:0 0 auto}
+.ring circle{fill:none;stroke-width:7}
+.ring .bgc{stroke:#ffffff14}
+.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ring text{fill:var(--ink);font-size:15px;font-weight:800;text-anchor:middle}
+.prog .t{flex:1;min-width:190px}
+.prog .t b{display:block;font-size:15px}
+.prog .t span{font-size:13px;color:var(--mute)}
+.btn{font:inherit;font-size:13px;font-weight:650;cursor:pointer;color:var(--ink);
+  background:#ffffff0d;border:1px solid var(--line);border-radius:9px;padding:8px 13px}
+.btn:hover{background:#ffffff18;border-color:var(--accent)}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 97%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{font:inherit;font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap;
+  background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:14px 15px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--accent)}
+
+section.panel{display:none;padding:34px 0 10px}
+section.panel.show{display:block}
+h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
+.sub{color:var(--mute);font-size:14.5px;margin:0 0 20px}
+
+/* prose */
+.why{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:var(--radius);padding:20px 22px;margin-bottom:18px}
+.why p{margin:0 0 12px;color:#c6cce0}.why p:last-child{margin:0}
+.payoff{background:color-mix(in srgb,var(--accent) 11%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);
+  border-radius:var(--radius);padding:18px 22px;margin-bottom:24px}
+.payoff b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:1px;
+  color:var(--accent2);margin-bottom:7px}
+.payoff p{margin:0;font-size:16.5px}
+
+/* day cards */
+.days{display:flex;flex-direction:column;gap:10px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;transition:border-color .18s,transform .18s}
+.day:hover{border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
+.day.done{border-color:color-mix(in srgb,var(--accent) 40%,transparent);
+  background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.dhead{display:flex;align-items:center;gap:14px;padding:15px 18px;cursor:pointer;user-select:none}
+.dnum{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  font-weight:800;font-size:15px;background:color-mix(in srgb,var(--accent) 22%,transparent);
+  color:#fff;border:1px solid color-mix(in srgb,var(--accent) 42%,transparent)}
+.dmeta{flex:1;min-width:0}
+.dmeta b{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.dmeta span{font-size:13.5px;color:var(--mute)}
+.chev{flex:0 0 auto;color:var(--mute);transition:transform .2s;font-size:13px}
+.day[open-state=true] .chev{transform:rotate(90deg)}
+.dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
+.day[open-state=true] .dbody{display:block}
+.kv{display:flex;gap:9px;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650;min-width:72px}
+.dact{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
+  padding:8px 13px;border-radius:9px;text-decoration:none;
+  background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.lnk:hover{background:color-mix(in srgb,var(--accent) 32%,transparent);text-decoration:none}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px}
+.card b{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13.5px;color:var(--accent2);margin-bottom:5px;word-break:break-all}
+.card span{font-size:13.5px;color:var(--mute)}
+.olist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.olist li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 17px 14px 46px;position:relative;font-size:15px}
+.olist li::before{content:"✓";position:absolute;left:17px;top:13px;font-weight:800;color:var(--accent)}
+
+/* callout */
+.note{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 19px;font-size:14.5px;color:var(--mute);margin-top:22px}
+.note b{color:var(--ink)}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
+.fnav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.fnav a{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 17px;font-size:14px;font-weight:650;color:var(--ink);flex:1;min-width:210px}
+.fnav a:hover{border-color:var(--accent);text-decoration:none}
+.fnav span{display:block;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.9px}
+.credit{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
+@media(max-width:620px){.dbody{padding-left:18px}.hero .wrap{padding:28px 22px 26px}}
+
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.wcard{display:block;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:19px 21px;color:var(--ink);text-decoration:none;
+  border-top:3px solid var(--a);transition:transform .18s,border-color .18s}
+.wcard:hover{transform:translateY(-3px);border-color:var(--a);text-decoration:none}
+.wcard.complete{background:color-mix(in srgb,var(--a) 10%,var(--panel))}
+.wtop{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.wnum{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;font-weight:800;
+  font-size:14px;background:color-mix(in srgb,var(--a) 26%,transparent);
+  border:1px solid color-mix(in srgb,var(--a) 48%,transparent)}
+.wdays{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.9px;font-weight:650}
+.wcard b{display:block;font-size:17px;margin-bottom:7px;letter-spacing:-.015em}
+.wcard p{margin:0 0 15px;font-size:14px;color:var(--mute);line-height:1.55}
+.wbar{position:relative;height:5px;background:#ffffff14;border-radius:4px}
+.wbar i{position:absolute;inset:0;width:0;background:var(--a);border-radius:4px;transition:width .5s}
+.wbar span{position:absolute;top:10px;left:0;font-size:11.5px;color:var(--mute)}
+.obar{height:8px;background:#ffffff14;border-radius:5px;overflow:hidden;margin:12px 0 7px}
+.obar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c5ce7,#00b894);transition:width .6s}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="crumb"><span>Claude Master Class</span><span style="flex:1"></span>
+      <button class="btn" id="linkmode" type="button">Links: GitHub</button></nav>
+    <div class="badges">
+      <span class="pill on">6 weeks</span><span class="pill">30 lab days</span>
+      <span class="pill">1 capstone</span>
+    </div>
+    <h1>Claude Master Class for Enterprise AIOps</h1>
+    <p class="theme">Northwind Commerce — $400M GMV, 11M MAU, 180 engineers, five services and a 47-minute diagnosis time.</p>
+    <div class="stats">
+      <div class="stat"><b>30</b><span>Lab days</span></div>
+      <div class="stat"><b>~90h</b><span>Hands on</span></div>
+      <div class="stat"><b>6</b><span>Weeks</span></div>
+      <div class="stat"><b>100</b><span>Capstone points</span></div>
+    </div>
+    <div class="prog" style="display:block">
+      <b style="font-size:15px">Your progress across the program</b>
+      <div class="obar"><i id="obar"></i></div>
+      <span id="otxt" style="font-size:13px;color:var(--mute)">Not started</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:34px">
+  <h2>The six weeks</h2>
+  <p class="sub">Each week has its own interactive page. Progress is remembered in this browser.</p>
+  <div class="wgrid">
+      <a class="wcard" data-num="1" data-days="5"
+         style="--a:#6c5ce7;--a2:#a29bfe"
+         href="./week-01-foundations/index.html">
+        <div class="wtop">
+          <span class="wnum">1</span>
+          <span class="wdays">Days 1–5
+            </span>
+        </div>
+        <b>Foundations & the Agentic Operating Model</b>
+        <p>You cannot govern what you do not understand. This week builds both the mental model and the control plane.</p>
+        <div class="wbar"><i></i><span>Not started</span></div>
+      </a>
+      <a class="wcard" data-num="2" data-days="5"
+         style="--a:#00b894;--a2:#55efc4"
+         href="./week-02-skills/index.html">
+        <div class="wtop">
+          <span class="wnum">2</span>
+          <span class="wdays">Days 6–10
+            </span>
+        </div>
+        <b>Agent Skills — Your Runbooks Become Code</b>
+        <p>A skill is a markdown file that teaches Claude to do one job the way your team does it. This is the highest-leverage week in the program.</p>
+        <div class="wbar"><i></i><span>Not started</span></div>
+      </a>
+      <a class="wcard" data-num="3" data-days="5"
+         style="--a:#d9822b;--a2:#fdcb6e"
+         href="./week-03-plugins-mcp/index.html">
+        <div class="wtop">
+          <span class="wnum">3</span>
+          <span class="wdays">Days 11–15
+            </span>
+        </div>
+        <b>Plugins, MCP and the Governed Toolchain</b>
+        <p>Skills teach Claude what to do. Plugins and MCP decide what it is allowed to touch — and distribute that decision to 180 engineers.</p>
+        <div class="wbar"><i></i><span>Not started</span></div>
+      </a>
+      <a class="wcard" data-num="4" data-days="5"
+         style="--a:#e17055;--a2:#fab1a0"
+         href="./week-04-agents/index.html">
+        <div class="wtop">
+          <span class="wnum">4</span>
+          <span class="wdays">Days 16–20
+            </span>
+        </div>
+        <b>Autonomous Agents in Production</b>
+        <p>Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.</p>
+        <div class="wbar"><i></i><span>Not started</span></div>
+      </a>
+      <a class="wcard" data-num="5" data-days="5"
+         style="--a:#0984e3;--a2:#74b9ff"
+         href="./week-05-knowledge-platform/index.html">
+        <div class="wtop">
+          <span class="wnum">5</span>
+          <span class="wdays">Days 21–25
+            · optional</span>
+        </div>
+        <b>Build a Glean-Style Agent Platform</b>
+        <p>Weeks 1–4 made you good at building agents. This week makes your company good at it — and the thing in the way is not the agent.</p>
+        <div class="wbar"><i></i><span>Not started</span></div>
+      </a>
+      <a class="wcard" data-num="6" data-days="5"
+         style="--a:#c23030;--a2:#ff7675"
+         href="./week-06-capstone/index.html">
+        <div class="wtop">
+          <span class="wnum">6</span>
+          <span class="wdays">Days 26–30
+            </span>
+        </div>
+        <b>The Capstone — Northwind Incident Commander</b>
+        <p>Twenty-five days built the system. This week decides whether anyone is allowed to turn it on.</p>
+        <div class="wbar"><i></i><span>Not started</span></div>
+      </a></div>
+
+  <h2 style="margin-top:34px">Before you start</h2>
+  <p class="sub">Three documents worth ten minutes each.</p>
+  <div class="grid">
+    <a class="card" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SETUP.md">
+      <b>SETUP.md</b><span>Week 0 preflight — accounts, CLI, the Northwind stack</span></a>
+    <a class="card" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md">
+      <b>SCENARIO.md</b><span>The company, the five services, the incidents, the constraints</span></a>
+    <a class="card" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/ASSESSMENT.md">
+      <b>ASSESSMENT.md</b><span>Rubrics, checkpoints and the capstone grading</span></a>
+  </div>
+
+  <div class="note" style="margin-top:28px"><b>Reading this on GitHub?</b>
+    GitHub shows HTML as source rather than rendering it. Use the
+    <a href="https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/">GitHub Pages site</a>,
+    or clone the repo and open any <code>index.html</code> in a browser.</div>
+</main>
+
+<footer><div class="wrap">
+  <p class="credit">Built on Anthropic's official open-source repositories ·
+    <a href="https://github.com/pxkundu/AIOps-Bootcamp">source on GitHub</a></p>
+</div></footer>
+
+<script>
+(function(){
+  var total=0, done=0;
+  document.querySelectorAll('.wcard').forEach(function(c){
+    var n=+c.dataset.num, d=+c.dataset.days, got=0;
+    try{got=(JSON.parse(localStorage.getItem('mc-progress-w'+n))||[]).length}catch(e){}
+    total+=d; done+=got;
+    var pct=d?Math.round(got/d*100):0;
+    c.querySelector('.wbar i').style.width=pct+'%';
+    c.querySelector('.wbar span').textContent = got===0 ? 'Not started' : got+'/'+d+' days';
+    if(got===d&&d) c.classList.add('complete');
+  });
+  var pct=total?Math.round(done/total*100):0;
+  document.getElementById('obar').style.width=pct+'%';
+  document.getElementById('otxt').textContent =
+    done===0 ? 'Nothing checked off yet — start with Week 1'
+             : done+' of '+total+' days complete ('+pct+'%)';
+  var LK='mc-linkmode', mode=localStorage.getItem(LK)||'github';
+  function apply(){
+    document.querySelectorAll('a[data-gh]').forEach(function(a){
+      a.href = mode==='github' ? a.dataset.gh : a.dataset.local;});
+    document.getElementById('linkmode').textContent =
+      mode==='github' ? 'Links: GitHub' : 'Links: local files';
+  }
+  document.getElementById('linkmode').addEventListener('click',function(){
+    mode = mode==='github'?'local':'github';
+    try{localStorage.setItem(LK,mode)}catch(e){}
+    apply();
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,9 @@
 
 > **Theme:** Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.
 
+> **Interactive week page:** **[Open Week 4 in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/week-04-agents/)** — day-by-day index, lab-asset tour and a progress tracker.
+> No server needed offline either: open [`index.html`](index.html) from this folder.
+
 ---
 
 ## Why this week exists

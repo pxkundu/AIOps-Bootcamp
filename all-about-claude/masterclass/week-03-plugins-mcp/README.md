@@ -2,6 +2,9 @@
 
 > **Theme:** Skills teach Claude *what to do*. Plugins and MCP decide *what it is allowed to touch* — and distribute that decision to 180 engineers without asking each of them to get it right.
 
+> **Interactive week page:** **[Open Week 3 in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/week-03-plugins-mcp/)** — day-by-day index, lab-asset tour and a progress tracker.
+> No server needed offline either: open [`index.html`](index.html) from this folder.
+
 ---
 
 ## Why this week exists

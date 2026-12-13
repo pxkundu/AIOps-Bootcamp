@@ -2,6 +2,9 @@
 
 > **Theme:** You cannot govern what you do not understand. This week builds both the mental model and the control plane.
 
+> **Interactive week page:** **[Open Week 1 in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/week-01-foundations/)** — day-by-day index, lab-asset tour and a progress tracker.
+> No server needed offline either: open [`index.html`](index.html) from this folder.
+
 ---
 
 ## Why this week exists

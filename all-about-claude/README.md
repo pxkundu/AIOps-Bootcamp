@@ -2,14 +2,19 @@
 
 <p align="center">
   <strong>The Claude Master Class for Enterprise AIOps</strong><br/>
-  <em>Four weeks from "I use Claude in a chat box" to "Claude runs inside our incident lifecycle, under governance."</em>
+  <em>Six weeks from "I use Claude in a chat box" to "Claude runs inside our incident lifecycle, under governance."</em>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Duration-4_Weeks-6c5ce7?style=flat-square" alt="4 Weeks" />
+  <img src="https://img.shields.io/badge/Duration-6_Weeks-6c5ce7?style=flat-square" alt="6 Weeks" />
   <img src="https://img.shields.io/badge/Format-Lab_Driven-4ECDC4?style=flat-square" alt="Lab Driven" />
   <img src="https://img.shields.io/badge/Source_Repos-Anthropic_Official-FF6B6B?style=flat-square" alt="Anthropic Repos" />
   <img src="https://img.shields.io/badge/Audience-SRE_%7C_Platform_%7C_AIOps-FFE66D?style=flat-square" alt="Audience" />
+</p>
+
+<p align="center">
+  <a href="https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/"><strong>▶ Open the interactive course map</strong></a> ·
+  <a href="masterclass/">Browse the markdown</a>
 </p>
 
 ---
@@ -26,7 +31,7 @@ This folder answers those questions. It is built on **Anthropic's own open-sourc
 
 | If you want to… | Go to |
 |---|---|
-| **Take the 4-week program** | [`masterclass/`](masterclass/) ← **the main content** |
+| **Take the 6-week program** | [`masterclass/`](masterclass/) ← **the main content** |
 | Check you have the prerequisites | [`masterclass/SETUP.md`](masterclass/SETUP.md) |
 | Understand the company you'll be working for | [`masterclass/SCENARIO.md`](masterclass/SCENARIO.md) |
 | See how you'll be graded | [`masterclass/ASSESSMENT.md`](masterclass/ASSESSMENT.md) |

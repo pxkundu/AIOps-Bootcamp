@@ -2,6 +2,9 @@
 
 > *Twenty-five days built the system. This week decides whether anyone is allowed to turn it on.*
 
+> **Interactive week page:** **[Open Week 6 in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/week-06-capstone/)** — day-by-day index, lab-asset tour and a progress tracker.
+> No server needed offline either: open [`index.html`](index.html) from this folder.
+
 ---
 
 ## What changes this week

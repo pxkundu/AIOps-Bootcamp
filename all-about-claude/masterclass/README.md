@@ -3,6 +3,10 @@
 > **6 weeks · 30 lab days · 1 production-shaped capstone**
 > Built on Anthropic's official open-source repositories and the Claude developer platform.
 
+> **Interactive course map:** **[Open it in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/)** — six week pages with a
+> day-by-day index, lab-asset tour and a progress tracker that remembers where you got to.
+> Offline, open [`index.html`](index.html) from this folder; it needs no server.
+
 ---
 
 ## 🎯 Who this is for
