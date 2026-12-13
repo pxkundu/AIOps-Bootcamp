@@ -1,6 +1,6 @@
 # Claude Master Class for Enterprise AIOps
 
-> **4 weeks · 20 lab days · 1 production-shaped capstone**
+> **6 weeks · 30 lab days · 1 production-shaped capstone**
 > Built on Anthropic's official open-source repositories and the Claude developer platform.
 
 ---
@@ -20,7 +20,7 @@
 
 ## 📐 The learning pattern
 
-Every one of the 20 days follows the same five-beat structure. The repetition is deliberate — once you internalise the rhythm you stop spending attention on *navigating* the material and spend it on the material itself.
+Every one of the 30 days follows the same five-beat structure. The repetition is deliberate — once you internalise the rhythm you stop spending attention on *navigating* the material and spend it on the material itself.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -50,7 +50,7 @@ Beats ① and ② are reading. Beats ③ and ④ are the work. Beat ⑤ is what 
 
 ## 🚦 Build status
 
-Weeks 1–4 are complete and ready to run. Week 5 is an optional build project — a Glean-style internal agent platform. The capstone ships next.
+The full program is complete and ready to run. Week 5 is an optional parallel build project; Week 6 is the capstone that assembles everything else.
 
 | Week | Status |
 |---|---|
@@ -58,11 +58,8 @@ Weeks 1–4 are complete and ready to run. Week 5 is an optional build project �
 | **Week 2 — Agent Skills** | ✅ **Available** — 5 days + a working skill pack |
 | **Week 3 — Plugins & MCP** | ✅ **Available** — 5 days + a tested plugin, hooks and CI gates |
 | [Week 4 — Autonomous agents](week-04-agents/) | ✅ Complete |
-| [Week 5 — Glean-style agent platform](week-05-knowledge-platform/) | ✅ Complete |
-| Capstone | 🚧 Outlined, in development |
-
-The weekly outlines below are stable — topics, artifacts and anchor repositories are fixed,
-so you can plan a cohort around them. Only the day-level lab content is still being written.
+| [Week 5 — Glean-style agent platform](week-05-knowledge-platform/) | ✅ Complete *(optional)* |
+| [Week 6 — Capstone](week-06-capstone/) | ✅ Complete — 5 days + a 46-assertion grading harness |
 
 ---
 
@@ -149,12 +146,26 @@ A build project rather than a lab week: an internal platform where non-engineers
 
 ---
 
-### Capstone 🚧
-**The Northwind Incident Commander** — assemble the 20 days into one system, prove it against a held-out incident corpus, and present the rollout case to a (simulated) change advisory board. Grading criteria are already defined in [`ASSESSMENT.md`](ASSESSMENT.md#the-capstone).
+### [Week 6 — The Capstone: Northwind Incident Commander](week-06-capstone/) ✅
+> *Twenty-five days built the system. This week decides whether anyone is allowed to turn it on.*
+
+Assemble the program into one system, prove it against a **sealed** held-out corpus, and defend the rollout case to a change advisory board that has been burned once before.
+
+| Day | Topic | Artifact |
+|---|---|---|
+| 26 | [Assembly & the integration seam](week-06-capstone/day-26-assembly.md) | Running system + honest integration inventory |
+| 27 | [The sealed corpus & scoring harness](week-06-capstone/day-27-scoring-harness.md) | A score you cannot award yourself |
+| 28 | [Correlation without burial](week-06-capstone/day-28-correlation.md) | Under 4:1 with zero buried incidents |
+| 29 | [Economics & the safety ledger](week-06-capstone/day-29-economics-and-safety.md) | Cost that survives an auditor |
+| 30 | [The change advisory board](week-06-capstone/day-30-cab-defence.md) | A 20-minute defence + rollout plan |
+
+📐 **[Solution Architecture](week-06-capstone/ARCHITECTURE.md)** — how the thirty days compose, diagrammed.
+
+The week turns on one idea: **a number you computed about yourself is a claim, not evidence.** Four of the six technical criteria can be made to look excellent by a system that is quietly worse — so each day builds the apparatus that makes the honest number the cheap one to produce. Grading criteria are fixed in [`ASSESSMENT.md`](ASSESSMENT.md#the-capstone).
 
 ---
 
-## 🧪 The through-line: one scenario, twenty days
+## 🧪 The through-line: one scenario, thirty days
 
 Every lab in this program runs against the same fictional company and the same five services. You are not context-switching between twenty unrelated toy problems — you are building one system, one day at a time.
 
@@ -178,10 +189,17 @@ flowchart TB
         G["Incident commander<br/>+ investigators"]
         H["Shadow → gated<br/>→ auto-remediate"]
     end
-    W1 --> W2 --> W3 --> W4 --> CAP["🏁 Capstone:<br/>Northwind Incident Commander"]
+    subgraph W6["Week 6 · Proof"]
+        I["Sealed corpus<br/>+ scoring harness"]
+        J["Correlation gate<br/>safety + cost audit"]
+    end
+    W1 --> W2 --> W3 --> W4 --> W6 --> CAP["🏁 The CAB defence:<br/>60 technical + 40 presentation"]
 
     style CAP fill:#1a1a2e,color:#fff
+    style W6 fill:#e8f0fe,stroke:#2b5fd9,stroke-width:2px
 ```
+
+Week 5 runs alongside rather than inside this chain — it is an optional parallel project on the permission layer, and the capstone works with or without it.
 
 ---
 
@@ -202,7 +220,7 @@ Full rubrics are in [`ASSESSMENT.md`](ASSESSMENT.md).
 
 ## 🧰 Non-negotiable principles
 
-These run through all four weeks. They come from how Anthropic's own reference implementations are built — notably `oncall-kit`, whose `CLAUDE.md` makes the same division of labour explicit.
+These run through all six weeks. They come from how Anthropic's own reference implementations are built — notably `oncall-kit`, whose `CLAUDE.md` makes the same division of labour explicit.
 
 > **Propose, don't act.** The agent gathers evidence, forms a hypothesis, and proposes a fix. A human decides what to mitigate and when. Auto-remediation is earned per action type, never granted wholesale.
 
@@ -267,7 +285,16 @@ masterclass/
 
    week-04-agents/                          ✅ complete
    week-05-knowledge-platform/              ✅ complete (optional)
-   capstone/                                🚧 next
+   week-06-capstone/                        ✅ complete (the capstone)
+   ├── ARCHITECTURE.md                      how the 30 days compose
+   ├── day-26-assembly.md … day-30-cab-defence.md
+   └── lab-assets/
+       ├── score.py                         grading harness, 60 technical points
+       ├── correlate.py                     clustering + burial detection
+       ├── ledger.py                        safety audit + cost model
+       ├── cab-brief.md                     Day 30 presentation template
+       ├── corpus/                          12 incidents, 17-alert storm, ledger, seal
+       └── examples/                        a failing submission and a passing one
 ```
 
 ---

@@ -99,7 +99,7 @@ A **published, installable plugin** with a governed path to production:
 - [ ] `.github/workflows/` — validation, security review, and plugin scanning
 - [ ] A **red-team log**: five attempts to get past your own hooks, and what happened
 
-Graded against the Week 3 rubric in [`ASSESSMENT.md`](../ASSESSMENT.md#week-3--the-governance-layer).
+Graded against the Week 3 rubric in [`ASSESSMENT.md`](../ASSESSMENT.md#week-3--plugins-mcp--governance).
 
 ---
 

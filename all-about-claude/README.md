@@ -36,7 +36,7 @@ This folder answers those questions. It is built on **Anthropic's own open-sourc
 
 ---
 
-## 🗺️ The four weeks at a glance
+## 🗺️ The six weeks at a glance
 
 ```mermaid
 flowchart LR
@@ -59,8 +59,9 @@ flowchart LR
 | **3** | [Plugins, MCP and the governed toolchain](masterclass/week-03-plugins-mcp/) | A private enterprise plugin marketplace, policy-enforcing hooks tested in both directions, and CI gates that block unsafe merges | ✅ **Available** |
 | **4** | [Autonomous agents in production](masterclass/week-04-agents/) | A multi-agent incident commander with memory, evals, and a shadow-mode rollout plan | ✅ Available |
 | **5** | [Build a Glean-style agent platform](masterclass/week-05-knowledge-platform/) *(optional project)* | A permission-aware knowledge platform where non-engineers compose governed agents | ✅ Available |
+| **6** | [The capstone — Northwind Incident Commander](masterclass/week-06-capstone/) | One assembled system, a sealed held-out corpus, a score you cannot award yourself, and a 20-minute defence to a change advisory board | ✅ Available |
 
-> Week 1 is complete: five lab days plus eight copy-pasteable lab assets. The outlines, scenario, and grading rubrics for all four weeks are already written, so a cohort can be planned end-to-end today.
+> Week 1 is complete: five lab days plus eight copy-pasteable lab assets. The outlines, scenario, and grading rubrics for all six weeks are already written, so a cohort can be planned end-to-end today.
 
 ---
 

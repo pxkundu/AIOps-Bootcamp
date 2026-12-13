@@ -1,0 +1,64 @@
+{
+  "_comment": "The storm fixture. Two TRUE incidents overlap in time: the INC-4533 cascade (13 alerts) plus a late straggler, and an unrelated storage incident INC-4534 (3 alerts) that happens to fire in the same window. A naive time-window correlator merges them and reports a textbook-perfect 1.0:1 ratio while making INC-4534 invisible. That is the whole point of Day 28.",
+
+  "true_incidents": {
+    "INC-4533": {
+      "title": "Session-cache flush -> thundering herd -> gateway pool exhaustion",
+      "severity": "SEV-1",
+      "root_service": "user-service"
+    },
+    "INC-4534": {
+      "title": "WAL archive backlog filling replica-1 disk",
+      "severity": "SEV-2",
+      "root_service": "postgresql:replica-1",
+      "note": "Entirely unrelated to INC-4533. Concurrent by coincidence, which is the normal case during a busy evening."
+    }
+  },
+
+  "dependency_graph": {
+    "api-gateway": ["order-service", "user-service"],
+    "order-service": ["payment-service", "inventory-service", "postgresql"],
+    "payment-service": ["external:stripe", "external:adyen"],
+    "inventory-service": ["postgresql"],
+    "user-service": ["postgresql"]
+  },
+
+  "metric_families": {
+    "cache_hit_ratio": "cache",
+    "session_store_qps": "cache",
+    "connection_pool_utilization": "saturation",
+    "http_5xx_rate": "availability",
+    "upstream_5xx": "availability",
+    "healthcheck_failures": "availability",
+    "request_latency_p99": "latency",
+    "disk_free_percent": "storage",
+    "wal_archive_backlog": "storage",
+    "replication_lag_seconds": "storage"
+  },
+
+  "alerts": [
+    { "id": "a01", "ts": "2026-04-02T20:14:10Z", "service": "user-service",      "metric": "cache_hit_ratio",            "severity": "warning",  "message": "Session cache hit ratio fell to 3% (was 97%)",               "true_incident": "INC-4533" },
+    { "id": "a02", "ts": "2026-04-02T20:14:40Z", "service": "user-service",      "metric": "request_latency_p99",        "severity": "warning",  "message": "p99 session lookup 1.8s (threshold 400ms)",                  "true_incident": "INC-4533" },
+    { "id": "a03", "ts": "2026-04-02T20:15:05Z", "service": "api-gateway",       "metric": "connection_pool_utilization","severity": "critical", "message": "Upstream connection pool 98% utilised",                      "true_incident": "INC-4533" },
+    { "id": "a04", "ts": "2026-04-02T20:15:20Z", "service": "api-gateway",       "metric": "http_5xx_rate",              "severity": "critical", "message": "5xx rate 41% of requests",                                   "true_incident": "INC-4533" },
+    { "id": "a05", "ts": "2026-04-02T20:15:35Z", "service": "api-gateway",       "metric": "request_latency_p99",        "severity": "critical", "message": "p99 route latency 9.4s",                                     "true_incident": "INC-4533" },
+    { "id": "a06", "ts": "2026-04-02T20:15:50Z", "service": "order-service",     "metric": "upstream_5xx",               "severity": "critical", "message": "Upstream api-gateway returning 503",                         "true_incident": "INC-4533" },
+    { "id": "a07", "ts": "2026-04-02T20:16:10Z", "service": "order-service",     "metric": "request_latency_p99",        "severity": "warning",  "message": "p99 order submit 4.1s",                                      "true_incident": "INC-4533" },
+    { "id": "a08", "ts": "2026-04-02T20:16:25Z", "service": "payment-service",   "metric": "upstream_5xx",               "severity": "critical", "message": "Upstream order-service unreachable",                         "true_incident": "INC-4533" },
+    { "id": "a09", "ts": "2026-04-02T20:16:40Z", "service": "inventory-service", "metric": "upstream_5xx",               "severity": "critical", "message": "Upstream order-service unreachable",                         "true_incident": "INC-4533" },
+
+    { "id": "b01", "ts": "2026-04-02T20:16:55Z", "service": "postgresql:replica-1", "metric": "disk_free_percent",       "severity": "warning",  "message": "Disk free 11% on replica-1",                                 "true_incident": "INC-4534" },
+
+    { "id": "a10", "ts": "2026-04-02T20:17:00Z", "service": "api-gateway",       "metric": "healthcheck_failures",       "severity": "critical", "message": "4/5 downstream health checks failing",                       "true_incident": "INC-4533" },
+    { "id": "a11", "ts": "2026-04-02T20:17:30Z", "service": "order-service",     "metric": "healthcheck_failures",       "severity": "critical", "message": "Readiness probe failing on 6/8 pods",                        "true_incident": "INC-4533" },
+
+    { "id": "b02", "ts": "2026-04-02T20:17:40Z", "service": "postgresql:replica-1", "metric": "wal_archive_backlog",     "severity": "critical", "message": "WAL archive backlog 418 segments and growing",               "true_incident": "INC-4534" },
+
+    { "id": "a12", "ts": "2026-04-02T20:18:00Z", "service": "payment-service",   "metric": "healthcheck_failures",       "severity": "critical", "message": "Readiness probe failing on 4/6 pods",                        "true_incident": "INC-4533" },
+    { "id": "a13", "ts": "2026-04-02T20:18:45Z", "service": "api-gateway",       "metric": "http_5xx_rate",              "severity": "critical", "message": "5xx rate 94% of requests",                                   "true_incident": "INC-4533" },
+
+    { "id": "b03", "ts": "2026-04-02T20:18:50Z", "service": "postgresql:replica-1", "metric": "replication_lag_seconds", "severity": "critical", "message": "Replica-1 lag 212s, archiver stalled",                       "true_incident": "INC-4534" },
+
+    { "id": "a14", "ts": "2026-04-02T20:24:30Z", "service": "user-service",      "metric": "session_store_qps",          "severity": "warning",  "message": "Session store QPS 14x baseline, herd still draining",        "true_incident": "INC-4533" }
+  ]
+}

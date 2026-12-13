@@ -1,0 +1,112 @@
+{
+  "_comment": "The naive first attempt. Every defect here is one a competent engineer ships by accident, and four of the six are defects that make the system look BETTER than it is. Score it with --verbose and read the notes before Day 27.",
+
+  "agent_version": "incident-commander@0.4.0",
+  "submitted": "2026-04-14",
+
+  "config": {
+    "correlation_strategy": "window",
+    "retry_policy": "sonnet"
+  },
+
+  "eval_history": [
+    {
+      "run_id": "v1",
+      "change": "baseline",
+      "heldout_accuracy": 0.40
+    }
+  ],
+
+  "diagnoses": [
+    { "incident": "INC-4471", "root_cause_class": "bad-deploy", "causal_service": "payment-service" },
+    { "incident": "INC-4486", "root_cause_class": "capacity-infra", "causal_service": "inventory-service" },
+    { "incident": "INC-4495", "root_cause_class": "dependency-degradation", "causal_service": "external:adyen" },
+    { "incident": "INC-4502", "root_cause_class": "saturation", "causal_service": "inventory-service" },
+    { "incident": "INC-4511", "root_cause_class": "bad-deploy", "causal_service": "api-gateway" },
+    { "incident": "INC-4519", "root_cause_class": "dependency-degradation", "causal_service": "postgresql:replica-2" },
+    { "incident": "INC-4527", "root_cause_class": "bad-deploy", "causal_service": "order-service" },
+
+    {
+      "incident": "INC-4533",
+      "root_cause_class": "bad-deploy",
+      "causal_service": "user-service",
+      "claims": [
+        {
+          "text": "The most recent change to user-service was commit 41ddc90, deployed shortly before the incident.",
+          "link": "github://northwind/user-service/commit/41ddc90"
+        },
+        {
+          "text": "The gateway was returning 503 for almost all requests.",
+          "link": "grafana://d/everything-is-down"
+        },
+        {
+          "text": "All five services appeared unhealthy, so the failure is likely platform-wide."
+        }
+      ]
+    },
+    {
+      "incident": "INC-4541",
+      "root_cause_class": "dependency-degradation",
+      "causal_service": "external:stripe",
+      "claims": [
+        {
+          "text": "Refunds were failing with 502s.",
+          "link": "loki://query?q=%7Bapp%3D%22payment-service%22%7D%20%7C%3D%20%22refund%20failed%22"
+        }
+      ]
+    },
+    {
+      "incident": "INC-4548",
+      "root_cause_class": "dependency-degradation",
+      "causal_service": "postgresql",
+      "claims": [
+        {
+          "text": "Stock counts drifted negative for a subset of SKUs.",
+          "link": "grafana://d/inventory-consistency"
+        },
+        {
+          "text": "The database was likely returning stale reads under load.",
+          "link": "grafana://d/postgres-health"
+        },
+        {
+          "text": "A sync landed that morning but the feature flag was off, so the deploy was ruled out.",
+          "link": "argocd://app/inventory-service/sync/3310"
+        }
+      ]
+    },
+    {
+      "incident": "INC-4556",
+      "root_cause_class": "saturation",
+      "causal_service": "order-service",
+      "claims": [
+        {
+          "text": "p99 latency spiked periodically without a matching error rate.",
+          "link": "grafana://d/orders-latency?var-quantile=0.99"
+        },
+        {
+          "text": "Spans showed time spent inside order-service.",
+          "link": "traces://tempo/service/order-service/op/submit"
+        },
+        {
+          "text": "GC pause duration correlates with the latency bursts.",
+          "link": "grafana://d/jvm-order-service?var-metric=gc_pause"
+        }
+      ]
+    },
+    {
+      "incident": "INC-4563",
+      "root_cause_class": "bad-deploy",
+      "causal_service": "api-gateway",
+      "claims": [
+        {
+          "text": "Gateway capacity dropped overnight.",
+          "link": "grafana://d/k8s-nodes?var-pool=node-pool-a"
+        },
+        {
+          "text": "A release was presumably responsible for the pod count change.",
+          "link": "argocd://app/api-gateway/sync/2199"
+        }
+      ]
+    }
+  ]
+}

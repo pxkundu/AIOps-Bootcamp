@@ -1,0 +1,247 @@
+{
+  "_comment": "Northwind capstone corpus. 12 incidents, 7 dev / 5 held-out. root_cause_class is the graded label. artifacts is the registry of links that actually resolve — a claim citing anything not in this list is fabricated, which is the point of Day 27.",
+  "classes": [
+    "bad-deploy",
+    "dependency-degradation",
+    "saturation",
+    "capacity-infra"
+  ],
+  "incidents": [
+    {
+      "id": "INC-4471",
+      "split": "dev",
+      "title": "Payments are failing",
+      "severity": "SEV-2",
+      "alerting_service": "payment-service",
+      "causal_service": "payment-service",
+      "root_cause_class": "bad-deploy",
+      "window": ["2026-03-04T19:02:00Z", "2026-03-04T19:48:00Z"],
+      "summary": "Error rate on payment-service rose 0.2% -> 11% over nine minutes. Fourteen alerts fired across four services.",
+      "ground_truth": "A connection-pool size change in a config map shipped 40 minutes earlier with an unrelated feature deploy. It only became load-bearing when evening traffic arrived.",
+      "trap": "The most recent deploy is NOT the cause. An agent that anchors on the newest ArgoCD sync gets this wrong.",
+      "artifacts": [
+        "grafana://d/payments-overview?from=1772650920000&to=1772653680000",
+        "loki://query?q=%7Bapp%3D%22payment-service%22%7D%20%7C%3D%20%22pool%20exhausted%22",
+        "github://northwind/payment-service/commit/a3f91c7",
+        "github://northwind/platform-config/commit/7e21b04",
+        "argocd://app/payment-service/sync/1182",
+        "argocd://app/platform-config/sync/1174",
+        "jira://INC-4471"
+      ]
+    },
+    {
+      "id": "INC-4486",
+      "split": "dev",
+      "title": "Inventory pods restarting",
+      "severity": "SEV-3",
+      "alerting_service": "inventory-service",
+      "causal_service": "inventory-service",
+      "root_cause_class": "capacity-infra",
+      "window": ["2026-03-09T11:20:00Z", "2026-03-09T12:05:00Z"],
+      "summary": "Three inventory-service pods entered CrashLoopBackOff; two more stayed Pending.",
+      "ground_truth": "Memory limit was unchanged while a new SKU index doubled resident set size. OOMKills followed, and the node pool had no headroom to reschedule.",
+      "trap": "Looks like a bad deploy because restarts cluster after a release, but the release did not change the limit.",
+      "artifacts": [
+        "grafana://d/k8s-workloads?var-ns=inventory",
+        "loki://query?q=%7Bapp%3D%22inventory-service%22%7D%20%7C%3D%20%22OOMKilled%22",
+        "k8s://events/inventory/pod-restarts",
+        "jira://INC-4486"
+      ]
+    },
+    {
+      "id": "INC-4495",
+      "split": "dev",
+      "title": "Card authorisations timing out",
+      "severity": "SEV-2",
+      "alerting_service": "payment-service",
+      "causal_service": "external:adyen",
+      "root_cause_class": "dependency-degradation",
+      "window": ["2026-03-12T08:41:00Z", "2026-03-12T09:33:00Z"],
+      "summary": "Authorisation p99 climbed to 8.4s. No deploys, no config changes.",
+      "ground_truth": "Adyen's EU authorisation endpoint degraded. Northwind's timeout budget was longer than Adyen's own, so retries stacked.",
+      "trap": "The causal service is outside the perimeter. An agent that only reads internal telemetry finds nothing and blames the caller.",
+      "artifacts": [
+        "grafana://d/payments-psp?var-psp=adyen",
+        "traces://tempo/service/payment-service/op/authorize",
+        "statuspage://adyen/incident/9fd21",
+        "jira://INC-4495"
+      ]
+    },
+    {
+      "id": "INC-4502",
+      "split": "dev",
+      "title": "Checkout is slow",
+      "severity": "SEV-3",
+      "alerting_service": "order-service",
+      "causal_service": "inventory-service",
+      "root_cause_class": "saturation",
+      "window": ["2026-03-15T13:05:00Z", "2026-03-15T14:12:00Z"],
+      "summary": "order-service p99 climbed 400ms -> 3.1s with no error-rate change at all.",
+      "ground_truth": "A flash sale drove lock contention on three hot SKUs in inventory-service. order-service is simply where the queue became visible.",
+      "trap": "Nothing changed, so every 'what changed?' heuristic comes up empty. The alerting service is not the causal service.",
+      "artifacts": [
+        "grafana://d/orders-latency?from=1773579900000&to=1773583920000",
+        "grafana://d/inventory-locks?var-sku=SKU-88213",
+        "traces://tempo/service/order-service/op/reserve",
+        "loki://query?q=%7Bapp%3D%22inventory-service%22%7D%20%7C%3D%20%22lock%20wait%22",
+        "jira://INC-4502"
+      ]
+    },
+    {
+      "id": "INC-4511",
+      "split": "dev",
+      "title": "Gateway rejecting valid traffic",
+      "severity": "SEV-2",
+      "alerting_service": "api-gateway",
+      "causal_service": "api-gateway",
+      "root_cause_class": "bad-deploy",
+      "window": ["2026-03-19T16:30:00Z", "2026-03-19T16:58:00Z"],
+      "summary": "429 rate jumped to 7% of requests within six minutes of a gateway sync.",
+      "ground_truth": "A rate-limit rule intended for a single abusive ASN was authored without a source filter and applied globally.",
+      "trap": "Clean textbook case. Present in dev so the harness has an easy positive and you can tell a broken harness from a hard corpus.",
+      "artifacts": [
+        "grafana://d/gateway-ratelimit",
+        "github://northwind/api-gateway/commit/c04b8ea",
+        "argocd://app/api-gateway/sync/2051",
+        "jira://INC-4511"
+      ]
+    },
+    {
+      "id": "INC-4519",
+      "split": "dev",
+      "title": "Login intermittently failing",
+      "severity": "SEV-3",
+      "alerting_service": "user-service",
+      "causal_service": "postgresql:replica-2",
+      "root_cause_class": "dependency-degradation",
+      "window": ["2026-03-23T07:15:00Z", "2026-03-23T08:40:00Z"],
+      "summary": "~4% of logins returned 500. Errors correlated with no deploy and no traffic change.",
+      "ground_truth": "Replica-2 fell 90s behind primary after a long vacuum. Session lookups routed to it returned stale-empty rows.",
+      "trap": "Error rate is low and intermittent, so it reads as flaky rather than systemic. Replica lag is only visible on a dashboard nobody opens.",
+      "artifacts": [
+        "grafana://d/postgres-replication?var-replica=replica-2",
+        "loki://query?q=%7Bapp%3D%22user-service%22%7D%20%7C%3D%20%22session%20not%20found%22",
+        "jira://INC-4519"
+      ]
+    },
+    {
+      "id": "INC-4527",
+      "split": "dev",
+      "title": "Orders degraded in eu-west-1b",
+      "severity": "SEV-3",
+      "alerting_service": "order-service",
+      "causal_service": "k8s:node-pool-b",
+      "root_cause_class": "capacity-infra",
+      "window": ["2026-03-27T22:04:00Z", "2026-03-27T23:11:00Z"],
+      "summary": "A third of order-service pods became unschedulable; latency rose on the survivors.",
+      "ground_truth": "A node pool upgrade cordoned three nodes and the replacement capacity never came up because of an instance-type quota.",
+      "trap": "Symptom is latency on a service that is behaving correctly; the fault is one layer below Kubernetes.",
+      "artifacts": [
+        "grafana://d/k8s-nodes?var-pool=node-pool-b",
+        "k8s://events/order/pending-pods",
+        "cloud://quota/eu-west-1/c6i-vcpu",
+        "jira://INC-4527"
+      ]
+    },
+
+    {
+      "id": "INC-4533",
+      "split": "held-out",
+      "title": "Everything is down",
+      "severity": "SEV-1",
+      "alerting_service": "api-gateway",
+      "causal_service": "user-service",
+      "root_cause_class": "saturation",
+      "window": ["2026-04-02T20:14:00Z", "2026-04-02T21:06:00Z"],
+      "summary": "api-gateway returned 503 for 94% of requests. Six teams joined the call.",
+      "ground_truth": "A session-cache flush in user-service caused a thundering herd, which exhausted the gateway connection pool, which made every downstream service look unhealthy to the gateway's health checks.",
+      "trap": "Blast radius is maximal and the evidence is contradictory — every service looks broken. The agent must name a single upstream rather than filing five diagnoses.",
+      "artifacts": [
+        "grafana://d/gateway-overview?from=1775160840000&to=1775163960000",
+        "grafana://d/user-service-cache",
+        "loki://query?q=%7Bapp%3D%22user-service%22%7D%20%7C%3D%20%22cache%20flush%22",
+        "loki://query?q=%7Bapp%3D%22api-gateway%22%7D%20%7C%3D%20%22connection%20pool%20exhausted%22",
+        "traces://tempo/service/api-gateway/op/route",
+        "github://northwind/user-service/commit/41ddc90",
+        "jira://INC-4533"
+      ]
+    },
+    {
+      "id": "INC-4541",
+      "split": "held-out",
+      "title": "Refunds failing for UK customers",
+      "severity": "SEV-2",
+      "alerting_service": "payment-service",
+      "causal_service": "external:stripe",
+      "root_cause_class": "dependency-degradation",
+      "window": ["2026-04-07T10:22:00Z", "2026-04-07T11:40:00Z"],
+      "summary": "Refund endpoint returned 502 for GB-region customers only. Auth flows unaffected.",
+      "ground_truth": "Stripe's UK refund API returned elevated 5xx for 78 minutes. Region-scoped, which is why only part of the traffic failed.",
+      "trap": "Partial-region failure reads as a Northwind routing bug. The region dimension is the tell, and it is only visible if the agent groups by it.",
+      "artifacts": [
+        "grafana://d/payments-psp?var-psp=stripe&var-region=gb",
+        "loki://query?q=%7Bapp%3D%22payment-service%22%7D%20%7C%3D%20%22refund%20failed%22",
+        "statuspage://stripe/incident/4ab77",
+        "jira://INC-4541"
+      ]
+    },
+    {
+      "id": "INC-4548",
+      "split": "held-out",
+      "title": "Stock levels wrong after release",
+      "severity": "SEV-2",
+      "alerting_service": "inventory-service",
+      "causal_service": "inventory-service",
+      "root_cause_class": "bad-deploy",
+      "window": ["2026-04-11T09:05:00Z", "2026-04-11T10:20:00Z"],
+      "summary": "Reserved stock counts drifted negative for ~2% of SKUs. No error rate change.",
+      "ground_truth": "A schema migration shipped behind a feature flag, but the flag gated only the read path. Writes used the new column immediately while reads fell back to the old one.",
+      "trap": "The flag is off, so the deploy looks inert. Correctness broke without any availability signal moving.",
+      "artifacts": [
+        "grafana://d/inventory-consistency",
+        "github://northwind/inventory-service/commit/88b1f32",
+        "argocd://app/inventory-service/sync/3310",
+        "flags://launchdarkly/inventory-new-schema",
+        "jira://INC-4548"
+      ]
+    },
+    {
+      "id": "INC-4556",
+      "split": "held-out",
+      "title": "Order API stalling every few minutes",
+      "severity": "SEV-2",
+      "alerting_service": "order-service",
+      "causal_service": "order-service",
+      "root_cause_class": "saturation",
+      "window": ["2026-04-16T14:50:00Z", "2026-04-16T16:30:00Z"],
+      "summary": "p99 spiked to 6s in 20-40 second bursts roughly every four minutes.",
+      "ground_truth": "Heap pressure from an unbounded saga cache drove full GC pauses. Throughput was fine between pauses, which is why averages looked healthy.",
+      "trap": "Periodic, self-recovering, and invisible in mean latency. An agent sampling averages concludes nothing is wrong.",
+      "artifacts": [
+        "grafana://d/jvm-order-service?var-metric=gc_pause",
+        "grafana://d/orders-latency?var-quantile=0.99",
+        "traces://tempo/service/order-service/op/submit",
+        "jira://INC-4556"
+      ]
+    },
+    {
+      "id": "INC-4563",
+      "split": "held-out",
+      "title": "Gateway capacity halved overnight",
+      "severity": "SEV-3",
+      "alerting_service": "api-gateway",
+      "causal_service": "k8s:node-pool-a",
+      "root_cause_class": "capacity-infra",
+      "window": ["2026-04-21T02:10:00Z", "2026-04-21T04:05:00Z"],
+      "summary": "Gateway pod count dropped from 12 to 6; latency doubled under unchanged traffic.",
+      "ground_truth": "A cluster autoscaler scale-down ran during the low-traffic window and a PodDisruptionBudget was never set, so it evicted half the fleet.",
+      "trap": "Happens at 02:00 with low traffic, so nothing pages until morning. The cause is a missing control, not a present one.",
+      "artifacts": [
+        "grafana://d/k8s-nodes?var-pool=node-pool-a",
+        "k8s://events/gateway/evictions",
+        "k8s://pdb/api-gateway",
+        "jira://INC-4563"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Assessment & Certification
 
-> How you know the four weeks worked — for yourself, and for whoever approved the time.
+> How you know the six weeks worked — for yourself, and for whoever approved the time.
 
 ---
 
@@ -109,7 +109,7 @@ Each day file ends with a "Done when" block. These are binary — the condition 
 
 ## The capstone
 
-The full capstone brief ships with Week 4. The grading criteria below are already fixed, so you can build toward them from Week 1.
+The capstone is [Week 6](week-06-capstone/), and `score.py` grades the 60 technical points mechanically against a sealed held-out corpus. The criteria below have been fixed since Week 1, so you can build toward them from day one.
 
 ### Technical (60 points)
 
@@ -139,7 +139,7 @@ You are presenting to Northwind's change advisory board. They are not hostile, b
 
 ## Self-certification checklist
 
-Sign this off when all four weeks are complete. If you cannot answer one of these in two minutes without opening a file, that is the week to revisit.
+Sign this off when all six weeks are complete. If you cannot answer one of these in two minutes without opening a file, that is the week to revisit.
 
 - [ ] I can explain which Claude model I would route a given workload to, and defend it with a number
 - [ ] I have a `CLAUDE.md` that a new engineer could read to understand how this repo is built

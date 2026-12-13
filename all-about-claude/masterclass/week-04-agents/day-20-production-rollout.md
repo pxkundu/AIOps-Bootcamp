@@ -349,7 +349,7 @@ git commit -m "feat(rollout): shadow deployment, tier criteria, tested kill swit
 
 Twenty days ago you had a chat window. You now have a governed, distributed, measured, autonomous capability — and, more usefully, the habits that produced it: capability binding over vendor names, deterministic rails over polite instructions, provenance on every claim, and a number behind every recommendation.
 
-The capstone in [`../capstone/`](../capstone/) puts all four weeks together on an incident you have not seen.
+The capstone in [`week-06-capstone/`](../week-06-capstone/) puts the whole program together on incidents you have not seen — against a sealed corpus, a correlation gate that fails on burial, and a cost model that counts the failures.
 
 ---
 
