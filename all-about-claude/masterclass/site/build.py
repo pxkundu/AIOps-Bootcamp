@@ -182,6 +182,50 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
   padding:16px 19px;font-size:14.5px;color:var(--mute);margin-top:22px}
 .note b{color:var(--ink)}
 
+/* scroll reveal — only armed when JS is running, so no-JS still shows content */
+.js .reveal{opacity:0;transform:translateY(14px)}
+.js .reveal.in{opacity:1;transform:none;
+  transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.3,1)}
+
+/* guided tour */
+.tour-ov{position:fixed;inset:0;z-index:900;background:transparent;cursor:default}
+.tour-spot{position:fixed;z-index:901;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(4,6,11,.82),0 0 0 2px var(--accent),
+             0 0 30px color-mix(in srgb,var(--accent) 55%,transparent);
+  transition:top .5s cubic-bezier(.4,0,.2,1),left .5s cubic-bezier(.4,0,.2,1),
+             width .5s cubic-bezier(.4,0,.2,1),height .5s cubic-bezier(.4,0,.2,1)}
+.tour-spot::after{content:"";position:absolute;inset:-3px;border-radius:16px;
+  border:2px solid var(--accent);animation:tpulse 2.1s ease-out infinite}
+@keyframes tpulse{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.035);opacity:0}100%{opacity:0}}
+.tour-tip{position:fixed;z-index:902;width:min(360px,calc(100vw - 32px));
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:17px 19px;
+  box-shadow:0 24px 64px rgba(0,0,0,.62);opacity:0;transform:translateY(9px);
+  transition:opacity .32s ease,transform .32s cubic-bezier(.2,.7,.3,1)}
+.tour-tip.in{opacity:1;transform:none}
+.tour-tip .tstep{font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  font-weight:750;color:var(--accent2)}
+.tour-tip h5{margin:7px 0;font-size:16.5px;letter-spacing:-.012em;font-weight:750}
+.tour-tip p{margin:0 0 15px;font-size:14px;color:var(--mute);line-height:1.6}
+.tour-nav{display:flex;align-items:center;gap:8px}
+.tdots{display:flex;gap:5px;margin-right:auto}
+.tdots i{width:6px;height:6px;border-radius:50%;background:#ffffff26;
+  display:block;transition:width .3s,background .3s,border-radius .3s}
+.tdots i.on{background:var(--accent);width:18px;border-radius:3px}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.go:hover{filter:brightness(1.12)}
+.tcaret{position:absolute;width:12px;height:12px;background:var(--panel2);
+  border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.tour-tip.below .tcaret{top:-7px;transform:rotate(45deg)}
+.tour-tip.above .tcaret{bottom:-7px;transform:rotate(225deg)}
+.tour-tip.free .tcaret{display:none}
+/* keep tour targets clear of the sticky tab bar when scrolled to */
+.day,.dindex,.drefs,.grid,.olist,.why,.payoff,.stats,.prog,.fnav,.tabs{scroll-margin-top:84px}
+@media(prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1;transform:none}
+  .tour-spot,.tour-tip{transition:none}
+  .tour-spot::after{animation:none}
+}
+
 /* footer */
 footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 .fnav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
@@ -193,6 +237,132 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 @media(max-width:620px){.dbody{padding-left:18px}.hero .wrap{padding:28px 22px 26px}}
 """
 
+ENGINE_JS = """
+var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function mcReveal(){
+  var els=[].slice.call(document.querySelectorAll('.reveal'));
+  if(RM || !window.IntersectionObserver){
+    els.forEach(function(e){e.classList.add('in')}); return;
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var el=en.target;
+      var sibs=[].slice.call(el.parentElement.children).filter(function(c){
+        return c.classList.contains('reveal')});
+      el.style.transitionDelay=Math.min(sibs.indexOf(el),6)*45+'ms';
+      el.classList.add('in'); io.unobserve(el);
+    });
+  },{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(function(e){io.observe(e)});
+}
+
+/* A spotlight that travels between sections, with a card explaining each one. */
+function mcTour(steps,key,switchTab,btn){
+  var i=0, ov, spot, tip, live=false;
+
+  // Smooth scrolling has no completion event, so wait for the offset to settle.
+  function settle(cb){
+    if(RM) return cb();
+    var last=-1, same=0, frames=0;
+    (function poll(){
+      var y=Math.round(window.scrollY);
+      same = y===last ? same+1 : 0; last=y; frames++;
+      if(same>2 || frames>60) return cb();
+      requestAnimationFrame(poll);
+    })();
+  }
+
+  function place(){
+    var s=steps[i];
+    if(s.tab && switchTab) switchTab(s.tab);
+    if(s.pre) s.pre();
+    var el=document.querySelector(s.el);
+    if(!el) return i<steps.length-1 ? (i++, place()) : end();
+    // Tall targets (an expanded day card) read better anchored at their top.
+    var tall=el.getBoundingClientRect().height > innerHeight*0.6;
+    el.scrollIntoView({block:s.block||(tall?'start':'center'),
+                       behavior:RM?'auto':'smooth'});
+    tip.classList.remove('in');
+    settle(function(){
+      var r=el.getBoundingClientRect(), p=s.pad==null?10:s.pad;
+      spot.style.left=(r.left-p)+'px';     spot.style.top=(r.top-p)+'px';
+      spot.style.width=(r.width+p*2)+'px'; spot.style.height=(r.height+p*2)+'px';
+
+      var dots=''; for(var n=0;n<steps.length;n++) dots+='<i class="'+(n===i?'on':'')+'"></i>';
+      tip.innerHTML='<div class="tcaret"></div>'+
+        '<div class="tstep">Step '+(i+1)+' of '+steps.length+'</div>'+
+        '<h5>'+s.title+'</h5><p>'+s.body+'</p>'+
+        '<div class="tour-nav"><div class="tdots">'+dots+'</div>'+
+        (i? '<button class="btn" data-t="back">Back</button>'
+          : '<button class="btn" data-t="skip">Skip</button>')+
+        '<button class="btn go" data-t="next">'+
+        (i===steps.length-1?'Finish':'Next')+'</button></div>';
+
+      // Anchor the card under or over the target when it fits entirely on
+      // screen; otherwise float it in a corner rather than let it run off.
+      var th=tip.offsetHeight, tw=tip.offsetWidth;
+      var belowTop=r.bottom+p+14, aboveTop=r.top-p-14-th;
+      var fitsBelow=belowTop+th<=innerHeight-12, fitsAbove=aboveTop>=12;
+      if(fitsBelow||fitsAbove){
+        var below=fitsBelow, top=below?belowTop:aboveTop;
+        var left=Math.max(16,Math.min(r.left+r.width/2-tw/2, innerWidth-tw-16));
+        tip.style.top=top+'px'; tip.style.left=left+'px';
+        tip.className='tour-tip '+(below?'below':'above');
+        tip.querySelector('.tcaret').style.left=
+          Math.max(14,Math.min(r.left+r.width/2-left-6, tw-26))+'px';
+      } else {
+        tip.style.top=(innerHeight-th-22)+'px';
+        tip.style.left=Math.max(16,innerWidth-tw-24)+'px';
+        tip.className='tour-tip free';
+      }
+      requestAnimationFrame(function(){tip.classList.add('in')});
+    });
+  }
+
+  function next(){ i<steps.length-1 ? (i++, place()) : end(); }
+  function back(){ if(i){ i--; place(); } }
+
+  function end(){
+    live=false;
+    document.removeEventListener('keydown',keys);
+    window.removeEventListener('resize',place);
+    [ov,spot,tip].forEach(function(n){ if(n) n.remove() });
+    try{localStorage.setItem(key,'1')}catch(e){}
+    if(btn) btn.textContent='Guided tour';
+  }
+
+  function keys(e){
+    if(e.key==='Escape') end();
+    else if(e.key==='ArrowRight') next();
+    else if(e.key==='ArrowLeft') back();
+  }
+
+  function start(){
+    if(live) return; live=true;
+    ov=document.createElement('div');   ov.className='tour-ov';
+    spot=document.createElement('div'); spot.className='tour-spot';
+    tip=document.createElement('div');  tip.className='tour-tip';
+    document.body.appendChild(ov); document.body.appendChild(spot);
+    document.body.appendChild(tip);
+    ov.addEventListener('click',end);
+    tip.addEventListener('click',function(e){
+      var a=e.target.getAttribute && e.target.getAttribute('data-t');
+      if(a==='next') next(); else if(a==='back') back(); else if(a==='skip') end();
+    });
+    document.addEventListener('keydown',keys);
+    window.addEventListener('resize',place);
+    i=0; place();
+    if(btn) btn.textContent='End tour';
+  }
+
+  if(btn) btn.addEventListener('click',function(){ live?end():start() });
+  var seen; try{ seen=localStorage.getItem(key) }catch(e){ seen='1' }
+  if(!seen) setTimeout(start,900);
+}
+"""
+
 JS = """
 (function(){
   var KEY='mc-progress-w'+WEEKNUM, TOTAL=TOTALDAYS;
@@ -201,14 +371,16 @@ JS = """
 
   // tabs
   var tabs=[].slice.call(document.querySelectorAll('.tab'));
-  tabs.forEach(function(t){t.addEventListener('click',function(){
-    tabs.forEach(function(x){x.setAttribute('aria-selected',x===t)});
+  function switchTab(name){
+    tabs.forEach(function(x){x.setAttribute('aria-selected',x.dataset.panel===name)});
     document.querySelectorAll('section.panel').forEach(function(p){
-      p.classList.toggle('show',p.id===t.dataset.panel)});
-    history.replaceState(null,'','#'+t.dataset.panel);
-  })});
+      p.classList.toggle('show',p.id===name)});
+    history.replaceState(null,'','#'+name);
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){switchTab(t.dataset.panel)})});
   var h=location.hash.slice(1);
-  if(h){var m=tabs.filter(function(t){return t.dataset.panel===h})[0]; if(m)m.click();}
+  if(h && tabs.some(function(t){return t.dataset.panel===h})) switchTab(h);
 
   // day expand
   document.querySelectorAll('.dhead').forEach(function(hd){
@@ -274,6 +446,52 @@ JS = """
     applyLinks();
   });
   applyLinks();
+
+  function openFirstDay(){
+    document.querySelectorAll('.day').forEach(function(d){
+      d.setAttribute('open-state', d.dataset.day==='FIRSTDAY' ? 'true' : 'false');
+    });
+  }
+
+  mcReveal();
+  mcTour([
+    {el:'.hero h1', pad:14,
+     title:'Start with what the week is for',
+     body:'Every week page opens with one sentence explaining why the week exists and which failure it prevents. Read that before anything else.'},
+    {el:'.stats',
+     title:'How big a commitment this is',
+     body:'Lab days, hands-on hours, how many index entries sit behind those days, and how many ready-made lab files ship with the week.'},
+    {el:'.prog',
+     title:'Your progress follows you',
+     body:'Tick days off as you finish them. The ring fills here and the course hub adds it to your overall total. It is stored in this browser only — nothing is uploaded.'},
+    {el:'.tabs',
+     title:'Four sections to move between',
+     body:'These are the week\\'s sections: why it exists, the day-by-day index, the files you will edit, and what you can do afterwards. The tour opens each one in turn.'},
+    {el:'#overview .payoff', tab:'overview',
+     title:'Section 1 — what you walk away with',
+     body:'The overview ends with the concrete payoff, so you can judge whether this week is the one you need right now.'},
+    {el:'.day[data-day="FIRSTDAY"]', tab:'days', pre:openFirstDay,
+     title:'Section 2 — the day-by-day index',
+     body:'Each day is a card. Click anywhere on it to expand, or use "Expand all days" to scan the whole week at once.'},
+    {el:'.day[data-day="FIRSTDAY"] .dindex', tab:'days', pre:openFirstDay,
+     title:'Every day opens to its full contents',
+     body:'The concepts taught, the numbered lab steps, what breaks at enterprise scale, and the checklist you must satisfy — pulled straight from the day guide.'},
+    {el:'.day[data-day="FIRSTDAY"] .drefs', tab:'days', pre:openFirstDay,
+     title:'Every day cites its sources',
+     body:'Badges tell you what a link is before you click: a lab file you will edit, official docs, an upstream Anthropic repo, or another day in the course.'},
+    {el:'#assets .grid', tab:'assets',
+     title:'Section 3 — the files you will edit',
+     body:'Each week ships working lab assets. Nothing here needs a cloud account to run; it all works against a local checkout.'},
+    {el:'#outcomes .olist', tab:'outcomes',
+     title:'Section 4 — how you will be assessed',
+     body:'Outcomes are written as capabilities rather than topics, because that is how the assessment rubric scores them.'},
+    {el:'#linkmode', pad:8,
+     title:'Working offline?',
+     body:'Links open on GitHub by default, which renders the markdown properly. Flip this to point every link at your local files instead.'},
+    {el:'.fnav',
+     title:'Then move to the next week',
+     body:'Weeks build on each other in order. When the ring is full, this is your way forward. Press Escape any time to close this tour, or reopen it from the top of the page.'}
+  ], 'mc-tour-week', switchTab, document.getElementById('tour'));
 })();
 """
 
@@ -307,6 +525,31 @@ HUB_JS = """
     apply();
   });
   apply();
+
+  mcReveal();
+  mcTour([
+    {el:'.hero h1', pad:14,
+     title:'This is the course map',
+     body:'Thirty lab days across six weeks, all built against one company: Northwind Commerce. You are building a single system, one day at a time.'},
+    {el:'.stats',
+     title:'What you are signing up for',
+     body:'Roughly ninety hours of hands-on work, ending in a capstone graded out of a hundred points you do not award yourself.'},
+    {el:'.prog',
+     title:'One progress bar for everything',
+     body:'This fills as you tick days off inside each week. It is stored in this browser, so it follows you between week pages but is not shared anywhere.'},
+    {el:'.wgrid',
+     title:'Six weeks, each its own page',
+     body:'Every card opens an interactive week page with a day-by-day index. Weeks build on each other, so work through them in order.'},
+    {el:'.wcard[data-num="1"]',
+     title:'Start here',
+     body:'Week 1 builds the control plane — routing, permissions and telemetry — because the later weeks assume it exists.'},
+    {el:'#linkmode', pad:8,
+     title:'GitHub or local files',
+     body:'Links open on GitHub by default so markdown renders properly. Flip this if you are working from a local checkout without a connection.'},
+    {el:'main .grid',
+     title:'Read these three first',
+     body:'Ten minutes each. The scenario document in particular is what the capstone board holds you to. Press Escape to close this tour at any time.'}
+  ], 'mc-tour-hub', null, document.getElementById('tour'));
 })();
 """
 
@@ -479,7 +722,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
               if p["questions"] else "")
 
         return f"""
-        <article class="day" data-day="{d['n']}" open-state="false">
+        <article class="day reveal" data-day="{d['n']}" open-state="false">
           <div class="dhead">
             <div class="dnum">{d['n']}</div>
             <div class="dmeta"><b>{d['title']}</b><span>{d['q']}</span></div>
@@ -510,7 +753,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
     extras_html = ""
     if extras:
         items = "".join(
-            f"""<a class="card" style="display:block" data-gh="{gh_url(repo, root, slug, e['file'])}"
+            f"""<a class="card reveal" style="display:block" data-gh="{gh_url(repo, root, slug, e['file'])}"
                    data-local="./{e['file']}" href="{gh_url(repo, root, slug, e['file'])}">
                  <b>{e['label']}</b><span>{e.get('desc','')}</span></a>""" for e in extras)
         extras_html = f"""
@@ -531,7 +774,9 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
                    <span>Next →</span>Assessment &amp; certification</a>""")
 
     css = CSS.replace("ACCENT2", w["accent2"]).replace("ACCENT", w["accent"])
-    js = JS.replace("WEEKNUM", str(w["num"])).replace("TOTALDAYS", str(len(days)))
+    js = (JS.replace("WEEKNUM", str(w["num"]))
+            .replace("TOTALDAYS", str(len(days)))
+            .replace("FIRSTDAY", str(days[0]["n"])))
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -540,6 +785,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Week {w['num']} · {w['title']} — Claude Master Class</title>
 <meta name="description" content="{w['theme']}">
+<script>document.documentElement.className="js"</script>
 <meta property="og:title" content="Week {w['num']} — {w['title']}">
 <meta property="og:description" content="{w['theme']}">
 <style>{css}</style>
@@ -552,6 +798,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
       <a href="../index.html">Master Class</a> <span>/</span>
       <span>Week {w['num']}</span>
       <span style="flex:1"></span>
+      <button class="btn go" id="tour" type="button">Guided tour</button>
       <button class="btn" id="linkmode" type="button">Links: GitHub</button>
     </nav>
     <div class="badges">
@@ -564,10 +811,10 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
     <p class="theme">{w['theme']}</p>
 
     <div class="stats">
-      <div class="stat"><b>{len(days)}</b><span>Lab days</span></div>
-      <div class="stat"><b>~{len(days)*3}h</b><span>Hands on</span></div>
-      <div class="stat"><b>{n_index}</b><span>Index entries</span></div>
-      <div class="stat"><b>{n_assets}</b><span>Lab assets</span></div>
+      <div class="stat reveal"><b>{len(days)}</b><span>Lab days</span></div>
+      <div class="stat reveal"><b>~{len(days)*3}h</b><span>Hands on</span></div>
+      <div class="stat reveal"><b>{n_index}</b><span>Index entries</span></div>
+      <div class="stat reveal"><b>{n_assets}</b><span>Lab assets</span></div>
     </div>
 
     <div class="prog">
@@ -594,17 +841,17 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
   <section class="panel show" id="overview">
     <h2>Why this week exists</h2>
     <p class="sub">The failure mode it prevents, and why it is sequenced here.</p>
-    <div class="why">{''.join(f'<p>{p}</p>' for p in w['why'])}</div>
-    <div class="payoff"><b>What you walk away with</b><p>{w['payoff']}</p></div>
+    <div class="why reveal">{''.join(f'<p>{p}</p>' for p in w['why'])}</div>
+    <div class="payoff reveal"><b>What you walk away with</b><p>{w['payoff']}</p></div>
 
     <h2>The rhythm</h2>
     <p class="sub">Every day follows the same five beats, so you spend attention on the material rather than on navigating it.</p>
     <div class="grid">
-      <div class="card"><b>① Why it matters</b><span>~10 min — the failure mode this day prevents</span></div>
-      <div class="card"><b>② Concept brief</b><span>~30 min — the mental model, with real repo references</span></div>
-      <div class="card"><b>③ Guided lab</b><span>~90 min — hands on keyboard against the Northwind stack</span></div>
-      <div class="card"><b>④ Enterprise hardening</b><span>~45 min — what breaks at 500 engineers</span></div>
-      <div class="card"><b>⑤ Artifact &amp; checkpoint</b><span>~15 min — a file you commit, and a "done when"</span></div>
+      <div class="card reveal"><b>① Why it matters</b><span>~10 min — the failure mode this day prevents</span></div>
+      <div class="card reveal"><b>② Concept brief</b><span>~30 min — the mental model, with real repo references</span></div>
+      <div class="card reveal"><b>③ Guided lab</b><span>~90 min — hands on keyboard against the Northwind stack</span></div>
+      <div class="card reveal"><b>④ Enterprise hardening</b><span>~45 min — what breaks at 500 engineers</span></div>
+      <div class="card reveal"><b>⑤ Artifact &amp; checkpoint</b><span>~15 min — a file you commit, and a "done when"</span></div>
     </div>
     {extras_html}
     <div class="note"><b>One scenario, thirty days.</b> Every lab in the program runs against
@@ -627,7 +874,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
     <h2>Lab assets</h2>
     <p class="sub">Copy-pasteable files that ship with the week. Everything runs locally.</p>
     <div class="grid">
-      {''.join(f'<div class="card"><b>{a["name"]}</b><span>{a["desc"]}</span></div>' for a in w.get("assets", []))}
+      {''.join(f'<div class="card reveal"><b>{a["name"]}</b><span>{a["desc"]}</span></div>' for a in w.get("assets", []))}
     </div>
     <div class="note">Browse the full folder on
       <a href="{gh_url(repo, root, slug, 'lab-assets')}">GitHub</a>,
@@ -637,7 +884,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
   <section class="panel" id="outcomes">
     <h2>What you can do after this week</h2>
     <p class="sub">Stated as capabilities, because that is how the assessment is written.</p>
-    <ul class="olist">{''.join(f'<li>{o}</li>' for o in w["outcomes"])}</ul>
+    <ul class="olist">{''.join(f'<li class="reveal">{o}</li>' for o in w["outcomes"])}</ul>
     <div class="note">Full rubrics live in
       <a href="{gh_url(repo, root, 'ASSESSMENT.md')}">ASSESSMENT.md</a> —
       three bands, from "a peer would merge this" down to "this is the sample with the names changed".</div>
@@ -652,7 +899,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
        href="{gh_url(repo, root, slug, 'README.md')}">week README</a></p>
 </div></footer>
 
-<script>{js}</script>
+<script>{ENGINE_JS}{js}</script>
 </body>
 </html>
 """
@@ -664,7 +911,7 @@ def build_hub(data: dict) -> str:
 
     def wcard(w):
         return f"""
-      <a class="wcard" data-num="{w['num']}" data-days="{len(w['days'])}"
+      <a class="wcard reveal" data-num="{w['num']}" data-days="{len(w['days'])}"
          style="--a:{w['accent']};--a2:{w['accent2']}"
          href="./{w['slug']}/index.html">
         <div class="wtop">
@@ -685,6 +932,7 @@ def build_hub(data: dict) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{prog['title']}</title>
 <meta name="description" content="{prog['subtitle']}">
+<script>document.documentElement.className="js"</script>
 <style>{css}
 .wgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}}
 .wcard{{display:block;background:var(--panel);border:1px solid var(--line);
@@ -711,6 +959,7 @@ def build_hub(data: dict) -> str:
 <header class="hero">
   <div class="wrap">
     <nav class="crumb"><span>Claude Master Class</span><span style="flex:1"></span>
+      <button class="btn go" id="tour" type="button">Guided tour</button>
       <button class="btn" id="linkmode" type="button">Links: GitHub</button></nav>
     <div class="badges">
       <span class="pill on">6 weeks</span><span class="pill">30 lab days</span>
@@ -719,10 +968,10 @@ def build_hub(data: dict) -> str:
     <h1>{prog['title']}</h1>
     <p class="theme">{prog['scenario']}</p>
     <div class="stats">
-      <div class="stat"><b>30</b><span>Lab days</span></div>
-      <div class="stat"><b>~90h</b><span>Hands on</span></div>
-      <div class="stat"><b>6</b><span>Weeks</span></div>
-      <div class="stat"><b>100</b><span>Capstone points</span></div>
+      <div class="stat reveal"><b>30</b><span>Lab days</span></div>
+      <div class="stat reveal"><b>~90h</b><span>Hands on</span></div>
+      <div class="stat reveal"><b>6</b><span>Weeks</span></div>
+      <div class="stat reveal"><b>100</b><span>Capstone points</span></div>
     </div>
     <div class="prog" style="display:block">
       <b style="font-size:15px">Your progress across the program</b>
@@ -740,11 +989,11 @@ def build_hub(data: dict) -> str:
   <h2 style="margin-top:34px">Before you start</h2>
   <p class="sub">Three documents worth ten minutes each.</p>
   <div class="grid">
-    <a class="card" style="display:block" href="{gh_url(repo, root, 'SETUP.md')}">
+    <a class="card reveal" style="display:block" href="{gh_url(repo, root, 'SETUP.md')}">
       <b>SETUP.md</b><span>Week 0 preflight — accounts, CLI, the Northwind stack</span></a>
-    <a class="card" style="display:block" href="{gh_url(repo, root, 'SCENARIO.md')}">
+    <a class="card reveal" style="display:block" href="{gh_url(repo, root, 'SCENARIO.md')}">
       <b>SCENARIO.md</b><span>The company, the five services, the incidents, the constraints</span></a>
-    <a class="card" style="display:block" href="{gh_url(repo, root, 'ASSESSMENT.md')}">
+    <a class="card reveal" style="display:block" href="{gh_url(repo, root, 'ASSESSMENT.md')}">
       <b>ASSESSMENT.md</b><span>Rubrics, checkpoints and the capstone grading</span></a>
   </div>
 
@@ -759,7 +1008,7 @@ def build_hub(data: dict) -> str:
     <a href="https://github.com/{repo['owner']}/{repo['name']}">source on GitHub</a></p>
 </div></footer>
 
-<script>{HUB_JS}</script>
+<script>{ENGINE_JS}{HUB_JS}</script>
 </body>
 </html>
 """

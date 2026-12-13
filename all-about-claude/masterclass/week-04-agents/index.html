@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Week 4 · Autonomous Agents in Production — Claude Master Class</title>
 <meta name="description" content="Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.">
+<script>document.documentElement.className="js"</script>
 <meta property="og:title" content="Week 4 — Autonomous Agents in Production">
 <meta property="og:description" content="Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.">
 <style>
@@ -164,6 +165,50 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
   padding:16px 19px;font-size:14.5px;color:var(--mute);margin-top:22px}
 .note b{color:var(--ink)}
 
+/* scroll reveal — only armed when JS is running, so no-JS still shows content */
+.js .reveal{opacity:0;transform:translateY(14px)}
+.js .reveal.in{opacity:1;transform:none;
+  transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.3,1)}
+
+/* guided tour */
+.tour-ov{position:fixed;inset:0;z-index:900;background:transparent;cursor:default}
+.tour-spot{position:fixed;z-index:901;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(4,6,11,.82),0 0 0 2px var(--accent),
+             0 0 30px color-mix(in srgb,var(--accent) 55%,transparent);
+  transition:top .5s cubic-bezier(.4,0,.2,1),left .5s cubic-bezier(.4,0,.2,1),
+             width .5s cubic-bezier(.4,0,.2,1),height .5s cubic-bezier(.4,0,.2,1)}
+.tour-spot::after{content:"";position:absolute;inset:-3px;border-radius:16px;
+  border:2px solid var(--accent);animation:tpulse 2.1s ease-out infinite}
+@keyframes tpulse{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.035);opacity:0}100%{opacity:0}}
+.tour-tip{position:fixed;z-index:902;width:min(360px,calc(100vw - 32px));
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:17px 19px;
+  box-shadow:0 24px 64px rgba(0,0,0,.62);opacity:0;transform:translateY(9px);
+  transition:opacity .32s ease,transform .32s cubic-bezier(.2,.7,.3,1)}
+.tour-tip.in{opacity:1;transform:none}
+.tour-tip .tstep{font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  font-weight:750;color:var(--accent2)}
+.tour-tip h5{margin:7px 0;font-size:16.5px;letter-spacing:-.012em;font-weight:750}
+.tour-tip p{margin:0 0 15px;font-size:14px;color:var(--mute);line-height:1.6}
+.tour-nav{display:flex;align-items:center;gap:8px}
+.tdots{display:flex;gap:5px;margin-right:auto}
+.tdots i{width:6px;height:6px;border-radius:50%;background:#ffffff26;
+  display:block;transition:width .3s,background .3s,border-radius .3s}
+.tdots i.on{background:var(--accent);width:18px;border-radius:3px}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.go:hover{filter:brightness(1.12)}
+.tcaret{position:absolute;width:12px;height:12px;background:var(--panel2);
+  border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.tour-tip.below .tcaret{top:-7px;transform:rotate(45deg)}
+.tour-tip.above .tcaret{bottom:-7px;transform:rotate(225deg)}
+.tour-tip.free .tcaret{display:none}
+/* keep tour targets clear of the sticky tab bar when scrolled to */
+.day,.dindex,.drefs,.grid,.olist,.why,.payoff,.stats,.prog,.fnav,.tabs{scroll-margin-top:84px}
+@media(prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1;transform:none}
+  .tour-spot,.tour-tip{transition:none}
+  .tour-spot::after{animation:none}
+}
+
 /* footer */
 footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 .fnav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
@@ -183,6 +228,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
       <a href="../index.html">Master Class</a> <span>/</span>
       <span>Week 4</span>
       <span style="flex:1"></span>
+      <button class="btn go" id="tour" type="button">Guided tour</button>
       <button class="btn" id="linkmode" type="button">Links: GitHub</button>
     </nav>
     <div class="badges">
@@ -195,10 +241,10 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <p class="theme">Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.</p>
 
     <div class="stats">
-      <div class="stat"><b>5</b><span>Lab days</span></div>
-      <div class="stat"><b>~15h</b><span>Hands on</span></div>
-      <div class="stat"><b>84</b><span>Index entries</span></div>
-      <div class="stat"><b>7</b><span>Lab assets</span></div>
+      <div class="stat reveal"><b>5</b><span>Lab days</span></div>
+      <div class="stat reveal"><b>~15h</b><span>Hands on</span></div>
+      <div class="stat reveal"><b>84</b><span>Index entries</span></div>
+      <div class="stat reveal"><b>7</b><span>Lab assets</span></div>
     </div>
 
     <div class="prog">
@@ -225,22 +271,22 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
   <section class="panel show" id="overview">
     <h2>Why this week exists</h2>
     <p class="sub">The failure mode it prevents, and why it is sequenced here.</p>
-    <div class="why"><p>The engineer is still the bottleneck. A diagnosis that takes Claude ninety seconds waits eleven minutes for a human to wake up and request it.</p><p>Closing that gap is the obvious next move and the most dangerous one in the program. An agent that acts alone is a different risk category, because every assumption that held while a human sat in the loop stops holding.</p></div>
-    <div class="payoff"><b>What you walk away with</b><p>A multi-agent incident commander with memory and evals, plus the shadow → gated → auto ladder that earns autonomy per action type rather than wholesale.</p></div>
+    <div class="why reveal"><p>The engineer is still the bottleneck. A diagnosis that takes Claude ninety seconds waits eleven minutes for a human to wake up and request it.</p><p>Closing that gap is the obvious next move and the most dangerous one in the program. An agent that acts alone is a different risk category, because every assumption that held while a human sat in the loop stops holding.</p></div>
+    <div class="payoff reveal"><b>What you walk away with</b><p>A multi-agent incident commander with memory and evals, plus the shadow → gated → auto ladder that earns autonomy per action type rather than wholesale.</p></div>
 
     <h2>The rhythm</h2>
     <p class="sub">Every day follows the same five beats, so you spend attention on the material rather than on navigating it.</p>
     <div class="grid">
-      <div class="card"><b>① Why it matters</b><span>~10 min — the failure mode this day prevents</span></div>
-      <div class="card"><b>② Concept brief</b><span>~30 min — the mental model, with real repo references</span></div>
-      <div class="card"><b>③ Guided lab</b><span>~90 min — hands on keyboard against the Northwind stack</span></div>
-      <div class="card"><b>④ Enterprise hardening</b><span>~45 min — what breaks at 500 engineers</span></div>
-      <div class="card"><b>⑤ Artifact &amp; checkpoint</b><span>~15 min — a file you commit, and a "done when"</span></div>
+      <div class="card reveal"><b>① Why it matters</b><span>~10 min — the failure mode this day prevents</span></div>
+      <div class="card reveal"><b>② Concept brief</b><span>~30 min — the mental model, with real repo references</span></div>
+      <div class="card reveal"><b>③ Guided lab</b><span>~90 min — hands on keyboard against the Northwind stack</span></div>
+      <div class="card reveal"><b>④ Enterprise hardening</b><span>~45 min — what breaks at 500 engineers</span></div>
+      <div class="card reveal"><b>⑤ Artifact &amp; checkpoint</b><span>~15 min — a file you commit, and a "done when"</span></div>
     </div>
     
         <h2 style="margin-top:30px">Also in this week</h2>
         <p class="sub">Beyond the five day guides.</p>
-        <div class="grid"><a class="card" style="display:block" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/industry-tracks.md"
+        <div class="grid"><a class="card reveal" style="display:block" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/industry-tracks.md"
                    data-local="./industry-tracks.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/industry-tracks.md">
                  <b>Industry tracks</b><span>The same capability rebuilt for payments, healthcare, grid, logistics and streaming</span></a></div>
     <div class="note"><b>One scenario, thirty days.</b> Every lab in the program runs against
@@ -257,7 +303,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
       <button class="btn" id="expandall" type="button">Expand all days</button>
     </div>
     <div class="days">
-        <article class="day" data-day="16" open-state="false">
+        <article class="day reveal" data-day="16" open-state="false">
           <div class="dhead">
             <div class="dnum">16</div>
             <div class="dmeta"><b>The agent loop & the four primitives</b><span>What actually runs when nobody is typing?</span></div>
@@ -284,7 +330,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             </div>
           </div>
         </article>
-        <article class="day" data-day="17" open-state="false">
+        <article class="day reveal" data-day="17" open-state="false">
           <div class="dhead">
             <div class="dnum">17</div>
             <div class="dmeta"><b>Multi-agent incident command</b><span>When is a second agent worth it?</span></div>
@@ -311,7 +357,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             </div>
           </div>
         </article>
-        <article class="day" data-day="18" open-state="false">
+        <article class="day reveal" data-day="18" open-state="false">
           <div class="dhead">
             <div class="dnum">18</div>
             <div class="dmeta"><b>Memory: agents that learn</b><span>How does run #50 beat run #1?</span></div>
@@ -338,7 +384,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             </div>
           </div>
         </article>
-        <article class="day" data-day="19" open-state="false">
+        <article class="day reveal" data-day="19" open-state="false">
           <div class="dhead">
             <div class="dnum">19</div>
             <div class="dmeta"><b>Eval-driven agent development</b><span>How do you know a change made it better?</span></div>
@@ -365,7 +411,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
             </div>
           </div>
         </article>
-        <article class="day" data-day="20" open-state="false">
+        <article class="day reveal" data-day="20" open-state="false">
           <div class="dhead">
             <div class="dnum">20</div>
             <div class="dmeta"><b>Production rollout: shadow → gated → auto</b><span>What earns the right to act alone?</span></div>
@@ -398,7 +444,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <h2>Lab assets</h2>
     <p class="sub">Copy-pasteable files that ship with the week. Everything runs locally.</p>
     <div class="grid">
-      <div class="card"><b>sdk_triage.py</b><span>The agent loop, end to end</span></div><div class="card"><b>cma/commander.json</b><span>Coordinator + scoped specialists</span></div><div class="card"><b>cma/deployment-shadow.json</b><span>Shadow-mode scheduled deployment</span></div><div class="card"><b>shadow_compare.py</b><span>Agent output vs what humans did</span></div><div class="card"><b>summarize_sweep.py</b><span>Variant sweep scoring</span></div><div class="card"><b>review_candidates.py</b><span>Memory graduation review</span></div><div class="card"><b>triage-rubric.md</b><span>The two-layer grader</span></div>
+      <div class="card reveal"><b>sdk_triage.py</b><span>The agent loop, end to end</span></div><div class="card reveal"><b>cma/commander.json</b><span>Coordinator + scoped specialists</span></div><div class="card reveal"><b>cma/deployment-shadow.json</b><span>Shadow-mode scheduled deployment</span></div><div class="card reveal"><b>shadow_compare.py</b><span>Agent output vs what humans did</span></div><div class="card reveal"><b>summarize_sweep.py</b><span>Variant sweep scoring</span></div><div class="card reveal"><b>review_candidates.py</b><span>Memory graduation review</span></div><div class="card reveal"><b>triage-rubric.md</b><span>The two-layer grader</span></div>
     </div>
     <div class="note">Browse the full folder on
       <a href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/lab-assets">GitHub</a>,
@@ -408,7 +454,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
   <section class="panel" id="outcomes">
     <h2>What you can do after this week</h2>
     <p class="sub">Stated as capabilities, because that is how the assessment is written.</p>
-    <ul class="olist"><li>Build an agent loop that investigates autonomously and stops at the proposal boundary</li><li>Decompose into a coordinator plus scoped investigators with fixed return shapes</li><li>Attribute a score change to a specific prompt change</li><li>Present a staged rollout with numeric exit criteria per stage</li></ul>
+    <ul class="olist"><li class="reveal">Build an agent loop that investigates autonomously and stops at the proposal boundary</li><li class="reveal">Decompose into a coordinator plus scoped investigators with fixed return shapes</li><li class="reveal">Attribute a score change to a specific prompt change</li><li class="reveal">Present a staged rollout with numeric exit criteria per stage</li></ul>
     <div class="note">Full rubrics live in
       <a href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/ASSESSMENT.md">ASSESSMENT.md</a> —
       three bands, from "a peer would merge this" down to "this is the sample with the names changed".</div>
@@ -426,6 +472,130 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 </div></footer>
 
 <script>
+var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function mcReveal(){
+  var els=[].slice.call(document.querySelectorAll('.reveal'));
+  if(RM || !window.IntersectionObserver){
+    els.forEach(function(e){e.classList.add('in')}); return;
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var el=en.target;
+      var sibs=[].slice.call(el.parentElement.children).filter(function(c){
+        return c.classList.contains('reveal')});
+      el.style.transitionDelay=Math.min(sibs.indexOf(el),6)*45+'ms';
+      el.classList.add('in'); io.unobserve(el);
+    });
+  },{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(function(e){io.observe(e)});
+}
+
+/* A spotlight that travels between sections, with a card explaining each one. */
+function mcTour(steps,key,switchTab,btn){
+  var i=0, ov, spot, tip, live=false;
+
+  // Smooth scrolling has no completion event, so wait for the offset to settle.
+  function settle(cb){
+    if(RM) return cb();
+    var last=-1, same=0, frames=0;
+    (function poll(){
+      var y=Math.round(window.scrollY);
+      same = y===last ? same+1 : 0; last=y; frames++;
+      if(same>2 || frames>60) return cb();
+      requestAnimationFrame(poll);
+    })();
+  }
+
+  function place(){
+    var s=steps[i];
+    if(s.tab && switchTab) switchTab(s.tab);
+    if(s.pre) s.pre();
+    var el=document.querySelector(s.el);
+    if(!el) return i<steps.length-1 ? (i++, place()) : end();
+    // Tall targets (an expanded day card) read better anchored at their top.
+    var tall=el.getBoundingClientRect().height > innerHeight*0.6;
+    el.scrollIntoView({block:s.block||(tall?'start':'center'),
+                       behavior:RM?'auto':'smooth'});
+    tip.classList.remove('in');
+    settle(function(){
+      var r=el.getBoundingClientRect(), p=s.pad==null?10:s.pad;
+      spot.style.left=(r.left-p)+'px';     spot.style.top=(r.top-p)+'px';
+      spot.style.width=(r.width+p*2)+'px'; spot.style.height=(r.height+p*2)+'px';
+
+      var dots=''; for(var n=0;n<steps.length;n++) dots+='<i class="'+(n===i?'on':'')+'"></i>';
+      tip.innerHTML='<div class="tcaret"></div>'+
+        '<div class="tstep">Step '+(i+1)+' of '+steps.length+'</div>'+
+        '<h5>'+s.title+'</h5><p>'+s.body+'</p>'+
+        '<div class="tour-nav"><div class="tdots">'+dots+'</div>'+
+        (i? '<button class="btn" data-t="back">Back</button>'
+          : '<button class="btn" data-t="skip">Skip</button>')+
+        '<button class="btn go" data-t="next">'+
+        (i===steps.length-1?'Finish':'Next')+'</button></div>';
+
+      // Anchor the card under or over the target when it fits entirely on
+      // screen; otherwise float it in a corner rather than let it run off.
+      var th=tip.offsetHeight, tw=tip.offsetWidth;
+      var belowTop=r.bottom+p+14, aboveTop=r.top-p-14-th;
+      var fitsBelow=belowTop+th<=innerHeight-12, fitsAbove=aboveTop>=12;
+      if(fitsBelow||fitsAbove){
+        var below=fitsBelow, top=below?belowTop:aboveTop;
+        var left=Math.max(16,Math.min(r.left+r.width/2-tw/2, innerWidth-tw-16));
+        tip.style.top=top+'px'; tip.style.left=left+'px';
+        tip.className='tour-tip '+(below?'below':'above');
+        tip.querySelector('.tcaret').style.left=
+          Math.max(14,Math.min(r.left+r.width/2-left-6, tw-26))+'px';
+      } else {
+        tip.style.top=(innerHeight-th-22)+'px';
+        tip.style.left=Math.max(16,innerWidth-tw-24)+'px';
+        tip.className='tour-tip free';
+      }
+      requestAnimationFrame(function(){tip.classList.add('in')});
+    });
+  }
+
+  function next(){ i<steps.length-1 ? (i++, place()) : end(); }
+  function back(){ if(i){ i--; place(); } }
+
+  function end(){
+    live=false;
+    document.removeEventListener('keydown',keys);
+    window.removeEventListener('resize',place);
+    [ov,spot,tip].forEach(function(n){ if(n) n.remove() });
+    try{localStorage.setItem(key,'1')}catch(e){}
+    if(btn) btn.textContent='Guided tour';
+  }
+
+  function keys(e){
+    if(e.key==='Escape') end();
+    else if(e.key==='ArrowRight') next();
+    else if(e.key==='ArrowLeft') back();
+  }
+
+  function start(){
+    if(live) return; live=true;
+    ov=document.createElement('div');   ov.className='tour-ov';
+    spot=document.createElement('div'); spot.className='tour-spot';
+    tip=document.createElement('div');  tip.className='tour-tip';
+    document.body.appendChild(ov); document.body.appendChild(spot);
+    document.body.appendChild(tip);
+    ov.addEventListener('click',end);
+    tip.addEventListener('click',function(e){
+      var a=e.target.getAttribute && e.target.getAttribute('data-t');
+      if(a==='next') next(); else if(a==='back') back(); else if(a==='skip') end();
+    });
+    document.addEventListener('keydown',keys);
+    window.addEventListener('resize',place);
+    i=0; place();
+    if(btn) btn.textContent='End tour';
+  }
+
+  if(btn) btn.addEventListener('click',function(){ live?end():start() });
+  var seen; try{ seen=localStorage.getItem(key) }catch(e){ seen='1' }
+  if(!seen) setTimeout(start,900);
+}
+
 (function(){
   var KEY='mc-progress-w'+4, TOTAL=5;
   function read(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
@@ -433,14 +603,16 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 
   // tabs
   var tabs=[].slice.call(document.querySelectorAll('.tab'));
-  tabs.forEach(function(t){t.addEventListener('click',function(){
-    tabs.forEach(function(x){x.setAttribute('aria-selected',x===t)});
+  function switchTab(name){
+    tabs.forEach(function(x){x.setAttribute('aria-selected',x.dataset.panel===name)});
     document.querySelectorAll('section.panel').forEach(function(p){
-      p.classList.toggle('show',p.id===t.dataset.panel)});
-    history.replaceState(null,'','#'+t.dataset.panel);
-  })});
+      p.classList.toggle('show',p.id===name)});
+    history.replaceState(null,'','#'+name);
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){switchTab(t.dataset.panel)})});
   var h=location.hash.slice(1);
-  if(h){var m=tabs.filter(function(t){return t.dataset.panel===h})[0]; if(m)m.click();}
+  if(h && tabs.some(function(t){return t.dataset.panel===h})) switchTab(h);
 
   // day expand
   document.querySelectorAll('.dhead').forEach(function(hd){
@@ -506,6 +678,52 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     applyLinks();
   });
   applyLinks();
+
+  function openFirstDay(){
+    document.querySelectorAll('.day').forEach(function(d){
+      d.setAttribute('open-state', d.dataset.day==='16' ? 'true' : 'false');
+    });
+  }
+
+  mcReveal();
+  mcTour([
+    {el:'.hero h1', pad:14,
+     title:'Start with what the week is for',
+     body:'Every week page opens with one sentence explaining why the week exists and which failure it prevents. Read that before anything else.'},
+    {el:'.stats',
+     title:'How big a commitment this is',
+     body:'Lab days, hands-on hours, how many index entries sit behind those days, and how many ready-made lab files ship with the week.'},
+    {el:'.prog',
+     title:'Your progress follows you',
+     body:'Tick days off as you finish them. The ring fills here and the course hub adds it to your overall total. It is stored in this browser only — nothing is uploaded.'},
+    {el:'.tabs',
+     title:'Four sections to move between',
+     body:'These are the week\'s sections: why it exists, the day-by-day index, the files you will edit, and what you can do afterwards. The tour opens each one in turn.'},
+    {el:'#overview .payoff', tab:'overview',
+     title:'Section 1 — what you walk away with',
+     body:'The overview ends with the concrete payoff, so you can judge whether this week is the one you need right now.'},
+    {el:'.day[data-day="16"]', tab:'days', pre:openFirstDay,
+     title:'Section 2 — the day-by-day index',
+     body:'Each day is a card. Click anywhere on it to expand, or use "Expand all days" to scan the whole week at once.'},
+    {el:'.day[data-day="16"] .dindex', tab:'days', pre:openFirstDay,
+     title:'Every day opens to its full contents',
+     body:'The concepts taught, the numbered lab steps, what breaks at enterprise scale, and the checklist you must satisfy — pulled straight from the day guide.'},
+    {el:'.day[data-day="16"] .drefs', tab:'days', pre:openFirstDay,
+     title:'Every day cites its sources',
+     body:'Badges tell you what a link is before you click: a lab file you will edit, official docs, an upstream Anthropic repo, or another day in the course.'},
+    {el:'#assets .grid', tab:'assets',
+     title:'Section 3 — the files you will edit',
+     body:'Each week ships working lab assets. Nothing here needs a cloud account to run; it all works against a local checkout.'},
+    {el:'#outcomes .olist', tab:'outcomes',
+     title:'Section 4 — how you will be assessed',
+     body:'Outcomes are written as capabilities rather than topics, because that is how the assessment rubric scores them.'},
+    {el:'#linkmode', pad:8,
+     title:'Working offline?',
+     body:'Links open on GitHub by default, which renders the markdown properly. Flip this to point every link at your local files instead.'},
+    {el:'.fnav',
+     title:'Then move to the next week',
+     body:'Weeks build on each other in order. When the ring is full, this is your way forward. Press Escape any time to close this tour, or reopen it from the top of the page.'}
+  ], 'mc-tour-week', switchTab, document.getElementById('tour'));
 })();
 </script>
 </body>

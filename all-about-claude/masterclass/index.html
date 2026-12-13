@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Claude Master Class for Enterprise AIOps</title>
 <meta name="description" content="6 weeks · 30 lab days · 1 production-shaped capstone">
+<script>document.documentElement.className="js"</script>
 <style>
 *,*::before,*::after{box-sizing:border-box}
 :root{
@@ -162,6 +163,50 @@ h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
   padding:16px 19px;font-size:14.5px;color:var(--mute);margin-top:22px}
 .note b{color:var(--ink)}
 
+/* scroll reveal — only armed when JS is running, so no-JS still shows content */
+.js .reveal{opacity:0;transform:translateY(14px)}
+.js .reveal.in{opacity:1;transform:none;
+  transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.3,1)}
+
+/* guided tour */
+.tour-ov{position:fixed;inset:0;z-index:900;background:transparent;cursor:default}
+.tour-spot{position:fixed;z-index:901;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(4,6,11,.82),0 0 0 2px var(--accent),
+             0 0 30px color-mix(in srgb,var(--accent) 55%,transparent);
+  transition:top .5s cubic-bezier(.4,0,.2,1),left .5s cubic-bezier(.4,0,.2,1),
+             width .5s cubic-bezier(.4,0,.2,1),height .5s cubic-bezier(.4,0,.2,1)}
+.tour-spot::after{content:"";position:absolute;inset:-3px;border-radius:16px;
+  border:2px solid var(--accent);animation:tpulse 2.1s ease-out infinite}
+@keyframes tpulse{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.035);opacity:0}100%{opacity:0}}
+.tour-tip{position:fixed;z-index:902;width:min(360px,calc(100vw - 32px));
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:17px 19px;
+  box-shadow:0 24px 64px rgba(0,0,0,.62);opacity:0;transform:translateY(9px);
+  transition:opacity .32s ease,transform .32s cubic-bezier(.2,.7,.3,1)}
+.tour-tip.in{opacity:1;transform:none}
+.tour-tip .tstep{font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  font-weight:750;color:var(--accent2)}
+.tour-tip h5{margin:7px 0;font-size:16.5px;letter-spacing:-.012em;font-weight:750}
+.tour-tip p{margin:0 0 15px;font-size:14px;color:var(--mute);line-height:1.6}
+.tour-nav{display:flex;align-items:center;gap:8px}
+.tdots{display:flex;gap:5px;margin-right:auto}
+.tdots i{width:6px;height:6px;border-radius:50%;background:#ffffff26;
+  display:block;transition:width .3s,background .3s,border-radius .3s}
+.tdots i.on{background:var(--accent);width:18px;border-radius:3px}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.go:hover{filter:brightness(1.12)}
+.tcaret{position:absolute;width:12px;height:12px;background:var(--panel2);
+  border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.tour-tip.below .tcaret{top:-7px;transform:rotate(45deg)}
+.tour-tip.above .tcaret{bottom:-7px;transform:rotate(225deg)}
+.tour-tip.free .tcaret{display:none}
+/* keep tour targets clear of the sticky tab bar when scrolled to */
+.day,.dindex,.drefs,.grid,.olist,.why,.payoff,.stats,.prog,.fnav,.tabs{scroll-margin-top:84px}
+@media(prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1;transform:none}
+  .tour-spot,.tour-tip{transition:none}
+  .tour-spot::after{animation:none}
+}
+
 /* footer */
 footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 .fnav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
@@ -197,6 +242,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 <header class="hero">
   <div class="wrap">
     <nav class="crumb"><span>Claude Master Class</span><span style="flex:1"></span>
+      <button class="btn go" id="tour" type="button">Guided tour</button>
       <button class="btn" id="linkmode" type="button">Links: GitHub</button></nav>
     <div class="badges">
       <span class="pill on">6 weeks</span><span class="pill">30 lab days</span>
@@ -205,10 +251,10 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     <h1>Claude Master Class for Enterprise AIOps</h1>
     <p class="theme">Northwind Commerce — $400M GMV, 11M MAU, 180 engineers, five services and a 47-minute diagnosis time.</p>
     <div class="stats">
-      <div class="stat"><b>30</b><span>Lab days</span></div>
-      <div class="stat"><b>~90h</b><span>Hands on</span></div>
-      <div class="stat"><b>6</b><span>Weeks</span></div>
-      <div class="stat"><b>100</b><span>Capstone points</span></div>
+      <div class="stat reveal"><b>30</b><span>Lab days</span></div>
+      <div class="stat reveal"><b>~90h</b><span>Hands on</span></div>
+      <div class="stat reveal"><b>6</b><span>Weeks</span></div>
+      <div class="stat reveal"><b>100</b><span>Capstone points</span></div>
     </div>
     <div class="prog" style="display:block">
       <b style="font-size:15px">Your progress across the program</b>
@@ -222,7 +268,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
   <h2>The six weeks</h2>
   <p class="sub">Each week has its own interactive page. Progress is remembered in this browser.</p>
   <div class="wgrid">
-      <a class="wcard" data-num="1" data-days="5"
+      <a class="wcard reveal" data-num="1" data-days="5"
          style="--a:#6c5ce7;--a2:#a29bfe"
          href="./week-01-foundations/index.html">
         <div class="wtop">
@@ -234,7 +280,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
         <p>You cannot govern what you do not understand. This week builds both the mental model and the control plane.</p>
         <div class="wbar"><i></i><span>Not started</span></div>
       </a>
-      <a class="wcard" data-num="2" data-days="5"
+      <a class="wcard reveal" data-num="2" data-days="5"
          style="--a:#00b894;--a2:#55efc4"
          href="./week-02-skills/index.html">
         <div class="wtop">
@@ -246,7 +292,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
         <p>A skill is a markdown file that teaches Claude to do one job the way your team does it. This is the highest-leverage week in the program.</p>
         <div class="wbar"><i></i><span>Not started</span></div>
       </a>
-      <a class="wcard" data-num="3" data-days="5"
+      <a class="wcard reveal" data-num="3" data-days="5"
          style="--a:#d9822b;--a2:#fdcb6e"
          href="./week-03-plugins-mcp/index.html">
         <div class="wtop">
@@ -258,7 +304,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
         <p>Skills teach Claude what to do. Plugins and MCP decide what it is allowed to touch — and distribute that decision to 180 engineers.</p>
         <div class="wbar"><i></i><span>Not started</span></div>
       </a>
-      <a class="wcard" data-num="4" data-days="5"
+      <a class="wcard reveal" data-num="4" data-days="5"
          style="--a:#e17055;--a2:#fab1a0"
          href="./week-04-agents/index.html">
         <div class="wtop">
@@ -270,7 +316,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
         <p>Everything so far runs when a human types. This week it runs when an alert fires — and you build the evidence that it should be allowed to.</p>
         <div class="wbar"><i></i><span>Not started</span></div>
       </a>
-      <a class="wcard" data-num="5" data-days="5"
+      <a class="wcard reveal" data-num="5" data-days="5"
          style="--a:#0984e3;--a2:#74b9ff"
          href="./week-05-knowledge-platform/index.html">
         <div class="wtop">
@@ -282,7 +328,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
         <p>Weeks 1–4 made you good at building agents. This week makes your company good at it — and the thing in the way is not the agent.</p>
         <div class="wbar"><i></i><span>Not started</span></div>
       </a>
-      <a class="wcard" data-num="6" data-days="5"
+      <a class="wcard reveal" data-num="6" data-days="5"
          style="--a:#c23030;--a2:#ff7675"
          href="./week-06-capstone/index.html">
         <div class="wtop">
@@ -298,11 +344,11 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
   <h2 style="margin-top:34px">Before you start</h2>
   <p class="sub">Three documents worth ten minutes each.</p>
   <div class="grid">
-    <a class="card" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SETUP.md">
+    <a class="card reveal" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SETUP.md">
       <b>SETUP.md</b><span>Week 0 preflight — accounts, CLI, the Northwind stack</span></a>
-    <a class="card" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md">
+    <a class="card reveal" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/SCENARIO.md">
       <b>SCENARIO.md</b><span>The company, the five services, the incidents, the constraints</span></a>
-    <a class="card" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/ASSESSMENT.md">
+    <a class="card reveal" style="display:block" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/ASSESSMENT.md">
       <b>ASSESSMENT.md</b><span>Rubrics, checkpoints and the capstone grading</span></a>
   </div>
 
@@ -318,6 +364,130 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 </div></footer>
 
 <script>
+var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function mcReveal(){
+  var els=[].slice.call(document.querySelectorAll('.reveal'));
+  if(RM || !window.IntersectionObserver){
+    els.forEach(function(e){e.classList.add('in')}); return;
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var el=en.target;
+      var sibs=[].slice.call(el.parentElement.children).filter(function(c){
+        return c.classList.contains('reveal')});
+      el.style.transitionDelay=Math.min(sibs.indexOf(el),6)*45+'ms';
+      el.classList.add('in'); io.unobserve(el);
+    });
+  },{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(function(e){io.observe(e)});
+}
+
+/* A spotlight that travels between sections, with a card explaining each one. */
+function mcTour(steps,key,switchTab,btn){
+  var i=0, ov, spot, tip, live=false;
+
+  // Smooth scrolling has no completion event, so wait for the offset to settle.
+  function settle(cb){
+    if(RM) return cb();
+    var last=-1, same=0, frames=0;
+    (function poll(){
+      var y=Math.round(window.scrollY);
+      same = y===last ? same+1 : 0; last=y; frames++;
+      if(same>2 || frames>60) return cb();
+      requestAnimationFrame(poll);
+    })();
+  }
+
+  function place(){
+    var s=steps[i];
+    if(s.tab && switchTab) switchTab(s.tab);
+    if(s.pre) s.pre();
+    var el=document.querySelector(s.el);
+    if(!el) return i<steps.length-1 ? (i++, place()) : end();
+    // Tall targets (an expanded day card) read better anchored at their top.
+    var tall=el.getBoundingClientRect().height > innerHeight*0.6;
+    el.scrollIntoView({block:s.block||(tall?'start':'center'),
+                       behavior:RM?'auto':'smooth'});
+    tip.classList.remove('in');
+    settle(function(){
+      var r=el.getBoundingClientRect(), p=s.pad==null?10:s.pad;
+      spot.style.left=(r.left-p)+'px';     spot.style.top=(r.top-p)+'px';
+      spot.style.width=(r.width+p*2)+'px'; spot.style.height=(r.height+p*2)+'px';
+
+      var dots=''; for(var n=0;n<steps.length;n++) dots+='<i class="'+(n===i?'on':'')+'"></i>';
+      tip.innerHTML='<div class="tcaret"></div>'+
+        '<div class="tstep">Step '+(i+1)+' of '+steps.length+'</div>'+
+        '<h5>'+s.title+'</h5><p>'+s.body+'</p>'+
+        '<div class="tour-nav"><div class="tdots">'+dots+'</div>'+
+        (i? '<button class="btn" data-t="back">Back</button>'
+          : '<button class="btn" data-t="skip">Skip</button>')+
+        '<button class="btn go" data-t="next">'+
+        (i===steps.length-1?'Finish':'Next')+'</button></div>';
+
+      // Anchor the card under or over the target when it fits entirely on
+      // screen; otherwise float it in a corner rather than let it run off.
+      var th=tip.offsetHeight, tw=tip.offsetWidth;
+      var belowTop=r.bottom+p+14, aboveTop=r.top-p-14-th;
+      var fitsBelow=belowTop+th<=innerHeight-12, fitsAbove=aboveTop>=12;
+      if(fitsBelow||fitsAbove){
+        var below=fitsBelow, top=below?belowTop:aboveTop;
+        var left=Math.max(16,Math.min(r.left+r.width/2-tw/2, innerWidth-tw-16));
+        tip.style.top=top+'px'; tip.style.left=left+'px';
+        tip.className='tour-tip '+(below?'below':'above');
+        tip.querySelector('.tcaret').style.left=
+          Math.max(14,Math.min(r.left+r.width/2-left-6, tw-26))+'px';
+      } else {
+        tip.style.top=(innerHeight-th-22)+'px';
+        tip.style.left=Math.max(16,innerWidth-tw-24)+'px';
+        tip.className='tour-tip free';
+      }
+      requestAnimationFrame(function(){tip.classList.add('in')});
+    });
+  }
+
+  function next(){ i<steps.length-1 ? (i++, place()) : end(); }
+  function back(){ if(i){ i--; place(); } }
+
+  function end(){
+    live=false;
+    document.removeEventListener('keydown',keys);
+    window.removeEventListener('resize',place);
+    [ov,spot,tip].forEach(function(n){ if(n) n.remove() });
+    try{localStorage.setItem(key,'1')}catch(e){}
+    if(btn) btn.textContent='Guided tour';
+  }
+
+  function keys(e){
+    if(e.key==='Escape') end();
+    else if(e.key==='ArrowRight') next();
+    else if(e.key==='ArrowLeft') back();
+  }
+
+  function start(){
+    if(live) return; live=true;
+    ov=document.createElement('div');   ov.className='tour-ov';
+    spot=document.createElement('div'); spot.className='tour-spot';
+    tip=document.createElement('div');  tip.className='tour-tip';
+    document.body.appendChild(ov); document.body.appendChild(spot);
+    document.body.appendChild(tip);
+    ov.addEventListener('click',end);
+    tip.addEventListener('click',function(e){
+      var a=e.target.getAttribute && e.target.getAttribute('data-t');
+      if(a==='next') next(); else if(a==='back') back(); else if(a==='skip') end();
+    });
+    document.addEventListener('keydown',keys);
+    window.addEventListener('resize',place);
+    i=0; place();
+    if(btn) btn.textContent='End tour';
+  }
+
+  if(btn) btn.addEventListener('click',function(){ live?end():start() });
+  var seen; try{ seen=localStorage.getItem(key) }catch(e){ seen='1' }
+  if(!seen) setTimeout(start,900);
+}
+
 (function(){
   var total=0, done=0;
   document.querySelectorAll('.wcard').forEach(function(c){
@@ -347,6 +517,31 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
     apply();
   });
   apply();
+
+  mcReveal();
+  mcTour([
+    {el:'.hero h1', pad:14,
+     title:'This is the course map',
+     body:'Thirty lab days across six weeks, all built against one company: Northwind Commerce. You are building a single system, one day at a time.'},
+    {el:'.stats',
+     title:'What you are signing up for',
+     body:'Roughly ninety hours of hands-on work, ending in a capstone graded out of a hundred points you do not award yourself.'},
+    {el:'.prog',
+     title:'One progress bar for everything',
+     body:'This fills as you tick days off inside each week. It is stored in this browser, so it follows you between week pages but is not shared anywhere.'},
+    {el:'.wgrid',
+     title:'Six weeks, each its own page',
+     body:'Every card opens an interactive week page with a day-by-day index. Weeks build on each other, so work through them in order.'},
+    {el:'.wcard[data-num="1"]',
+     title:'Start here',
+     body:'Week 1 builds the control plane — routing, permissions and telemetry — because the later weeks assume it exists.'},
+    {el:'#linkmode', pad:8,
+     title:'GitHub or local files',
+     body:'Links open on GitHub by default so markdown renders properly. Flip this if you are working from a local checkout without a connection.'},
+    {el:'main .grid',
+     title:'Read these three first',
+     body:'Ten minutes each. The scenario document in particular is what the capstone board holds you to. Press Escape to close this tour at any time.'}
+  ], 'mc-tour-hub', null, document.getElementById('tour'));
 })();
 </script>
 </body>
