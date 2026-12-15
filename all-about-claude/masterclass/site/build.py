@@ -428,25 +428,6 @@ JS = """
   });
   paint();
 
-  // link mode: github (renders markdown) vs local files
-  var LK='mc-linkmode', mode=localStorage.getItem(LK)||'github';
-  function applyLinks(){
-    document.querySelectorAll('a[data-gh]').forEach(function(a){
-      a.href = mode==='github' ? a.dataset.gh : a.dataset.local;
-    });
-    var b=document.getElementById('linkmode');
-    b.textContent = mode==='github' ? 'Links: GitHub' : 'Links: local files';
-    b.title = mode==='github'
-      ? 'Day guides open on GitHub, which renders the markdown. Click to switch to local files.'
-      : 'Day guides open as local files. Click to switch back to GitHub.';
-  }
-  document.getElementById('linkmode').addEventListener('click',function(){
-    mode = mode==='github' ? 'local' : 'github';
-    try{localStorage.setItem(LK,mode)}catch(e){}
-    applyLinks();
-  });
-  applyLinks();
-
   function openFirstDay(){
     document.querySelectorAll('.day').forEach(function(d){
       d.setAttribute('open-state', d.dataset.day==='FIRSTDAY' ? 'true' : 'false');
@@ -485,9 +466,6 @@ JS = """
     {el:'#outcomes .olist', tab:'outcomes',
      title:'Section 4 — how you will be assessed',
      body:'Outcomes are written as capabilities rather than topics, because that is how the assessment rubric scores them.'},
-    {el:'#linkmode', pad:8,
-     title:'Working offline?',
-     body:'Links open on GitHub by default, which renders the markdown properly. Flip this to point every link at your local files instead.'},
     {el:'.fnav',
      title:'Then move to the next week',
      body:'Weeks build on each other in order. When the ring is full, this is your way forward. Press Escape any time to close this tour, or reopen it from the top of the page.'}
@@ -512,25 +490,11 @@ HUB_JS = """
   document.getElementById('otxt').textContent =
     done===0 ? 'Nothing checked off yet — start with Week 1'
              : done+' of '+total+' days complete ('+pct+'%)';
-  var LK='mc-linkmode', mode=localStorage.getItem(LK)||'github';
-  function apply(){
-    document.querySelectorAll('a[data-gh]').forEach(function(a){
-      a.href = mode==='github' ? a.dataset.gh : a.dataset.local;});
-    document.getElementById('linkmode').textContent =
-      mode==='github' ? 'Links: GitHub' : 'Links: local files';
-  }
-  document.getElementById('linkmode').addEventListener('click',function(){
-    mode = mode==='github'?'local':'github';
-    try{localStorage.setItem(LK,mode)}catch(e){}
-    apply();
-  });
-  apply();
-
   mcReveal();
   mcTour([
     {el:'.hero h1', pad:14,
      title:'This is the course map',
-     body:'Thirty-five lab days across seven weeks, all built against one company: Northwind Commerce. You are building a single system, one day at a time.'},
+     body:'TOTALDAYS lab days across TOTALWEEKSWORD weeks, all built against one company: Northwind Commerce. You are building a single system, one day at a time.'},
     {el:'.stats',
      title:'What you are signing up for',
      body:'Roughly ninety hours of hands-on work, ending in a capstone graded out of a hundred points you do not award yourself.'},
@@ -538,14 +502,11 @@ HUB_JS = """
      title:'One progress bar for everything',
      body:'This fills as you tick days off inside each week. It is stored in this browser, so it follows you between week pages but is not shared anywhere.'},
     {el:'.wgrid',
-     title:'Six weeks, each its own page',
+     title:'TOTALWEEKSWORDCAP weeks, each its own page',
      body:'Every card opens an interactive week page with a day-by-day index. Weeks build on each other, so work through them in order.'},
     {el:'.wcard[data-num="1"]',
      title:'Start here',
      body:'Week 1 builds the control plane — routing, permissions and telemetry — because the later weeks assume it exists.'},
-    {el:'#linkmode', pad:8,
-     title:'GitHub or local files',
-     body:'Links open on GitHub by default so markdown renders properly. Flip this if you are working from a local checkout without a connection.'},
     {el:'main .grid',
      title:'Read these three first',
      body:'Ten minutes each. The scenario document in particular is what the capstone board holds you to. Press Escape to close this tour at any time.'}
@@ -695,8 +656,8 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
         gh = (f"https://github.com/{repo['owner']}/{repo['name']}/{kind}/"
               f"{repo['branch']}/{root}/{r['rel'].rstrip('/')}"
               f"{'/' if r['rel'].endswith('/') else ''}")
-        return (f'<a class="ref" data-gh="{gh}" data-local="{r["raw"]}" '
-                f'href="{gh}">{badge}</a>')
+        return (f'<a class="ref" href="{gh}" target="_blank" '
+                f'rel="noopener">{badge}</a>')
 
     def block(mark: str, label: str, items: list[str], tag: str,
               aside: str = "", cls: str = "") -> str:
@@ -744,7 +705,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
             </div>
             {refs_html}
             <div class="dact">
-              <a class="lnk" data-gh="{day_gh}" data-local="./{d['file']}" href="{day_gh}">
+              <a class="lnk" href="{day_gh}" target="_blank" rel="noopener">
                  Read the full Day {d['n']} guide →</a>
               {qn}
             </div>
@@ -754,8 +715,8 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
     extras_html = ""
     if extras:
         items = "".join(
-            f"""<a class="card reveal" style="display:block" data-gh="{gh_url(repo, root, slug, e['file'])}"
-                   data-local="./{e['file']}" href="{gh_url(repo, root, slug, e['file'])}">
+            f"""<a class="card reveal" style="display:block" target="_blank" rel="noopener"
+                   href="{gh_url(repo, root, slug, e['file'])}">
                  <b>{e['label']}</b><span>{e.get('desc','')}</span></a>""" for e in extras)
         extras_html = f"""
         <h2 style="margin-top:30px">Also in this week</h2>
@@ -800,7 +761,6 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
       <span>Week {w['num']}</span>
       <span style="flex:1"></span>
       <button class="btn go" id="tour" type="button">Guided tour</button>
-      <button class="btn" id="linkmode" type="button">Links: GitHub</button>
     </nav>
     <div class="badges">
       <span class="pill on">Week {w['num']}</span>
@@ -896,8 +856,8 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
 <footer><div class="wrap">
   <div class="fnav">{prev_a}{next_a}</div>
   <p class="credit">Claude Master Class for Enterprise AIOps · Week {w['num']} of {total_weeks} ·
-    <a data-gh="{gh_url(repo, root, slug, 'README.md')}" data-local="./README.md"
-       href="{gh_url(repo, root, slug, 'README.md')}">week README</a></p>
+    <a href="{gh_url(repo, root, slug, 'README.md')}" target="_blank"
+       rel="noopener">week README</a></p>
 </div></footer>
 
 <script>{ENGINE_JS}{js}</script>
@@ -912,6 +872,10 @@ def build_hub(data: dict) -> str:
     n_weeks = len(weeks)
     n_days = sum(len(w["days"]) for w in weeks)
     n_weeks_word = {5: "five", 6: "six", 7: "seven", 8: "eight"}.get(n_weeks, str(n_weeks))
+    hub_js = (HUB_JS
+              .replace("TOTALDAYS", str(n_days))
+              .replace("TOTALWEEKSWORDCAP", n_weeks_word.capitalize())
+              .replace("TOTALWEEKSWORD", n_weeks_word))
 
     def wcard(w):
         return f"""
@@ -963,8 +927,7 @@ def build_hub(data: dict) -> str:
 <header class="hero">
   <div class="wrap">
     <nav class="crumb"><span>Claude Master Class</span><span style="flex:1"></span>
-      <button class="btn go" id="tour" type="button">Guided tour</button>
-      <button class="btn" id="linkmode" type="button">Links: GitHub</button></nav>
+      <button class="btn go" id="tour" type="button">Guided tour</button></nav>
     <div class="badges">
       <span class="pill on">{n_weeks} weeks</span><span class="pill">{n_days} lab days</span>
       <span class="pill">1 capstone</span>
@@ -1012,7 +975,7 @@ def build_hub(data: dict) -> str:
     <a href="https://github.com/{repo['owner']}/{repo['name']}">source on GitHub</a></p>
 </div></footer>
 
-<script>{ENGINE_JS}{HUB_JS}</script>
+<script>{ENGINE_JS}{hub_js}</script>
 </body>
 </html>
 """

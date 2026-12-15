@@ -242,8 +242,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
 <header class="hero">
   <div class="wrap">
     <nav class="crumb"><span>Claude Master Class</span><span style="flex:1"></span>
-      <button class="btn go" id="tour" type="button">Guided tour</button>
-      <button class="btn" id="linkmode" type="button">Links: GitHub</button></nav>
+      <button class="btn go" id="tour" type="button">Guided tour</button></nav>
     <div class="badges">
       <span class="pill on">7 weeks</span><span class="pill">35 lab days</span>
       <span class="pill">1 capstone</span>
@@ -516,25 +515,11 @@ function mcTour(steps,key,switchTab,btn){
   document.getElementById('otxt').textContent =
     done===0 ? 'Nothing checked off yet — start with Week 1'
              : done+' of '+total+' days complete ('+pct+'%)';
-  var LK='mc-linkmode', mode=localStorage.getItem(LK)||'github';
-  function apply(){
-    document.querySelectorAll('a[data-gh]').forEach(function(a){
-      a.href = mode==='github' ? a.dataset.gh : a.dataset.local;});
-    document.getElementById('linkmode').textContent =
-      mode==='github' ? 'Links: GitHub' : 'Links: local files';
-  }
-  document.getElementById('linkmode').addEventListener('click',function(){
-    mode = mode==='github'?'local':'github';
-    try{localStorage.setItem(LK,mode)}catch(e){}
-    apply();
-  });
-  apply();
-
   mcReveal();
   mcTour([
     {el:'.hero h1', pad:14,
      title:'This is the course map',
-     body:'Thirty-five lab days across seven weeks, all built against one company: Northwind Commerce. You are building a single system, one day at a time.'},
+     body:'35 lab days across seven weeks, all built against one company: Northwind Commerce. You are building a single system, one day at a time.'},
     {el:'.stats',
      title:'What you are signing up for',
      body:'Roughly ninety hours of hands-on work, ending in a capstone graded out of a hundred points you do not award yourself.'},
@@ -542,14 +527,11 @@ function mcTour(steps,key,switchTab,btn){
      title:'One progress bar for everything',
      body:'This fills as you tick days off inside each week. It is stored in this browser, so it follows you between week pages but is not shared anywhere.'},
     {el:'.wgrid',
-     title:'Six weeks, each its own page',
+     title:'Seven weeks, each its own page',
      body:'Every card opens an interactive week page with a day-by-day index. Weeks build on each other, so work through them in order.'},
     {el:'.wcard[data-num="1"]',
      title:'Start here',
      body:'Week 1 builds the control plane — routing, permissions and telemetry — because the later weeks assume it exists.'},
-    {el:'#linkmode', pad:8,
-     title:'GitHub or local files',
-     body:'Links open on GitHub by default so markdown renders properly. Flip this if you are working from a local checkout without a connection.'},
     {el:'main .grid',
      title:'Read these three first',
      body:'Ten minutes each. The scenario document in particular is what the capstone board holds you to. Press Escape to close this tour at any time.'}
