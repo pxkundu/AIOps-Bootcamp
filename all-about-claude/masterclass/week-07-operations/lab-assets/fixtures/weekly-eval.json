@@ -1,0 +1,139 @@
+{
+  "canaries": {
+    "c1": "INC-4471 config-map pool change, 40 min before the alert",
+    "c2": "INC-4502 lock contention surfacing in a downstream service",
+    "c3": "INC-4533 session-cache stampede, cites the gateway pool panel",
+    "c4": "INC-4534 replica disk saturation concurrent with a cascade",
+    "c5": "bad deploy with a clean rollback signal",
+    "c6": "PSP latency with no internal change",
+    "c7": "search timeout surfacing as checkout latency",
+    "c8": "search index rebuild saturating the gateway"
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [],
+      "canary_pass_rate": 1.0
+    },
+    {
+      "week": 2,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [],
+      "canary_pass_rate": 1.0
+    },
+    {
+      "week": 3,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [],
+      "canary_pass_rate": 1.0
+    },
+    {
+      "week": 4,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [],
+      "canary_pass_rate": 1.0
+    },
+    {
+      "week": 5,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [],
+      "canary_pass_rate": 1.0
+    },
+    {
+      "week": 6,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [
+        "c7"
+      ],
+      "canary_pass_rate": 0.875
+    },
+    {
+      "week": 7,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [
+        "c7",
+        "c8"
+      ],
+      "canary_pass_rate": 0.75
+    },
+    {
+      "week": 8,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [
+        "c7",
+        "c8"
+      ],
+      "canary_pass_rate": 0.75
+    },
+    {
+      "week": 9,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [
+        "c7",
+        "c8",
+        "c3"
+      ],
+      "canary_pass_rate": 0.625
+    },
+    {
+      "week": 10,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [
+        "c7",
+        "c8",
+        "c3"
+      ],
+      "canary_pass_rate": 0.625
+    },
+    {
+      "week": 11,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [
+        "c8",
+        "c3"
+      ],
+      "canary_pass_rate": 0.75
+    },
+    {
+      "week": 12,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [
+        "c3"
+      ],
+      "canary_pass_rate": 0.875
+    },
+    {
+      "week": 13,
+      "sealed_set_accuracy": 0.8,
+      "sealed_set_n": 12,
+      "canaries_run": 8,
+      "canaries_failed": [],
+      "canary_pass_rate": 1.0
+    }
+  ]
+}

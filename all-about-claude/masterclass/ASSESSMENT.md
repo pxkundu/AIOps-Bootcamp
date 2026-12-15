@@ -1,6 +1,6 @@
 # Assessment & Certification
 
-> How you know the six weeks worked — for yourself, and for whoever approved the time.
+> How you know the seven weeks worked — for yourself, and for whoever approved the time.
 
 ---
 
@@ -139,7 +139,7 @@ You are presenting to Northwind's change advisory board. They are not hostile, b
 
 ## Self-certification checklist
 
-Sign this off when all six weeks are complete. If you cannot answer one of these in two minutes without opening a file, that is the week to revisit.
+Sign this off when all seven weeks are complete. If you cannot answer one of these in two minutes without opening a file, that is the week to revisit.
 
 - [ ] I can explain which Claude model I would route a given workload to, and defend it with a number
 - [ ] I have a `CLAUDE.md` that a new engineer could read to understand how this repo is built
@@ -151,6 +151,14 @@ Sign this off when all six weeks are complete. If you cannot answer one of these
 - [ ] I can build an agent loop that investigates autonomously and stops at the proposal boundary
 - [ ] I can score an agent against ground truth and attribute a score change to a specific prompt change
 - [ ] I can present a staged rollout plan with numeric exit criteria to a skeptical reviewer
+
+**Week 7 — running it after the board says yes**
+
+- [ ] I can classify an agent error by how far the wrong output travelled, and demote a tier on that basis before touching the prompt
+- [ ] I can detect drift in production with no labels, and tell four decay paths apart by which proxy moved
+- [ ] I can say which claims my evaluation's sample size supports, and decline to make the others
+- [ ] I can separate installed from used from trusted, and tell a team that walked out from one that was always right to be cautious
+- [ ] I can present a return below 1.0x, ask for renewal on the forward case, and show the kill criteria I wrote beforehand
 
 ---
 

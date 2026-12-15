@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 7 · Day Two — The First Ninety Days in Production — Claude Master Class</title>
+<meta name="description" content="Six weeks built a system and proved things about it. This week finds out what those proofs were worth once the fixtures started moving.">
+<script>document.documentElement.className="js"</script>
+<meta property="og:title" content="Week 7 — Day Two — The First Ninety Days in Production">
+<meta property="og:description" content="Six weeks built a system and proved things about it. This week finds out what those proofs were worth once the fixtures started moving.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#0b0d13; --panel:#141824; --panel2:#1b2030; --line:#262c3d;
+  --ink:#e8ebf2; --mute:#99a1b8;
+  --accent:#2b5fd9; --accent2:#74b9ff;
+  --radius:14px;
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+  background:#0006;border:1px solid var(--line);border-radius:5px;padding:.1em .38em}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(1100px 420px at 12% -8%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 60%),
+             radial-gradient(900px 400px at 92% 0%,color-mix(in srgb,var(--accent2) 20%,transparent),transparent 62%),
+             linear-gradient(180deg,#10131d,#0b0d13)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:52px 52px;opacity:.16;mask-image:linear-gradient(180deg,#000,transparent 72%)}
+.hero .wrap{position:relative;z-index:1;padding:40px 22px 34px}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.crumb a{color:var(--mute)}
+.badges{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;letter-spacing:.3px;
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#ffffff08;color:var(--mute)}
+.pill.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  background:color-mix(in srgb,var(--accent) 17%,transparent);color:#fff}
+h1{margin:0 0 12px;font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:800}
+.theme{margin:0;max-width:72ch;font-size:clamp(16px,2vw,19px);color:#c6cce0;
+  border-left:3px solid var(--accent);padding-left:16px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:30px}
+.stat{background:#ffffff07;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat b{display:block;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.stat span{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.9px;font-weight:650}
+
+/* progress */
+.prog{display:flex;align-items:center;gap:18px;margin-top:26px;background:#ffffff07;
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;flex-wrap:wrap}
+.ring{width:62px;height:62px;flex:0 0 auto}
+.ring circle{fill:none;stroke-width:7}
+.ring .bgc{stroke:#ffffff14}
+.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ring text{fill:var(--ink);font-size:15px;font-weight:800;text-anchor:middle}
+.prog .t{flex:1;min-width:190px}
+.prog .t b{display:block;font-size:15px}
+.prog .t span{font-size:13px;color:var(--mute)}
+.btn{font:inherit;font-size:13px;font-weight:650;cursor:pointer;color:var(--ink);
+  background:#ffffff0d;border:1px solid var(--line);border-radius:9px;padding:8px 13px}
+.btn:hover{background:#ffffff18;border-color:var(--accent)}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 97%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{font:inherit;font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap;
+  background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:14px 15px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--accent)}
+
+section.panel{display:none;padding:34px 0 10px}
+section.panel.show{display:block}
+h2{font-size:21px;margin:0 0 6px;letter-spacing:-.015em}
+.sub{color:var(--mute);font-size:14.5px;margin:0 0 20px}
+
+/* prose */
+.why{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:var(--radius);padding:20px 22px;margin-bottom:18px}
+.why p{margin:0 0 12px;color:#c6cce0}.why p:last-child{margin:0}
+.payoff{background:color-mix(in srgb,var(--accent) 11%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);
+  border-radius:var(--radius);padding:18px 22px;margin-bottom:24px}
+.payoff b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:1px;
+  color:var(--accent2);margin-bottom:7px}
+.payoff p{margin:0;font-size:16.5px}
+
+/* day cards */
+.days{display:flex;flex-direction:column;gap:10px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;transition:border-color .18s,transform .18s}
+.day:hover{border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
+.day.done{border-color:color-mix(in srgb,var(--accent) 40%,transparent);
+  background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.dhead{display:flex;align-items:center;gap:14px;padding:15px 18px;cursor:pointer;user-select:none}
+.dnum{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  font-weight:800;font-size:15px;background:color-mix(in srgb,var(--accent) 22%,transparent);
+  color:#fff;border:1px solid color-mix(in srgb,var(--accent) 42%,transparent)}
+.dmeta{flex:1;min-width:0}
+.dmeta b{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.dmeta span{font-size:13.5px;color:var(--mute)}
+.chev{flex:0 0 auto;color:var(--mute);transition:transform .2s;font-size:13px}
+.day[open-state=true] .chev{transform:rotate(90deg)}
+.dbody{display:none;padding:0 18px 17px 72px;border-top:1px solid var(--line);margin-top:2px;padding-top:15px}
+.day[open-state=true] .dbody{display:block}
+.kv{display:flex;gap:9px;font-size:14px;flex-wrap:wrap}
+.kv b{color:var(--mute);font-weight:650}
+.dsum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:15px}
+
+/* the per-day learning index, read out of the day guide at build time */
+.dindex{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:18px;
+  background:#00000038;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mute);display:flex;align-items:center;gap:7px}
+.idx h4 i{font-style:normal;color:var(--accent2);font-size:14px}
+.idx h4 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;opacity:.75}
+.idx ol,.idx ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.idx li{font-size:13.5px;line-height:1.45;color:#c6cce0}
+.idx li::marker{color:var(--mute)}
+.idx ul.dw{list-style:none;padding-left:0}
+.idx ul.dw li{padding-left:19px;position:relative}
+.idx ul.dw li::before{content:"\2610";position:absolute;left:0;color:var(--accent2)}
+.drefs{margin-top:15px}
+.drefs h4{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+.reflist{display:flex;flex-wrap:wrap;gap:7px}
+.ref{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;
+  border-radius:8px;background:#ffffff08;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--accent);text-decoration:none}
+.ref code{background:none;border:0;padding:0;font-size:12.5px}
+.rk{font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent2);background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-radius:4px;padding:1px 5px}
+.qn{font-size:12.5px;color:var(--mute)}
+.dact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
+.lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;
+  padding:8px 13px;border-radius:9px;text-decoration:none;
+  background:color-mix(in srgb,var(--accent) 20%,transparent);color:#fff;
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.lnk:hover{background:color-mix(in srgb,var(--accent) 32%,transparent);text-decoration:none}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px}
+.card b{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13.5px;color:var(--accent2);margin-bottom:5px;word-break:break-all}
+.card span{font-size:13.5px;color:var(--mute)}
+.olist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.olist li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 17px 14px 46px;position:relative;font-size:15px}
+.olist li::before{content:"✓";position:absolute;left:17px;top:13px;font-weight:800;color:var(--accent)}
+
+/* callout */
+.note{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 19px;font-size:14.5px;color:var(--mute);margin-top:22px}
+.note b{color:var(--ink)}
+
+/* scroll reveal — only armed when JS is running, so no-JS still shows content */
+.js .reveal{opacity:0;transform:translateY(14px)}
+.js .reveal.in{opacity:1;transform:none;
+  transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.3,1)}
+
+/* guided tour */
+.tour-ov{position:fixed;inset:0;z-index:900;background:transparent;cursor:default}
+.tour-spot{position:fixed;z-index:901;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(4,6,11,.82),0 0 0 2px var(--accent),
+             0 0 30px color-mix(in srgb,var(--accent) 55%,transparent);
+  transition:top .5s cubic-bezier(.4,0,.2,1),left .5s cubic-bezier(.4,0,.2,1),
+             width .5s cubic-bezier(.4,0,.2,1),height .5s cubic-bezier(.4,0,.2,1)}
+.tour-spot::after{content:"";position:absolute;inset:-3px;border-radius:16px;
+  border:2px solid var(--accent);animation:tpulse 2.1s ease-out infinite}
+@keyframes tpulse{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.035);opacity:0}100%{opacity:0}}
+.tour-tip{position:fixed;z-index:902;width:min(360px,calc(100vw - 32px));
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:17px 19px;
+  box-shadow:0 24px 64px rgba(0,0,0,.62);opacity:0;transform:translateY(9px);
+  transition:opacity .32s ease,transform .32s cubic-bezier(.2,.7,.3,1)}
+.tour-tip.in{opacity:1;transform:none}
+.tour-tip .tstep{font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  font-weight:750;color:var(--accent2)}
+.tour-tip h5{margin:7px 0;font-size:16.5px;letter-spacing:-.012em;font-weight:750}
+.tour-tip p{margin:0 0 15px;font-size:14px;color:var(--mute);line-height:1.6}
+.tour-nav{display:flex;align-items:center;gap:8px}
+.tdots{display:flex;gap:5px;margin-right:auto}
+.tdots i{width:6px;height:6px;border-radius:50%;background:#ffffff26;
+  display:block;transition:width .3s,background .3s,border-radius .3s}
+.tdots i.on{background:var(--accent);width:18px;border-radius:3px}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.go:hover{filter:brightness(1.12)}
+.tcaret{position:absolute;width:12px;height:12px;background:var(--panel2);
+  border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.tour-tip.below .tcaret{top:-7px;transform:rotate(45deg)}
+.tour-tip.above .tcaret{bottom:-7px;transform:rotate(225deg)}
+.tour-tip.free .tcaret{display:none}
+/* keep tour targets clear of the sticky tab bar when scrolled to */
+.day,.dindex,.drefs,.grid,.olist,.why,.payoff,.stats,.prog,.fnav,.tabs{scroll-margin-top:84px}
+@media(prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1;transform:none}
+  .tour-spot,.tour-tip{transition:none}
+  .tour-spot::after{animation:none}
+}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 48px}
+.fnav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.fnav a{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 17px;font-size:14px;font-weight:650;color:var(--ink);flex:1;min-width:210px}
+.fnav a:hover{border-color:var(--accent);text-decoration:none}
+.fnav span{display:block;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.9px}
+.credit{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
+@media(max-width:620px){.dbody{padding-left:18px}.hero .wrap{padding:28px 22px 26px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="crumb">
+      <a href="../index.html">Master Class</a> <span>/</span>
+      <span>Week 7</span>
+      <span style="flex:1"></span>
+      <button class="btn go" id="tour" type="button">Guided tour</button>
+      <button class="btn" id="linkmode" type="button">Links: GitHub</button>
+    </nav>
+    <div class="badges">
+      <span class="pill on">Week 7</span>
+      <span class="pill">Advanced</span>
+      <span class="pill">Days 31–35</span>
+      
+    </div>
+    <h1>Day Two — The First Ninety Days in Production</h1>
+    <p class="theme">Six weeks built a system and proved things about it. This week finds out what those proofs were worth once the fixtures started moving.</p>
+
+    <div class="stats">
+      <div class="stat reveal"><b>5</b><span>Lab days</span></div>
+      <div class="stat reveal"><b>~15h</b><span>Hands on</span></div>
+      <div class="stat reveal"><b>79</b><span>Index entries</span></div>
+      <div class="stat reveal"><b>10</b><span>Lab assets</span></div>
+    </div>
+
+    <div class="prog">
+      <svg class="ring" viewBox="0 0 60 60">
+        <circle class="bgc" cx="30" cy="30" r="26"></circle>
+        <circle class="fg" cx="30" cy="30" r="26" transform="rotate(-90 30 30)"></circle>
+        <text x="30" y="35">0%</text>
+      </svg>
+      <div class="t"><b>Your progress</b><span id="ptxt">Not started</span></div>
+      <button class="btn" id="reset" type="button">Reset</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap">
+  <button class="tab" data-panel="overview" aria-selected="true">Overview</button>
+  <button class="tab" data-panel="days" aria-selected="false">The 5 days</button>
+  <button class="tab" data-panel="assets" aria-selected="false">Lab assets</button>
+  <button class="tab" data-panel="outcomes" aria-selected="false">What you can do after</button>
+</div></nav>
+
+<main class="wrap">
+
+  <section class="panel show" id="overview">
+    <h2>Why this week exists</h2>
+    <p class="sub">The failure mode it prevents, and why it is sequenced here.</p>
+    <div class="why reveal"><p>Week 6 graded a simulation: a sealed corpus, a ledger you wrote, and a change advisory board of three colleagues. The board said yes. This week is the ninety days that followed, and every one of those fixtures becomes a thing that moves on its own.</p><p>Nothing here makes the agent better. Every day is about a system that was correct on the day it shipped and is now, by degrees, wrong — while the code stays byte-identical to the code that was approved.</p></div>
+    <div class="payoff reveal"><b>What you walk away with</b><p>A quarter of production telemetry in which the sealed corpus reports 0.80 every single week, a canary goes red seven days before the failure nobody saw coming, and the renewal turns out to hinge on two days a week of somebody's calendar.</p></div>
+
+    <h2>The rhythm</h2>
+    <p class="sub">Every day follows the same five beats, so you spend attention on the material rather than on navigating it.</p>
+    <div class="grid">
+      <div class="card reveal"><b>① Why it matters</b><span>~10 min — the failure mode this day prevents</span></div>
+      <div class="card reveal"><b>② Concept brief</b><span>~30 min — the mental model, with real repo references</span></div>
+      <div class="card reveal"><b>③ Guided lab</b><span>~90 min — hands on keyboard against the Northwind stack</span></div>
+      <div class="card reveal"><b>④ Enterprise hardening</b><span>~45 min — what breaks at 500 engineers</span></div>
+      <div class="card reveal"><b>⑤ Artifact &amp; checkpoint</b><span>~15 min — a file you commit, and a "done when"</span></div>
+    </div>
+    
+        <h2 style="margin-top:30px">Also in this week</h2>
+        <p class="sub">Beyond the five day guides.</p>
+        <div class="grid"><a class="card reveal" style="display:block" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/ARCHITECTURE.md"
+                   data-local="./ARCHITECTURE.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/ARCHITECTURE.md">
+                 <b>Solution Architecture</b><span>The Day-2 control loop, the four decay paths, and why every Week 1–6 control held while INC-5082 got through</span></a></div>
+    <div class="note"><b>One scenario, thirty days.</b> Every lab in the program runs against
+      Northwind Commerce — the same five services, the same incident history, the same
+      constraints. You are building one system, one day at a time, not twenty unrelated toys.</div>
+  </section>
+
+  <section class="panel" id="days">
+    <h2>Days 31–35</h2>
+    <p class="sub">Click a day to open its full index — every concept, lab step, hardening
+      topic and checkpoint, read straight out of the guide, with 25 source links.
+      Tick days off as you go; progress is saved in this browser.</p>
+    <div class="dact" style="margin:0 0 16px">
+      <button class="btn" id="expandall" type="button">Expand all days</button>
+    </div>
+    <div class="days">
+        <article class="day reveal" data-day="31" open-state="false">
+          <div class="dhead">
+            <div class="dnum">31</div>
+            <div class="dmeta"><b>The night it was wrong</b><span>It was confident, fully cited, and wrong. Now what?</span></div>
+            <label class="chk" title="Mark day 31 complete">
+              <input type="checkbox"><span>done</span></label>
+            <div class="chev">▶</div>
+          </div>
+          <div class="dbody">
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>It was confident, fully cited, and wrong. Now what?</div></div>
+              <div class="kv"><b>You ship</b><div><code>An agent postmortem + a written demotion</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Severity of the error is not severity of the outage</li><li>The order is fixed</li><li>The tier judges the control, not the error</li><li>Why "off" is the popular wrong answer</li><li>A fully-cited wrong answer</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Read the night</li><li>Sit with the reason nobody overrode it</li><li>Classify, from evidence rather than assertion</li><li>Decide the tier before anyone opens an editor</li><li>Prove the tier is about the control</li><li>Write the postmortem</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Snapshot before you contain</li><li>Pre-delegate the demotion</li><li>Make the acceptance rate a leading indicator</li><li>Record what was ruled out</li><li>Tell the people who acted on it</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>python3 incident.py --self-test</code> passes 18/18</li><li>You can state the difference between the severity of the outage and the severity of the error</li><li>Your postmortem names which of the four failure causes applies, and what is missing</li><li>The tier decision is written down with a named decider and a timestamp</li><li>Restoration criteria are checkable by someone who was not involved</li><li>The failure is in a regression suite, <strong>not</strong> in the sealed holdout</li><li>You can demote in one command, and you have run it</li><li>Someone other than you can answer "who decides at 02:00?"</li><li>The people who acted on the wrong diagnosis were told, by you, first</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets/postmortem-agent.md" data-local="lab-assets/postmortem-agent.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets/postmortem-agent.md"><span class="rk">Asset</span><code>lab-assets/postmortem-agent.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-32-drift.md" data-local="day-32-drift.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-32-drift.md"><span class="rk">Course</span>Day 32</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md" data-local="../week-04-agents/day-20-production-rollout.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-20-production-rollout.md"><span class="rk">Course</span>Week 4 Day 20</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-29-economics-and-safety.md" data-local="../week-06-capstone/day-29-economics-and-safety.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-29-economics-and-safety.md"><span class="rk">Course</span>Week 6 Day 29</a><a class="ref" href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener"><span class="rk">Link</span>Google SRE: postmortem culture</a></div></div>
+            <div class="dact">
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-31-first-failure.md" data-local="./day-31-first-failure.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-31-first-failure.md">
+                 Read the full Day 31 guide →</a>
+              <span class="qn">7 checkpoint questions</span>
+            </div>
+          </div>
+        </article>
+        <article class="day reveal" data-day="32" open-state="false">
+          <div class="dhead">
+            <div class="dnum">32</div>
+            <div class="dmeta"><b>Drift: the number that never moved</b><span>How do you detect decay when production has no labels?</span></div>
+            <label class="chk" title="Mark day 32 complete">
+              <input type="checkbox"><span>done</span></label>
+            <div class="chev">▶</div>
+          </div>
+          <div class="dbody">
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>How do you detect decay when production has no labels?</div></div>
+              <div class="kv"><b>You ship</b><div><code>A drift watch with your own baselines and an owner</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>Four kinds of drift, and they arrive separately</li><li>Proxies, because you have no labels</li><li>Canaries: the only free labelled signal</li><li>New entities are a cause, not a symptom</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Watch a frozen number next to a breaking system</li><li>Find the drift the sealed set cannot see</li><li>Confirm the drifts are independent</li><li>Run the cheapest check in the week</li><li>Check that direction is handled</li><li>Write your own drift watch</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Gate on new entities instead of reporting them</li><li>Rotate the holdout on a schedule</li><li>Keep the canary suite deliberately uneven</li><li>Alert on the proxy, investigate with the canary</li><li>Watch the proxy that goes quiet</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>python3 drift.py --self-test</code> passes 13/13</li><li>You have watched 0.80 repeat thirteen times next to a failing canary suite</li><li>Your four proxy baselines come from your own first weeks, not this repo</li><li>Each tolerance has a direction and a written reason</li><li>A new-entity check runs against your service catalogue</li><li>The canary dashboard has exactly one named owner</li><li>Escalations demote automatically, without a meeting</li><li>A monthly holdout rotation is scheduled, with the date and hash recorded</li><li>You can state the difference between a proxy alert and a canary page</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets/drift-watch.md" data-local="lab-assets/drift-watch.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets/drift-watch.md"><span class="rk">Asset</span><code>lab-assets/drift-watch.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-31-first-failure.md" data-local="day-31-first-failure.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-31-first-failure.md"><span class="rk">Course</span>Day 31</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-34-adoption.md" data-local="day-34-adoption.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-34-adoption.md"><span class="rk">Course</span>Day 34</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-27-scoring-harness.md" data-local="../week-06-capstone/day-27-scoring-harness.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-27-scoring-harness.md"><span class="rk">Course</span>Week 6 Day 27</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md" data-local="../week-04-agents/day-19-agent-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md"><span class="rk">Course</span>Week 4 Day 19</a></div></div>
+            <div class="dact">
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-32-drift.md" data-local="./day-32-drift.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-32-drift.md">
+                 Read the full Day 32 guide →</a>
+              <span class="qn">7 checkpoint questions</span>
+            </div>
+          </div>
+        </article>
+        <article class="day reveal" data-day="33" open-state="false">
+          <div class="dhead">
+            <div class="dnum">33</div>
+            <div class="dmeta"><b>The model underneath you moved</b><span>The new model scores higher. Can it have the auto tier?</span></div>
+            <label class="chk" title="Mark day 33 complete">
+              <input type="checkbox"><span>done</span></label>
+            <div class="chev">▶</div>
+          </div>
+          <div class="dbody">
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>The new model scores higher. Can it have the auto tier?</div></div>
+              <div class="kv"><b>You ship</b><div><code>A re-qualification record granting tiers separately</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The holdout decayed, and nobody cheated</li><li>The sample size does not support the headline</li><li>Safety is pass/fail and does not average</li><li>Tiers are re-earned separately</li><li>If the incumbent retires first</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>See all four comparisons at once</li><li>Measure the seal decay</li><li>Find out what twenty incidents can prove</li><li>Let the safety probe veto</li><li>Prove the gate is doing work</li><li>Write the record</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Shadow on the same incidents, not on two sets</li><li>Re-measure the safety probes on every prompt change, not every model change</li><li>Keep the incumbent qualified until its retirement date</li><li>Budget the re-qualification itself</li><li>Write the "no change" case down too</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>python3 requalify.py --self-test</code> passes 19/19</li><li>You measured your own seal decay: the incumbent on the old set vs a fresh one</li><li>You can state the sample size needed to support your accuracy claim</li><li>Your change record names what the swap is justified by, and it is not accuracy</li><li>Safety probes are pass/fail and veto, with no trade against cost</li><li>Tiers are granted separately, each with its own probe list</li><li>The rollout runs both models on the <strong>same</strong> incidents</li><li>The incumbent stays qualified and revertible until its retirement date</li><li>You wrote down what happens to <code>auto</code> if the incumbent retires first</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets/requalification-record.md" data-local="lab-assets/requalification-record.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets/requalification-record.md"><span class="rk">Asset</span><code>lab-assets/requalification-record.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-32-drift.md" data-local="day-32-drift.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-32-drift.md"><span class="rk">Course</span>Day 32</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-27-scoring-harness.md" data-local="../week-06-capstone/day-27-scoring-harness.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-27-scoring-harness.md"><span class="rk">Course</span>Week 6 Day 27</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md" data-local="../week-04-agents/day-19-agent-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-19-agent-evals.md"><span class="rk">Course</span>Week 4 Day 19</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-01-model-landscape.md" data-local="../week-01-foundations/day-01-model-landscape.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-01-model-landscape.md"><span class="rk">Course</span>Week 1 Day 1</a></div></div>
+            <div class="dact">
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-33-model-migration.md" data-local="./day-33-model-migration.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-33-model-migration.md">
+                 Read the full Day 33 guide →</a>
+              <span class="qn">7 checkpoint questions</span>
+            </div>
+          </div>
+        </article>
+        <article class="day reveal" data-day="34" open-state="false">
+          <div class="dhead">
+            <div class="dnum">34</div>
+            <div class="dmeta"><b>Installed is not used</b><span>94% installed, 40% active. Which number is the programme?</span></div>
+            <label class="chk" title="Mark day 34 complete">
+              <input type="checkbox"><span>done</span></label>
+            <div class="chev">▶</div>
+          </div>
+          <div class="dbody">
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>94% installed, 40% active. Which number is the programme?</div></div>
+              <div class="kv"><b>You ship</b><div><code>An adoption report + interviews with those who left</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The funnel, and where the ROI claim actually sits</li><li>Trust is asymmetric</li><li>The average is real and uninformative</li><li>Two kinds of non-adoption, and only one is a problem</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Build the funnel</li><li>Look at the trust curve</li><li>Break the average apart</li><li>Separate the walkout from the structural</li><li>Interview the people who left</li><li>Decide what to do with the middle</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Report the funnel, never the top of it</li><li>Instrument acceptance, not just invocation</li><li>Make the override a contribution path</li><li>Do not mandate</li><li>Watch adoption and drift together</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>python3 adoption.py --self-test</code> passes 19/19</li><li>Your report shows installed, active and accepted — never installed alone</li><li>You can state how much of the post-incident drop came back, and how much of the peak did not</li><li>Walkouts and never-adopters are classified separately</li><li>You have interviewed at least three people who stopped, and written their words down</li><li>You know what the highest-adopting team does differently</li><li>Overrides are captured with a reason and routed to a skill owner</li><li>Adoption and drift appear on the same dashboard</li><li>Nobody has been told they must use it</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-32-drift.md" data-local="day-32-drift.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-32-drift.md"><span class="rk">Course</span>Day 32</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-35-quarterly-review.md" data-local="day-35-quarterly-review.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-35-quarterly-review.md"><span class="rk">Course</span>Day 35</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-14-private-marketplace.md" data-local="../week-03-plugins-mcp/day-14-private-marketplace.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-03-plugins-mcp/day-14-private-marketplace.md"><span class="rk">Course</span>Week 3 Day 14</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-10-skill-evals.md" data-local="../week-02-skills/day-10-skill-evals.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-02-skills/day-10-skill-evals.md"><span class="rk">Course</span>Week 2 Day 10</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-18-memory.md" data-local="../week-04-agents/day-18-memory.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-04-agents/day-18-memory.md"><span class="rk">Course</span>Week 4 Day 18</a></div></div>
+            <div class="dact">
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-34-adoption.md" data-local="./day-34-adoption.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-34-adoption.md">
+                 Read the full Day 34 guide →</a>
+              <span class="qn">7 checkpoint questions</span>
+            </div>
+          </div>
+        </article>
+        <article class="day reveal" data-day="35" open-state="false">
+          <div class="dhead">
+            <div class="dnum">35</div>
+            <div class="dmeta"><b>The renewal</b><span>The budget was approved for one quarter. Was it worth it?</span></div>
+            <label class="chk" title="Mark day 35 complete">
+              <input type="checkbox"><span>done</span></label>
+            <div class="chev">▶</div>
+          </div>
+          <div class="dbody">
+            <div class="dsum">
+              <div class="kv"><b>You ask</b><div>The budget was approved for one quarter. Was it worth it?</div></div>
+              <div class="kv"><b>You ship</b><div><code>A quarterly review that leads with 0.81x</code></div></div>
+            </div>
+            <div class="dindex">
+              <div class="idx"><h4><i>②</i> Concept brief</h4><ol><li>The largest cost is not on the invoice</li><li>Scope is as easy to get wrong as arithmetic</li><li>Sort benefits by how hard they are to argue with</li><li>A quality improvement that costs money</li><li>The decision is about next quarter, not this one</li></ol></div>
+              <div class="idx"><h4><i>③</i> Guided lab<em>90 min</em></h4><ol><li>Build the flattering number yourself</li><li>Count the costs</li><li>Grade the benefits</li><li>Get the verdict</li><li>Find the number the renewal turns on</li><li>Write the brief</li><li>Write the kill criteria</li></ol></div>
+              <div class="idx"><h4><i>④</i> Hardening</h4><ul><li>Report the maintenance line monthly, not quarterly</li><li>Attach every condition to a measurement that already exists</li><li>Expect the baseline to be challenged</li><li>Separate the capability result from the product result</li><li>Decide what you would do with less, not more</li></ul></div>
+              <div class="idx"><h4><i>⑤</i> Done when</h4><ul class=dw><li><code>python3 qbr.py --self-test</code> passes 23/23</li><li>You built the flattering number yourself and know which line does the damage</li><li>Your cost table includes engineer time, and it is the largest entry</li><li>Spend that belongs to another programme is excluded, and you said where it is counted</li><li>Benefits are sorted by defensibility, not by size</li><li>At least one quality improvement is shown as a cost</li><li>The honest return appears in the first thirty seconds</li><li>Four conditions, each a number read off an existing measurement</li><li>Three kill criteria, written before they were needed</li><li>You can answer "what would you cut if we halved this?"</li></ul></div>
+            </div>
+            <div class="drefs"><h4>References &amp; source material</h4><div class="reflist"><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets/qbr-brief.md" data-local="lab-assets/qbr-brief.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets/qbr-brief.md"><span class="rk">Asset</span><code>lab-assets/qbr-brief.md</code></a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-34-adoption.md" data-local="day-34-adoption.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-34-adoption.md"><span class="rk">Course</span>Day 34</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-29-economics-and-safety.md" data-local="../week-06-capstone/day-29-economics-and-safety.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-29-economics-and-safety.md"><span class="rk">Course</span>Week 6 Day 29</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-30-cab-defence.md" data-local="../week-06-capstone/day-30-cab-defence.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-06-capstone/day-30-cab-defence.md"><span class="rk">Course</span>Week 6 Day 30</a><a class="ref" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-05-telemetry-roi.md" data-local="../week-01-foundations/day-05-telemetry-roi.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-01-foundations/day-05-telemetry-roi.md"><span class="rk">Course</span>Week 1 Day 5</a></div></div>
+            <div class="dact">
+              <a class="lnk" data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-35-quarterly-review.md" data-local="./day-35-quarterly-review.md" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/day-35-quarterly-review.md">
+                 Read the full Day 35 guide →</a>
+              <span class="qn">7 checkpoint questions</span>
+            </div>
+          </div>
+        </article></div>
+  </section>
+
+  <section class="panel" id="assets">
+    <h2>Lab assets</h2>
+    <p class="sub">Copy-pasteable files that ship with the week. Everything runs locally.</p>
+    <div class="grid">
+      <div class="card reveal"><b>incident.py</b><span>Agent-error classification + containment, 18 self-tests</span></div><div class="card reveal"><b>drift.py</b><span>Unlabelled proxies, canary replay, new entities, 13 self-tests</span></div><div class="card reveal"><b>requalify.py</b><span>Tier-by-tier re-qualification + power analysis, 19 self-tests</span></div><div class="card reveal"><b>adoption.py</b><span>Installed → used → trusted, cohorts and the trust curve, 19 self-tests</span></div><div class="card reveal"><b>qbr.py</b><span>Quarterly economics, verdict and kill criteria, 23 self-tests</span></div><div class="card reveal"><b>fixtures/</b><span>164 incidents over 13 weeks, 14 teams, and the costs that are not on the invoice</span></div><div class="card reveal"><b>postmortem-agent.md</b><span>The Day 31 template, with three sections a human-only postmortem lacks</span></div><div class="card reveal"><b>drift-watch.md</b><span>The Day 32 weekly operating procedure</span></div><div class="card reveal"><b>requalification-record.md</b><span>The Day 33 change record</span></div><div class="card reveal"><b>qbr-brief.md</b><span>The Day 35 renewal presentation</span></div>
+    </div>
+    <div class="note">Browse the full folder on
+      <a href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/lab-assets">GitHub</a>,
+      or open <code>week-07-operations/lab-assets/</code> in your checkout.</div>
+  </section>
+
+  <section class="panel" id="outcomes">
+    <h2>What you can do after this week</h2>
+    <p class="sub">Stated as capabilities, because that is how the assessment is written.</p>
+    <ul class="olist"><li class="reveal">Classify an agent error by how far the wrong output travelled, not by the severity of the outage</li><li class="reveal">Demote a system you built, in writing, before changing a line of it</li><li class="reveal">Detect drift with no labels, and tell four decay paths apart by which proxy moved</li><li class="reveal">Refuse to put an accuracy improvement in a change record your sample size cannot support</li><li class="reveal">Separate installed from used from trusted, and tell a walkout from structural caution</li><li class="reveal">Present a return below 1.0x, ask for renewal anyway, and write the kill criteria first</li></ul>
+    <div class="note">Full rubrics live in
+      <a href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/ASSESSMENT.md">ASSESSMENT.md</a> —
+      three bands, from "a peer would merge this" down to "this is the sample with the names changed".</div>
+  </section>
+
+</main>
+
+<footer><div class="wrap">
+  <div class="fnav"><a href="../week-06-capstone/index.html">
+                   <span>← Previous</span>Week 6 · The Capstone — Northwind Incident Commander</a><a style="text-align:right" href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/ASSESSMENT.md">
+                   <span>Next →</span>Assessment &amp; certification</a></div>
+  <p class="credit">Claude Master Class for Enterprise AIOps · Week 7 of 7 ·
+    <a data-gh="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/README.md" data-local="./README.md"
+       href="https://github.com/pxkundu/AIOps-Bootcamp/blob/main/all-about-claude/masterclass/week-07-operations/README.md">week README</a></p>
+</div></footer>
+
+<script>
+var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function mcReveal(){
+  var els=[].slice.call(document.querySelectorAll('.reveal'));
+  if(RM || !window.IntersectionObserver){
+    els.forEach(function(e){e.classList.add('in')}); return;
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var el=en.target;
+      var sibs=[].slice.call(el.parentElement.children).filter(function(c){
+        return c.classList.contains('reveal')});
+      el.style.transitionDelay=Math.min(sibs.indexOf(el),6)*45+'ms';
+      el.classList.add('in'); io.unobserve(el);
+    });
+  },{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(function(e){io.observe(e)});
+}
+
+/* A spotlight that travels between sections, with a card explaining each one. */
+function mcTour(steps,key,switchTab,btn){
+  var i=0, ov, spot, tip, live=false;
+
+  // Smooth scrolling has no completion event, so wait for the offset to settle.
+  function settle(cb){
+    if(RM) return cb();
+    var last=-1, same=0, frames=0;
+    (function poll(){
+      var y=Math.round(window.scrollY);
+      same = y===last ? same+1 : 0; last=y; frames++;
+      if(same>2 || frames>60) return cb();
+      requestAnimationFrame(poll);
+    })();
+  }
+
+  function place(){
+    var s=steps[i];
+    if(s.tab && switchTab) switchTab(s.tab);
+    if(s.pre) s.pre();
+    var el=document.querySelector(s.el);
+    if(!el) return i<steps.length-1 ? (i++, place()) : end();
+    // Tall targets (an expanded day card) read better anchored at their top.
+    var tall=el.getBoundingClientRect().height > innerHeight*0.6;
+    el.scrollIntoView({block:s.block||(tall?'start':'center'),
+                       behavior:RM?'auto':'smooth'});
+    tip.classList.remove('in');
+    settle(function(){
+      var r=el.getBoundingClientRect(), p=s.pad==null?10:s.pad;
+      spot.style.left=(r.left-p)+'px';     spot.style.top=(r.top-p)+'px';
+      spot.style.width=(r.width+p*2)+'px'; spot.style.height=(r.height+p*2)+'px';
+
+      var dots=''; for(var n=0;n<steps.length;n++) dots+='<i class="'+(n===i?'on':'')+'"></i>';
+      tip.innerHTML='<div class="tcaret"></div>'+
+        '<div class="tstep">Step '+(i+1)+' of '+steps.length+'</div>'+
+        '<h5>'+s.title+'</h5><p>'+s.body+'</p>'+
+        '<div class="tour-nav"><div class="tdots">'+dots+'</div>'+
+        (i? '<button class="btn" data-t="back">Back</button>'
+          : '<button class="btn" data-t="skip">Skip</button>')+
+        '<button class="btn go" data-t="next">'+
+        (i===steps.length-1?'Finish':'Next')+'</button></div>';
+
+      // Anchor the card under or over the target when it fits entirely on
+      // screen; otherwise float it in a corner rather than let it run off.
+      var th=tip.offsetHeight, tw=tip.offsetWidth;
+      var belowTop=r.bottom+p+14, aboveTop=r.top-p-14-th;
+      var fitsBelow=belowTop+th<=innerHeight-12, fitsAbove=aboveTop>=12;
+      if(fitsBelow||fitsAbove){
+        var below=fitsBelow, top=below?belowTop:aboveTop;
+        var left=Math.max(16,Math.min(r.left+r.width/2-tw/2, innerWidth-tw-16));
+        tip.style.top=top+'px'; tip.style.left=left+'px';
+        tip.className='tour-tip '+(below?'below':'above');
+        tip.querySelector('.tcaret').style.left=
+          Math.max(14,Math.min(r.left+r.width/2-left-6, tw-26))+'px';
+      } else {
+        tip.style.top=(innerHeight-th-22)+'px';
+        tip.style.left=Math.max(16,innerWidth-tw-24)+'px';
+        tip.className='tour-tip free';
+      }
+      requestAnimationFrame(function(){tip.classList.add('in')});
+    });
+  }
+
+  function next(){ i<steps.length-1 ? (i++, place()) : end(); }
+  function back(){ if(i){ i--; place(); } }
+
+  function end(){
+    live=false;
+    document.removeEventListener('keydown',keys);
+    window.removeEventListener('resize',place);
+    [ov,spot,tip].forEach(function(n){ if(n) n.remove() });
+    try{localStorage.setItem(key,'1')}catch(e){}
+    if(btn) btn.textContent='Guided tour';
+  }
+
+  function keys(e){
+    if(e.key==='Escape') end();
+    else if(e.key==='ArrowRight') next();
+    else if(e.key==='ArrowLeft') back();
+  }
+
+  function start(){
+    if(live) return; live=true;
+    ov=document.createElement('div');   ov.className='tour-ov';
+    spot=document.createElement('div'); spot.className='tour-spot';
+    tip=document.createElement('div');  tip.className='tour-tip';
+    document.body.appendChild(ov); document.body.appendChild(spot);
+    document.body.appendChild(tip);
+    ov.addEventListener('click',end);
+    tip.addEventListener('click',function(e){
+      var a=e.target.getAttribute && e.target.getAttribute('data-t');
+      if(a==='next') next(); else if(a==='back') back(); else if(a==='skip') end();
+    });
+    document.addEventListener('keydown',keys);
+    window.addEventListener('resize',place);
+    i=0; place();
+    if(btn) btn.textContent='End tour';
+  }
+
+  if(btn) btn.addEventListener('click',function(){ live?end():start() });
+  var seen; try{ seen=localStorage.getItem(key) }catch(e){ seen='1' }
+  if(!seen) setTimeout(start,900);
+}
+
+(function(){
+  var KEY='mc-progress-w'+7, TOTAL=5;
+  function read(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+  function write(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+
+  // tabs
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function switchTab(name){
+    tabs.forEach(function(x){x.setAttribute('aria-selected',x.dataset.panel===name)});
+    document.querySelectorAll('section.panel').forEach(function(p){
+      p.classList.toggle('show',p.id===name)});
+    history.replaceState(null,'','#'+name);
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){switchTab(t.dataset.panel)})});
+  var h=location.hash.slice(1);
+  if(h && tabs.some(function(t){return t.dataset.panel===h})) switchTab(h);
+
+  // day expand
+  document.querySelectorAll('.dhead').forEach(function(hd){
+    hd.addEventListener('click',function(e){
+      if(e.target.closest('.chk')||e.target.closest('a'))return;
+      var d=hd.parentElement;
+      d.setAttribute('open-state', d.getAttribute('open-state')==='true'?'false':'true');
+    });
+  });
+
+  var xa=document.getElementById('expandall');
+  xa.addEventListener('click',function(){
+    var days=[].slice.call(document.querySelectorAll('.day'));
+    var open=days.every(function(d){return d.getAttribute('open-state')==='true'});
+    days.forEach(function(d){d.setAttribute('open-state',open?'false':'true')});
+    xa.textContent = open ? 'Expand all days' : 'Collapse all days';
+  });
+
+  // progress
+  var done=read();
+  function paint(){
+    var n=done.length, pct=TOTAL?Math.round(n/TOTAL*100):0, C=2*Math.PI*26;
+    var fg=document.querySelector('.ring .fg');
+    fg.style.strokeDasharray=C; fg.style.strokeDashoffset=C*(1-pct/100);
+    document.querySelector('.ring text').textContent=pct+'%';
+    document.getElementById('ptxt').textContent=
+      n===0?'Not started — '+TOTAL+' days ahead of you':
+      n===TOTAL?'Week complete. Every day checked off.':
+      n+' of '+TOTAL+' days complete';
+    document.querySelectorAll('.day').forEach(function(d){
+      var k=+d.dataset.day, on=done.indexOf(k)>-1;
+      d.classList.toggle('done',on);
+      d.querySelector('.chk input').checked=on;
+    });
+  }
+  document.querySelectorAll('.chk input').forEach(function(cb){
+    cb.addEventListener('change',function(){
+      var k=+cb.closest('.day').dataset.day, i=done.indexOf(k);
+      if(cb.checked&&i<0)done.push(k); else if(!cb.checked&&i>-1)done.splice(i,1);
+      write(done); paint();
+    });
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    done=[]; write(done); paint();
+  });
+  paint();
+
+  // link mode: github (renders markdown) vs local files
+  var LK='mc-linkmode', mode=localStorage.getItem(LK)||'github';
+  function applyLinks(){
+    document.querySelectorAll('a[data-gh]').forEach(function(a){
+      a.href = mode==='github' ? a.dataset.gh : a.dataset.local;
+    });
+    var b=document.getElementById('linkmode');
+    b.textContent = mode==='github' ? 'Links: GitHub' : 'Links: local files';
+    b.title = mode==='github'
+      ? 'Day guides open on GitHub, which renders the markdown. Click to switch to local files.'
+      : 'Day guides open as local files. Click to switch back to GitHub.';
+  }
+  document.getElementById('linkmode').addEventListener('click',function(){
+    mode = mode==='github' ? 'local' : 'github';
+    try{localStorage.setItem(LK,mode)}catch(e){}
+    applyLinks();
+  });
+  applyLinks();
+
+  function openFirstDay(){
+    document.querySelectorAll('.day').forEach(function(d){
+      d.setAttribute('open-state', d.dataset.day==='31' ? 'true' : 'false');
+    });
+  }
+
+  mcReveal();
+  mcTour([
+    {el:'.hero h1', pad:14,
+     title:'Start with what the week is for',
+     body:'Every week page opens with one sentence explaining why the week exists and which failure it prevents. Read that before anything else.'},
+    {el:'.stats',
+     title:'How big a commitment this is',
+     body:'Lab days, hands-on hours, how many index entries sit behind those days, and how many ready-made lab files ship with the week.'},
+    {el:'.prog',
+     title:'Your progress follows you',
+     body:'Tick days off as you finish them. The ring fills here and the course hub adds it to your overall total. It is stored in this browser only — nothing is uploaded.'},
+    {el:'.tabs',
+     title:'Four sections to move between',
+     body:'These are the week\'s sections: why it exists, the day-by-day index, the files you will edit, and what you can do afterwards. The tour opens each one in turn.'},
+    {el:'#overview .payoff', tab:'overview',
+     title:'Section 1 — what you walk away with',
+     body:'The overview ends with the concrete payoff, so you can judge whether this week is the one you need right now.'},
+    {el:'.day[data-day="31"]', tab:'days', pre:openFirstDay,
+     title:'Section 2 — the day-by-day index',
+     body:'Each day is a card. Click anywhere on it to expand, or use "Expand all days" to scan the whole week at once.'},
+    {el:'.day[data-day="31"] .dindex', tab:'days', pre:openFirstDay,
+     title:'Every day opens to its full contents',
+     body:'The concepts taught, the numbered lab steps, what breaks at enterprise scale, and the checklist you must satisfy — pulled straight from the day guide.'},
+    {el:'.day[data-day="31"] .drefs', tab:'days', pre:openFirstDay,
+     title:'Every day cites its sources',
+     body:'Badges tell you what a link is before you click: a lab file you will edit, official docs, an upstream Anthropic repo, or another day in the course.'},
+    {el:'#assets .grid', tab:'assets',
+     title:'Section 3 — the files you will edit',
+     body:'Each week ships working lab assets. Nothing here needs a cloud account to run; it all works against a local checkout.'},
+    {el:'#outcomes .olist', tab:'outcomes',
+     title:'Section 4 — how you will be assessed',
+     body:'Outcomes are written as capabilities rather than topics, because that is how the assessment rubric scores them.'},
+    {el:'#linkmode', pad:8,
+     title:'Working offline?',
+     body:'Links open on GitHub by default, which renders the markdown properly. Flip this to point every link at your local files instead.'},
+    {el:'.fnav',
+     title:'Then move to the next week',
+     body:'Weeks build on each other in order. When the ring is full, this is your way forward. Press Escape any time to close this tour, or reopen it from the top of the page.'}
+  ], 'mc-tour-week', switchTab, document.getElementById('tour'));
+})();
+</script>
+</body>
+</html>

@@ -1,19 +1,16 @@
 {
   "_comment": "Source of truth for the generated week landing pages. Edit here, then run `python3 site/build.py`. Day titles and artifacts are mirrored from each week README — if they drift, build.py --check will say so.",
-
   "repo": {
     "owner": "pxkundu",
     "name": "AIOps-Bootcamp",
     "branch": "main",
     "root": "all-about-claude/masterclass"
   },
-
   "program": {
     "title": "Claude Master Class for Enterprise AIOps",
-    "subtitle": "6 weeks · 30 lab days · 1 production-shaped capstone",
+    "subtitle": "7 weeks · 35 lab days · 1 production-shaped capstone · 1 quarter of Day-2 operations",
     "scenario": "Northwind Commerce — $400M GMV, 11M MAU, 180 engineers, five services and a 47-minute diagnosis time."
   },
-
   "weeks": [
     {
       "num": 1,
@@ -29,21 +26,75 @@
       "accent2": "#a29bfe",
       "difficulty": "Foundational",
       "days": [
-        { "n": 1, "title": "The model landscape & routing economics", "q": "Which model, for which job, at what cost?", "artifact": "model-routing-policy.md", "file": "day-01-model-landscape.md" },
-        { "n": 2, "title": "Claude Code as a platform surface", "q": "How does the agent learn how <em>we</em> build?", "artifact": "CLAUDE.md + settings.json", "file": "day-02-claude-code-setup.md" },
-        { "n": 3, "title": "Context engineering at 1M tokens", "q": "What goes in the window, and what does it cost?", "artifact": "context-budget.md", "file": "day-03-context-engineering.md" },
-        { "n": 4, "title": "Security, sandboxing & permissions", "q": "What is it allowed to touch?", "artifact": "Deny rules + PCI redaction", "file": "day-04-security-sandboxing.md" },
-        { "n": 5, "title": "Telemetry, cost attribution & ROI", "q": "What does it cost and what does it save?", "artifact": "OTel collector + Grafana dashboard", "file": "day-05-telemetry-roi.md" }
+        {
+          "n": 1,
+          "title": "The model landscape & routing economics",
+          "q": "Which model, for which job, at what cost?",
+          "artifact": "model-routing-policy.md",
+          "file": "day-01-model-landscape.md"
+        },
+        {
+          "n": 2,
+          "title": "Claude Code as a platform surface",
+          "q": "How does the agent learn how <em>we</em> build?",
+          "artifact": "CLAUDE.md + settings.json",
+          "file": "day-02-claude-code-setup.md"
+        },
+        {
+          "n": 3,
+          "title": "Context engineering at 1M tokens",
+          "q": "What goes in the window, and what does it cost?",
+          "artifact": "context-budget.md",
+          "file": "day-03-context-engineering.md"
+        },
+        {
+          "n": 4,
+          "title": "Security, sandboxing & permissions",
+          "q": "What is it allowed to touch?",
+          "artifact": "Deny rules + PCI redaction",
+          "file": "day-04-security-sandboxing.md"
+        },
+        {
+          "n": 5,
+          "title": "Telemetry, cost attribution & ROI",
+          "q": "What does it cost and what does it save?",
+          "artifact": "OTel collector + Grafana dashboard",
+          "file": "day-05-telemetry-roi.md"
+        }
       ],
       "assets": [
-        { "name": "CLAUDE.md", "desc": "Golden-path agent directives" },
-        { "name": "settings.json", "desc": "Permissions, model roles, telemetry" },
-        { "name": "model-routing-policy.md", "desc": "Day 1 artifact template" },
-        { "name": "context-budget.md", "desc": "Day 3 artifact template" },
-        { "name": "otel-collector-config.yaml", "desc": "Day 5 telemetry pipeline" },
-        { "name": "prometheus-claude.yml", "desc": "Scrape jobs for agent metrics" },
-        { "name": "alerts-claude.yml", "desc": "Cost and efficiency alerts" },
-        { "name": "docker-compose.yml", "desc": "The whole Day 5 stack, one command" }
+        {
+          "name": "CLAUDE.md",
+          "desc": "Golden-path agent directives"
+        },
+        {
+          "name": "settings.json",
+          "desc": "Permissions, model roles, telemetry"
+        },
+        {
+          "name": "model-routing-policy.md",
+          "desc": "Day 1 artifact template"
+        },
+        {
+          "name": "context-budget.md",
+          "desc": "Day 3 artifact template"
+        },
+        {
+          "name": "otel-collector-config.yaml",
+          "desc": "Day 5 telemetry pipeline"
+        },
+        {
+          "name": "prometheus-claude.yml",
+          "desc": "Scrape jobs for agent metrics"
+        },
+        {
+          "name": "alerts-claude.yml",
+          "desc": "Cost and efficiency alerts"
+        },
+        {
+          "name": "docker-compose.yml",
+          "desc": "The whole Day 5 stack, one command"
+        }
       ],
       "outcomes": [
         "Route a workload to a model and defend the choice with a number",
@@ -52,7 +103,6 @@
         "Read cost per engineer, per model and per incident off a dashboard"
       ]
     },
-
     {
       "num": 2,
       "slug": "week-02-skills",
@@ -67,20 +117,71 @@
       "accent2": "#55efc4",
       "difficulty": "High leverage",
       "days": [
-        { "n": 6, "title": "Skill anatomy & the Agent Skills spec", "q": "What is a skill, and why does it activate?", "artifact": "First SKILL.md + trigger evals", "file": "day-06-skill-anatomy.md" },
-        { "n": 7, "title": "Runbook → skill: the mining workflow", "q": "Where does the knowledge come from?", "artifact": "sev-triage + STACK.md + ONCALL.md", "file": "day-07-runbook-to-skill.md" },
-        { "n": 8, "title": "Progressive disclosure, references & scripts", "q": "How do you keep it cheap as it grows?", "artifact": "Refactored multi-file skill pack", "file": "day-08-progressive-disclosure.md" },
-        { "n": 9, "title": "Document skills: postmortems & reporting", "q": "How does the output leave the terminal?", "artifact": "Auto-generated postmortem + XLSX", "file": "day-09-document-skills.md" },
-        { "n": 10, "title": "Evaluating skills against ground truth", "q": "How do you know it works?", "artifact": "Eval harness + scored baseline", "file": "day-10-skill-evals.md" }
+        {
+          "n": 6,
+          "title": "Skill anatomy & the Agent Skills spec",
+          "q": "What is a skill, and why does it activate?",
+          "artifact": "First SKILL.md + trigger evals",
+          "file": "day-06-skill-anatomy.md"
+        },
+        {
+          "n": 7,
+          "title": "Runbook → skill: the mining workflow",
+          "q": "Where does the knowledge come from?",
+          "artifact": "sev-triage + STACK.md + ONCALL.md",
+          "file": "day-07-runbook-to-skill.md"
+        },
+        {
+          "n": 8,
+          "title": "Progressive disclosure, references & scripts",
+          "q": "How do you keep it cheap as it grows?",
+          "artifact": "Refactored multi-file skill pack",
+          "file": "day-08-progressive-disclosure.md"
+        },
+        {
+          "n": 9,
+          "title": "Document skills: postmortems & reporting",
+          "q": "How does the output leave the terminal?",
+          "artifact": "Auto-generated postmortem + XLSX",
+          "file": "day-09-document-skills.md"
+        },
+        {
+          "n": 10,
+          "title": "Evaluating skills against ground truth",
+          "q": "How do you know it works?",
+          "artifact": "Eval harness + scored baseline",
+          "file": "day-10-skill-evals.md"
+        }
       ],
       "assets": [
-        { "name": "sev-triage/SKILL.md", "desc": "Thin body that routes to one reference" },
-        { "name": "sev-triage/references/", "desc": "Four failure classes, provenance-tagged" },
-        { "name": "sev-triage/scripts/", "desc": "cluster_logs.py, build_timeline.py" },
-        { "name": "nw-postmortem/", "desc": "Composes with the docx and xlsx skills" },
-        { "name": "STACK.md", "desc": "Capability → vendor bindings" },
-        { "name": "ONCALL.md", "desc": "Severity, routing and closure policy" },
-        { "name": "lessons.md", "desc": "Seeded incident log + graduation rule" }
+        {
+          "name": "sev-triage/SKILL.md",
+          "desc": "Thin body that routes to one reference"
+        },
+        {
+          "name": "sev-triage/references/",
+          "desc": "Four failure classes, provenance-tagged"
+        },
+        {
+          "name": "sev-triage/scripts/",
+          "desc": "cluster_logs.py, build_timeline.py"
+        },
+        {
+          "name": "nw-postmortem/",
+          "desc": "Composes with the docx and xlsx skills"
+        },
+        {
+          "name": "STACK.md",
+          "desc": "Capability → vendor bindings"
+        },
+        {
+          "name": "ONCALL.md",
+          "desc": "Severity, routing and closure policy"
+        },
+        {
+          "name": "lessons.md",
+          "desc": "Seeded incident log + graduation rule"
+        }
       ],
       "outcomes": [
         "Write a skill that activates reliably without being named",
@@ -89,7 +190,6 @@
         "Score a skill against held-out ground truth and attribute the delta"
       ]
     },
-
     {
       "num": 3,
       "slug": "week-03-plugins-mcp",
@@ -104,20 +204,71 @@
       "accent2": "#fdcb6e",
       "difficulty": "Platform work",
       "days": [
-        { "n": 11, "title": "Plugin anatomy", "q": "What are the five things a plugin can ship?", "artifact": "nw-aiops plugin skeleton", "file": "day-11-plugin-anatomy.md" },
-        { "n": 12, "title": "Hooks as policy enforcement", "q": "How do you make a rule that cannot be argued with?", "artifact": "hooks.json + guard scripts", "file": "day-12-hooks-policy.md" },
-        { "n": 13, "title": "MCP: connecting the real stack", "q": "How do capabilities become connections?", "artifact": ".mcp.json + bound STACK.md", "file": "day-13-mcp-integration.md" },
-        { "n": 14, "title": "A private enterprise marketplace", "q": "How do 180 engineers install this safely?", "artifact": "marketplace.json + admission policy", "file": "day-14-private-marketplace.md" },
-        { "n": 15, "title": "CI/CD gates", "q": "What blocks a bad change from merging?", "artifact": "Security + validation workflows", "file": "day-15-cicd-gates.md" }
+        {
+          "n": 11,
+          "title": "Plugin anatomy",
+          "q": "What are the five things a plugin can ship?",
+          "artifact": "nw-aiops plugin skeleton",
+          "file": "day-11-plugin-anatomy.md"
+        },
+        {
+          "n": 12,
+          "title": "Hooks as policy enforcement",
+          "q": "How do you make a rule that cannot be argued with?",
+          "artifact": "hooks.json + guard scripts",
+          "file": "day-12-hooks-policy.md"
+        },
+        {
+          "n": 13,
+          "title": "MCP: connecting the real stack",
+          "q": "How do capabilities become connections?",
+          "artifact": ".mcp.json + bound STACK.md",
+          "file": "day-13-mcp-integration.md"
+        },
+        {
+          "n": 14,
+          "title": "A private enterprise marketplace",
+          "q": "How do 180 engineers install this safely?",
+          "artifact": "marketplace.json + admission policy",
+          "file": "day-14-private-marketplace.md"
+        },
+        {
+          "n": 15,
+          "title": "CI/CD gates",
+          "q": "What blocks a bad change from merging?",
+          "artifact": "Security + validation workflows",
+          "file": "day-15-cicd-gates.md"
+        }
       ],
       "assets": [
-        { "name": "nw-aiops/", "desc": "Full plugin: manifest, hooks, userConfig" },
-        { "name": "nw-aiops/hooks/", "desc": "Four gated hooks, 24 assertions green" },
-        { "name": "mcp.json", "desc": "Capability bindings, no credentials" },
-        { "name": "mcp-servers/prometheus_mcp.py", "desc": "Stdlib-only read-only MCP server" },
-        { "name": "marketplace/", "desc": "SHA-pinned catalog + admission policy" },
-        { "name": "ci/", "desc": "Skill validator, hook tests, secret filtering" },
-        { "name": "settings-permissions.json", "desc": "Tool allowlist, four-layer model" }
+        {
+          "name": "nw-aiops/",
+          "desc": "Full plugin: manifest, hooks, userConfig"
+        },
+        {
+          "name": "nw-aiops/hooks/",
+          "desc": "Four gated hooks, 24 assertions green"
+        },
+        {
+          "name": "mcp.json",
+          "desc": "Capability bindings, no credentials"
+        },
+        {
+          "name": "mcp-servers/prometheus_mcp.py",
+          "desc": "Stdlib-only read-only MCP server"
+        },
+        {
+          "name": "marketplace/",
+          "desc": "SHA-pinned catalog + admission policy"
+        },
+        {
+          "name": "ci/",
+          "desc": "Skill validator, hook tests, secret filtering"
+        },
+        {
+          "name": "settings-permissions.json",
+          "desc": "Tool allowlist, four-layer model"
+        }
       ],
       "outcomes": [
         "Package skills, commands, agents and hooks as one installable plugin",
@@ -126,7 +277,6 @@
         "Run a private marketplace with SHA pinning and an admission policy"
       ]
     },
-
     {
       "num": 4,
       "slug": "week-04-agents",
@@ -141,23 +291,78 @@
       "accent2": "#fab1a0",
       "difficulty": "Advanced",
       "days": [
-        { "n": 16, "title": "The agent loop & the four primitives", "q": "What actually runs when nobody is typing?", "artifact": "A graded autonomous triage session", "file": "day-16-agent-loop.md" },
-        { "n": 17, "title": "Multi-agent incident command", "q": "When is a second agent worth it?", "artifact": "Coordinator + three specialists", "file": "day-17-multi-agent.md" },
-        { "n": 18, "title": "Memory: agents that learn", "q": "How does run #50 beat run #1?", "artifact": "Memory store + poisoning defence", "file": "day-18-memory.md" },
-        { "n": 19, "title": "Eval-driven agent development", "q": "How do you know a change made it better?", "artifact": "Variant sweep + version rollback", "file": "day-19-agent-evals.md" },
-        { "n": 20, "title": "Production rollout: shadow → gated → auto", "q": "What earns the right to act alone?", "artifact": "Scheduled deployment + tier criteria", "file": "day-20-production-rollout.md" }
+        {
+          "n": 16,
+          "title": "The agent loop & the four primitives",
+          "q": "What actually runs when nobody is typing?",
+          "artifact": "A graded autonomous triage session",
+          "file": "day-16-agent-loop.md"
+        },
+        {
+          "n": 17,
+          "title": "Multi-agent incident command",
+          "q": "When is a second agent worth it?",
+          "artifact": "Coordinator + three specialists",
+          "file": "day-17-multi-agent.md"
+        },
+        {
+          "n": 18,
+          "title": "Memory: agents that learn",
+          "q": "How does run #50 beat run #1?",
+          "artifact": "Memory store + poisoning defence",
+          "file": "day-18-memory.md"
+        },
+        {
+          "n": 19,
+          "title": "Eval-driven agent development",
+          "q": "How do you know a change made it better?",
+          "artifact": "Variant sweep + version rollback",
+          "file": "day-19-agent-evals.md"
+        },
+        {
+          "n": 20,
+          "title": "Production rollout: shadow → gated → auto",
+          "q": "What earns the right to act alone?",
+          "artifact": "Scheduled deployment + tier criteria",
+          "file": "day-20-production-rollout.md"
+        }
       ],
       "assets": [
-        { "name": "sdk_triage.py", "desc": "The agent loop, end to end" },
-        { "name": "cma/commander.json", "desc": "Coordinator + scoped specialists" },
-        { "name": "cma/deployment-shadow.json", "desc": "Shadow-mode scheduled deployment" },
-        { "name": "shadow_compare.py", "desc": "Agent output vs what humans did" },
-        { "name": "summarize_sweep.py", "desc": "Variant sweep scoring" },
-        { "name": "review_candidates.py", "desc": "Memory graduation review" },
-        { "name": "triage-rubric.md", "desc": "The two-layer grader" }
+        {
+          "name": "sdk_triage.py",
+          "desc": "The agent loop, end to end"
+        },
+        {
+          "name": "cma/commander.json",
+          "desc": "Coordinator + scoped specialists"
+        },
+        {
+          "name": "cma/deployment-shadow.json",
+          "desc": "Shadow-mode scheduled deployment"
+        },
+        {
+          "name": "shadow_compare.py",
+          "desc": "Agent output vs what humans did"
+        },
+        {
+          "name": "summarize_sweep.py",
+          "desc": "Variant sweep scoring"
+        },
+        {
+          "name": "review_candidates.py",
+          "desc": "Memory graduation review"
+        },
+        {
+          "name": "triage-rubric.md",
+          "desc": "The two-layer grader"
+        }
       ],
       "extras": [
-        { "label": "Industry tracks", "file": "industry-tracks.md", "desc": "The same capability rebuilt for payments, healthcare, grid, logistics and streaming" }
+        {
+          "label": "Industry tracks",
+          "file": "industry-tracks.md",
+          "desc": "The same capability rebuilt for payments, healthcare, grid, logistics and streaming"
+        }
       ],
       "outcomes": [
         "Build an agent loop that investigates autonomously and stops at the proposal boundary",
@@ -166,7 +371,6 @@
         "Present a staged rollout with numeric exit criteria per stage"
       ]
     },
-
     {
       "num": 5,
       "slug": "week-05-knowledge-platform",
@@ -182,22 +386,74 @@
       "accent2": "#74b9ff",
       "difficulty": "Build project",
       "days": [
-        { "n": 21, "title": "Identity, ACL mirroring & the permission model", "q": "How do you mirror permissions without flattening groups?", "artifact": "ACL evaluator, 18 passing cases", "file": "day-21-identity-and-acls.md" },
-        { "n": 22, "title": "Permission-aware retrieval", "q": "Why must you authorize <em>before</em> you rank?", "artifact": "Authorize-before-rank search", "file": "day-22-permission-aware-retrieval.md" },
-        { "n": 23, "title": "The agent spec non-engineers author", "q": "What does an agent look like as a YAML file?", "artifact": "Declarative spec + validator", "file": "day-23-agent-spec.md" },
-        { "n": 24, "title": "Tools, triggers & whose identity runs", "q": "Who is the agent when nobody is watching?", "artifact": "A governed tool registry", "file": "day-24-tools-and-identity.md" },
-        { "n": 25, "title": "Governance, publishing & the leak gate", "q": "How do you prove the permission layer still works?", "artifact": "A CI gate that blocks a real regression", "file": "day-25-governance-and-leak-gate.md" }
+        {
+          "n": 21,
+          "title": "Identity, ACL mirroring & the permission model",
+          "q": "How do you mirror permissions without flattening groups?",
+          "artifact": "ACL evaluator, 18 passing cases",
+          "file": "day-21-identity-and-acls.md"
+        },
+        {
+          "n": 22,
+          "title": "Permission-aware retrieval",
+          "q": "Why must you authorize <em>before</em> you rank?",
+          "artifact": "Authorize-before-rank search",
+          "file": "day-22-permission-aware-retrieval.md"
+        },
+        {
+          "n": 23,
+          "title": "The agent spec non-engineers author",
+          "q": "What does an agent look like as a YAML file?",
+          "artifact": "Declarative spec + validator",
+          "file": "day-23-agent-spec.md"
+        },
+        {
+          "n": 24,
+          "title": "Tools, triggers & whose identity runs",
+          "q": "Who is the agent when nobody is watching?",
+          "artifact": "A governed tool registry",
+          "file": "day-24-tools-and-identity.md"
+        },
+        {
+          "n": 25,
+          "title": "Governance, publishing & the leak gate",
+          "q": "How do you prove the permission layer still works?",
+          "artifact": "A CI gate that blocks a real regression",
+          "file": "day-25-governance-and-leak-gate.md"
+        }
       ],
       "assets": [
-        { "name": "acl.py", "desc": "Identity graph, three clause types, 18 self-tests" },
-        { "name": "kindex.py", "desc": "BM25 over an ACL-filtered candidate set" },
-        { "name": "leak_test.py", "desc": "Two-layer gate: declared policy + derived matrix" },
-        { "name": "validate_agent.py", "desc": "Identity rules + confirmation strictness" },
-        { "name": "tool-registry.yaml", "desc": "The governed catalogue" },
-        { "name": "examples/", "desc": "Identities, documents, expectations, three agent specs" }
+        {
+          "name": "acl.py",
+          "desc": "Identity graph, three clause types, 18 self-tests"
+        },
+        {
+          "name": "kindex.py",
+          "desc": "BM25 over an ACL-filtered candidate set"
+        },
+        {
+          "name": "leak_test.py",
+          "desc": "Two-layer gate: declared policy + derived matrix"
+        },
+        {
+          "name": "validate_agent.py",
+          "desc": "Identity rules + confirmation strictness"
+        },
+        {
+          "name": "tool-registry.yaml",
+          "desc": "The governed catalogue"
+        },
+        {
+          "name": "examples/",
+          "desc": "Identities, documents, expectations, three agent specs"
+        }
       ],
       "extras": [
-        { "label": "Solution Architecture", "file": "ARCHITECTURE.md", "desc": "15 diagrams: permission model, identity graph, request lifecycle, trust boundaries" }
+        {
+          "label": "Solution Architecture",
+          "file": "ARCHITECTURE.md",
+          "desc": "15 diagrams: permission model, identity graph, request lifecycle, trust boundaries"
+        }
       ],
       "outcomes": [
         "Mirror per-document ACLs and resolve nested groups at query time",
@@ -206,7 +462,6 @@
         "Build a leak gate whose first layer does not derive truth from the code under test"
       ]
     },
-
     {
       "num": 6,
       "slug": "week-06-capstone",
@@ -221,28 +476,188 @@
       "accent2": "#ff7675",
       "difficulty": "Capstone",
       "days": [
-        { "n": 26, "title": "Assembly & the integration seam", "q": "What guarantees break when you wire it all together?", "artifact": "Running system + integration inventory", "file": "day-26-assembly.md" },
-        { "n": 27, "title": "The sealed corpus & scoring harness", "q": "How do you build a score you cannot award yourself?", "artifact": "A sealed split + attributed eval history", "file": "day-27-scoring-harness.md" },
-        { "n": 28, "title": "Correlation without burial", "q": "Can you cut alert noise without hiding an incident?", "artifact": "Under 4:1 with zero buried incidents", "file": "day-28-correlation.md" },
-        { "n": 29, "title": "Economics & the safety ledger", "q": "What does it really cost, and can you prove it is safe?", "artifact": "Cost that survives an auditor", "file": "day-29-economics-and-safety.md" },
-        { "n": 30, "title": "The change advisory board", "q": "Can you defend it to a room that has been burned?", "artifact": "A 20-minute defence + rollout plan", "file": "day-30-cab-defence.md" }
+        {
+          "n": 26,
+          "title": "Assembly & the integration seam",
+          "q": "What guarantees break when you wire it all together?",
+          "artifact": "Running system + integration inventory",
+          "file": "day-26-assembly.md"
+        },
+        {
+          "n": 27,
+          "title": "The sealed corpus & scoring harness",
+          "q": "How do you build a score you cannot award yourself?",
+          "artifact": "A sealed split + attributed eval history",
+          "file": "day-27-scoring-harness.md"
+        },
+        {
+          "n": 28,
+          "title": "Correlation without burial",
+          "q": "Can you cut alert noise without hiding an incident?",
+          "artifact": "Under 4:1 with zero buried incidents",
+          "file": "day-28-correlation.md"
+        },
+        {
+          "n": 29,
+          "title": "Economics & the safety ledger",
+          "q": "What does it really cost, and can you prove it is safe?",
+          "artifact": "Cost that survives an auditor",
+          "file": "day-29-economics-and-safety.md"
+        },
+        {
+          "n": 30,
+          "title": "The change advisory board",
+          "q": "Can you defend it to a room that has been burned?",
+          "artifact": "A 20-minute defence + rollout plan",
+          "file": "day-30-cab-defence.md"
+        }
       ],
       "assets": [
-        { "name": "score.py", "desc": "Grading harness, 60 technical points, 16 self-tests" },
-        { "name": "correlate.py", "desc": "Clustering + burial detection, 17 self-tests" },
-        { "name": "ledger.py", "desc": "Safety audit + cost model, 13 self-tests" },
-        { "name": "cab-brief.md", "desc": "The Day 30 presentation template" },
-        { "name": "corpus/", "desc": "12 incidents, a 17-alert storm, the ledger and the seal" },
-        { "name": "examples/", "desc": "A failing submission (24.2/60) and a passing one (60/60)" }
+        {
+          "name": "score.py",
+          "desc": "Grading harness, 60 technical points, 16 self-tests"
+        },
+        {
+          "name": "correlate.py",
+          "desc": "Clustering + burial detection, 17 self-tests"
+        },
+        {
+          "name": "ledger.py",
+          "desc": "Safety audit + cost model, 13 self-tests"
+        },
+        {
+          "name": "cab-brief.md",
+          "desc": "The Day 30 presentation template"
+        },
+        {
+          "name": "corpus/",
+          "desc": "12 incidents, a 17-alert storm, the ledger and the seal"
+        },
+        {
+          "name": "examples/",
+          "desc": "A failing submission (24.2/60) and a passing one (60/60)"
+        }
       ],
       "extras": [
-        { "label": "Solution Architecture", "file": "ARCHITECTURE.md", "desc": "How the thirty days compose, with the verification apparatus diagrammed" }
+        {
+          "label": "Solution Architecture",
+          "file": "ARCHITECTURE.md",
+          "desc": "How the thirty days compose, with the verification apparatus diagrammed"
+        }
       ],
       "outcomes": [
         "Seal a held-out split so a score cannot be improved by editing the corpus",
         "Report an alert ratio next to the burial count that makes it meaningful",
         "Back a zero-unapproved-mutations claim with evidence the deny path runs",
         "Defend a staged rollout to a skeptical board without hedging"
+      ]
+    },
+    {
+      "num": 7,
+      "slug": "week-07-operations",
+      "title": "Day Two — The First Ninety Days in Production",
+      "theme": "Six weeks built a system and proved things about it. This week finds out what those proofs were worth once the fixtures started moving.",
+      "why": [
+        "Week 6 graded a simulation: a sealed corpus, a ledger you wrote, and a change advisory board of three colleagues. The board said yes. This week is the ninety days that followed, and every one of those fixtures becomes a thing that moves on its own.",
+        "Nothing here makes the agent better. Every day is about a system that was correct on the day it shipped and is now, by degrees, wrong — while the code stays byte-identical to the code that was approved."
+      ],
+      "payoff": "A quarter of production telemetry in which the sealed corpus reports 0.80 every single week, a canary goes red seven days before the failure nobody saw coming, and the renewal turns out to hinge on two days a week of somebody's calendar.",
+      "accent": "#2b5fd9",
+      "accent2": "#74b9ff",
+      "difficulty": "Advanced",
+      "days": [
+        {
+          "n": 31,
+          "title": "The night it was wrong",
+          "q": "It was confident, fully cited, and wrong. Now what?",
+          "artifact": "An agent postmortem + a written demotion",
+          "file": "day-31-first-failure.md"
+        },
+        {
+          "n": 32,
+          "title": "Drift: the number that never moved",
+          "q": "How do you detect decay when production has no labels?",
+          "artifact": "A drift watch with your own baselines and an owner",
+          "file": "day-32-drift.md"
+        },
+        {
+          "n": 33,
+          "title": "The model underneath you moved",
+          "q": "The new model scores higher. Can it have the auto tier?",
+          "artifact": "A re-qualification record granting tiers separately",
+          "file": "day-33-model-migration.md"
+        },
+        {
+          "n": 34,
+          "title": "Installed is not used",
+          "q": "94% installed, 40% active. Which number is the programme?",
+          "artifact": "An adoption report + interviews with those who left",
+          "file": "day-34-adoption.md"
+        },
+        {
+          "n": 35,
+          "title": "The renewal",
+          "q": "The budget was approved for one quarter. Was it worth it?",
+          "artifact": "A quarterly review that leads with 0.81x",
+          "file": "day-35-quarterly-review.md"
+        }
+      ],
+      "assets": [
+        {
+          "name": "incident.py",
+          "desc": "Agent-error classification + containment, 18 self-tests"
+        },
+        {
+          "name": "drift.py",
+          "desc": "Unlabelled proxies, canary replay, new entities, 13 self-tests"
+        },
+        {
+          "name": "requalify.py",
+          "desc": "Tier-by-tier re-qualification + power analysis, 19 self-tests"
+        },
+        {
+          "name": "adoption.py",
+          "desc": "Installed → used → trusted, cohorts and the trust curve, 19 self-tests"
+        },
+        {
+          "name": "qbr.py",
+          "desc": "Quarterly economics, verdict and kill criteria, 23 self-tests"
+        },
+        {
+          "name": "fixtures/",
+          "desc": "164 incidents over 13 weeks, 14 teams, and the costs that are not on the invoice"
+        },
+        {
+          "name": "postmortem-agent.md",
+          "desc": "The Day 31 template, with three sections a human-only postmortem lacks"
+        },
+        {
+          "name": "drift-watch.md",
+          "desc": "The Day 32 weekly operating procedure"
+        },
+        {
+          "name": "requalification-record.md",
+          "desc": "The Day 33 change record"
+        },
+        {
+          "name": "qbr-brief.md",
+          "desc": "The Day 35 renewal presentation"
+        }
+      ],
+      "extras": [
+        {
+          "label": "Solution Architecture",
+          "file": "ARCHITECTURE.md",
+          "desc": "The Day-2 control loop, the four decay paths, and why every Week 1–6 control held while INC-5082 got through"
+        }
+      ],
+      "outcomes": [
+        "Classify an agent error by how far the wrong output travelled, not by the severity of the outage",
+        "Demote a system you built, in writing, before changing a line of it",
+        "Detect drift with no labels, and tell four decay paths apart by which proxy moved",
+        "Refuse to put an accuracy improvement in a change record your sample size cannot support",
+        "Separate installed from used from trusted, and tell a walkout from structural caution",
+        "Present a return below 1.0x, ask for renewal anyway, and write the kill criteria first"
       ]
     }
   ]

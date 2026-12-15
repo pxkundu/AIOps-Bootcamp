@@ -220,6 +220,14 @@ That is what they are for.
 
 ---
 
+## ➡️ And then it runs
+
+The board said yes. [Week 7](../week-07-operations/README.md) is the ninety days that followed — the quarter in which the sealed corpus keeps reporting 0.80 while a service it has never heard of breaks checkout, and the budget that was approved for exactly three months comes up for renewal.
+
+The apparatus you just built is what makes that quarter survivable. It is not what makes it easy.
+
+---
+
 ## 📚 Going deeper
 
 - [`ASSESSMENT.md`](../ASSESSMENT.md) — the full rubric and self-certification checklist
@@ -230,5 +238,5 @@ That is what they are for.
 ---
 
 <p align="center">
-  <a href="day-29-economics-and-safety.md">⬅️ Day 29</a> | <strong>Day 30</strong> | <a href="../README.md">Master Class ➡️</a>
+  <a href="day-29-economics-and-safety.md">⬅️ Day 29</a> | <strong>Day 30</strong> | <a href="../week-07-operations/README.md">Week 7 ➡️</a>
 </p>

@@ -1,0 +1,46 @@
+{
+  "_comment": "Day 35. Everything the quarter cost that does not appear on the model bill. Most quoted AI ROI figures omit this file entirely, which is why they are so good.",
+
+  "quarter": {"label": "2026-Q4", "start": "2026-09-07", "end": "2026-12-06", "weeks": 13},
+
+  "rates": {
+    "engineer_hourly_usd": 95.0,
+    "_note": "Same rate Week 6's ledger.py uses, so the two numbers are comparable."
+  },
+
+  "model_spend_usd": {
+    "incident_runs": 356.0,
+    "_incident_note": "Recomputed from tokens in production.jsonl by qbr.py — not read from this file.",
+    "interactive_usage": 8980.0,
+    "_interactive_note": "180 engineers using Claude Code day to day, from the Day 5 dashboard. Not attributable to incidents, but it is on the same invoice and the same budget line.",
+    "evals_and_canaries": 410.0
+  },
+
+  "budget_usd": {"monthly": 4000.0, "approved_months": 3},
+
+  "engineer_time_hours": {
+    "platform_maintenance": 208.0,
+    "_maintenance_note": "0.4 FTE for 13 weeks. Skill updates, reference-file corrections, eval upkeep, keeping STACK.md true. This is the single largest cost of the quarter and the one nobody forecasts.",
+    "eval_harness_upkeep": 46.0,
+    "agent_oncall": 31.0,
+    "_oncall_note": "Someone is on call for the agent itself: failed runs, stuck proposals, the week-8 demotion.",
+    "incident_5082_response": 5.2,
+    "incident_5082_followup": 22.0,
+    "_followup_note": "Postmortem, compliance filing SEC-2291, the demotion decision, re-qualification of the dependency graph."
+  },
+
+  "baseline": {
+    "_note": "From SCENARIO.md. These are the numbers the quarter is measured against.",
+    "diagnosis_minutes": 47,
+    "postmortem_hours": 4.0,
+    "postmortem_completion_rate": 0.31,
+    "repeat_incident_rate": 0.38
+  },
+
+  "observed": {
+    "_note": "Measured over the quarter. The postmortem numbers are the interesting ones: completion went up AND time per postmortem went down, and only one of those is a cost saving.",
+    "postmortem_hours": 0.83,
+    "postmortem_completion_rate": 0.88,
+    "repeat_incident_rate": 0.24
+  }
+}

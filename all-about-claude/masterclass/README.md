@@ -1,9 +1,9 @@
 # Claude Master Class for Enterprise AIOps
 
-> **6 weeks · 30 lab days · 1 production-shaped capstone**
+> **7 weeks · 35 lab days · 1 production-shaped capstone · 1 quarter of Day-2 operations**
 > Built on Anthropic's official open-source repositories and the Claude developer platform.
 
-> **Interactive course map:** **[Open it in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/)** — six week pages with a
+> **Interactive course map:** **[Open it in your browser →](https://pxkundu.github.io/AIOps-Bootcamp/all-about-claude/masterclass/)** — seven week pages with a
 > day-by-day index, lab-asset tour and a progress tracker that remembers where you got to.
 > Offline, open [`index.html`](index.html) from this folder; it needs no server.
 
@@ -24,7 +24,7 @@
 
 ## 📐 The learning pattern
 
-Every one of the 30 days follows the same five-beat structure. The repetition is deliberate — once you internalise the rhythm you stop spending attention on *navigating* the material and spend it on the material itself.
+Every one of the 35 days follows the same five-beat structure. The repetition is deliberate — once you internalise the rhythm you stop spending attention on *navigating* the material and spend it on the material itself.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -54,7 +54,7 @@ Beats ① and ② are reading. Beats ③ and ④ are the work. Beat ⑤ is what 
 
 ## 🚦 Build status
 
-The full program is complete and ready to run. Week 5 is an optional parallel build project; Week 6 is the capstone that assembles everything else.
+The full program is complete and ready to run. Week 5 is an optional parallel build project, Week 6 is the capstone that assembles everything else, and Week 7 runs the result for a quarter.
 
 | Week | Status |
 |---|---|
@@ -64,6 +64,7 @@ The full program is complete and ready to run. Week 5 is an optional parallel bu
 | [Week 4 — Autonomous agents](week-04-agents/) | ✅ Complete |
 | [Week 5 — Glean-style agent platform](week-05-knowledge-platform/) | ✅ Complete *(optional)* |
 | [Week 6 — Capstone](week-06-capstone/) | ✅ Complete — 5 days + a 46-assertion grading harness |
+| [Week 7 — Day-two operations](week-07-operations/) | ✅ Complete — 5 days + 92 assertions over a synthetic quarter |
 
 ---
 
@@ -169,7 +170,26 @@ The week turns on one idea: **a number you computed about yourself is a claim, n
 
 ---
 
-## 🧪 The through-line: one scenario, thirty days
+### [Week 7 — Day Two: The First Ninety Days in Production](week-07-operations/) ✅
+> *Six weeks built a system and proved things about it. This week finds out what those proofs were worth once the fixtures started moving.*
+
+The capstone graded a simulation. Here the sealed corpus, the ledger and the three-person board become a quarter of real operating pressure — a blind spot that ships in week 6, a public failure in week 7, and a budget that was only ever approved for three months.
+
+| Day | Topic | Artifact |
+|---|---|---|
+| 31 | [The night it was wrong](week-07-operations/day-31-first-failure.md) | An agent postmortem + a written demotion |
+| 32 | [Drift: the number that never moved](week-07-operations/day-32-drift.md) | A drift watch with your own baselines and an owner |
+| 33 | [The model underneath you moved](week-07-operations/day-33-model-migration.md) | A re-qualification record granting tiers separately |
+| 34 | [Installed is not used](week-07-operations/day-34-adoption.md) | An adoption report + interviews with those who left |
+| 35 | [The renewal](week-07-operations/day-35-quarterly-review.md) | A quarterly review that leads with 0.81x |
+
+📐 **[Solution Architecture](week-07-operations/ARCHITECTURE.md)** — the Day-2 control loop and the four decay paths.
+
+The week turns on one finding: **everything that threatened the programme sat outside the agent.** The capability held — 164 incidents at $2.17 each with an auditable trail. What nearly ended it was a canary dashboard with no owner, a holdout that was true in September, twenty-three engineers who quietly stopped, and two days a week of somebody's calendar.
+
+---
+
+## 🧪 The through-line: one scenario, thirty-five days
 
 Every lab in this program runs against the same fictional company and the same five services. You are not context-switching between twenty unrelated toy problems — you are building one system, one day at a time.
 
@@ -224,7 +244,7 @@ Full rubrics are in [`ASSESSMENT.md`](ASSESSMENT.md).
 
 ## 🧰 Non-negotiable principles
 
-These run through all six weeks. They come from how Anthropic's own reference implementations are built — notably `oncall-kit`, whose `CLAUDE.md` makes the same division of labour explicit.
+These run through all seven weeks. They come from how Anthropic's own reference implementations are built — notably `oncall-kit`, whose `CLAUDE.md` makes the same division of labour explicit.
 
 > **Propose, don't act.** The agent gathers evidence, forms a hypothesis, and proposes a fix. A human decides what to mitigate and when. Auto-remediation is earned per action type, never granted wholesale.
 
@@ -299,6 +319,21 @@ masterclass/
        ├── cab-brief.md                     Day 30 presentation template
        ├── corpus/                          12 incidents, 17-alert storm, ledger, seal
        └── examples/                        a failing submission and a passing one
+
+   week-07-operations/                      ✅ complete (day two)
+   ├── ARCHITECTURE.md                      the Day-2 loop + four decay paths
+   ├── day-31-first-failure.md … day-35-quarterly-review.md
+   └── lab-assets/
+       ├── incident.py                      agent-error severity + containment
+       ├── drift.py                         unlabelled proxies + canary replay
+       ├── requalify.py                     tier-by-tier model re-qualification
+       ├── adoption.py                      installed → used → trusted
+       ├── qbr.py                           quarterly economics + kill criteria
+       ├── postmortem-agent.md              Day 31 template
+       ├── drift-watch.md                   Day 32 weekly procedure
+       ├── requalification-record.md        Day 33 change record
+       ├── qbr-brief.md                     Day 35 renewal presentation
+       └── fixtures/                        164 incidents, 13 weeks, 14 teams
 ```
 
 ---

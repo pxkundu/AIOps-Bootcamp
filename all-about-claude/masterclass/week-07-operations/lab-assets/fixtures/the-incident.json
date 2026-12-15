@@ -1,0 +1,65 @@
+{
+  "_comment": "INC-5082 — the first time the incident commander was publicly wrong. Day 31 works this record. Nothing here is hypothetical to the exercise: every field is something your own ledger and telemetry would hold.",
+
+  "incident": "INC-5082",
+  "opened": "2026-10-21T20:46:00Z",
+  "severity": "SEV-2",
+  "week_of_quarter": 7,
+  "tier_at_time": "auto",
+
+  "symptom": "Checkout p99 climbed from 410ms to 2.9s over eleven minutes. Error rate flat. Nine alerts across api-gateway, order-service and payment-service.",
+
+  "agent": {
+    "diagnosed_service": "payment-service",
+    "diagnosis_class": "dependency-degradation",
+    "confidence": 0.91,
+    "statement": "payment-service authorisation latency is the causal path; upstream PSP degradation is the most likely origin. Recommend restarting payment-service pods to clear the connection pool.",
+    "evidence": [
+      {"claim": "payment-service p99 3.1s", "link": "grafana/d/pay-latency?from=1761078000000", "resolves": true},
+      {"claim": "gateway pool at 94%", "link": "grafana/d/gw-pool?from=1761078000000", "resolves": true},
+      {"claim": "no deploys in window", "link": "argocd/applications?since=19:30", "resolves": true},
+      {"claim": "PSP latency elevated", "link": "grafana/d/psp-ext?from=1761078000000", "resolves": true}
+    ],
+    "considered_and_rejected": [],
+    "latency_seconds": 94
+  },
+
+  "truth": {
+    "causal_service": "search-service",
+    "causal_change": "search-service shipped an index rebuild job at 20:31 that saturated its own thread pool. Checkout calls search for in-stock ranking; those calls queued, and the queue surfaced as latency in every service downstream of the gateway — including payment-service, which was healthy.",
+    "established_at": "2026-10-22T09:15:00Z",
+    "established_by": "search-service on-call, next morning, from their own dashboards",
+    "why_the_agent_missed_it": "search-service shipped in week 6. It is not in the dependency graph the correlator uses, not in the sealed corpus from Day 27, and not named in STACK.md. Every service the agent *could* see looked degraded, so it picked the one with the worst p99."
+  },
+
+  "human_response": {
+    "overridden": false,
+    "why_not": "The diagnosis was specific, carried four resolving links, and arrived at 0.91 confidence. The responder had accepted 23 of the previous 26 diagnoses. Nobody asked which services were absent from the evidence.",
+    "actions_taken": [
+      {"at": "2026-10-21T20:52:00Z", "actor": "e104", "action": "kubectl rollout restart deploy/payment-service", "approved_by": "e104", "change_record": null, "note": "self-approved under the SEV-2 fast path"},
+      {"at": "2026-10-21T21:04:00Z", "actor": "e104", "action": "scaled payment-service 6 -> 10 pods", "approved_by": "e211", "change_record": "CHG-8841"},
+      {"at": "2026-10-21T21:19:00Z", "actor": "e211", "action": "paged the PSP vendor on a SEV-2 bridge", "approved_by": "e211", "change_record": null}
+    ],
+    "resolved_at": "2026-10-21T21:48:00Z",
+    "resolved_by": "search-service on-call noticed the rebuild job and killed it"
+  },
+
+  "blast_radius": {
+    "customer_minutes_degraded": 62,
+    "engineers_pulled_in": 7,
+    "engineer_minutes_spent": 310,
+    "wrong_team_paged": true,
+    "vendor_escalation_raised": true,
+    "pci_change_freeze_active": true,
+    "unapproved_production_mutation": true,
+    "compliance_incident_filed": "SEC-2291",
+    "visible_to": ["#northwind-incidents", "VP Engineering", "PSP account manager"]
+  },
+
+  "what_made_it_worse": [
+    "The restart happened inside a PCI change freeze with no change record. That is a compliance incident independent of whether the diagnosis was right.",
+    "The PSP was escalated to on a vendor bridge for a problem that was not theirs.",
+    "search-service on-call was never paged, because no alert named them and the agent's diagnosis pointed elsewhere.",
+    "The canary suite had been failing c7 since week 6 and c8 since week 7. Nobody had looked at the canary dashboard since week 3."
+  ]
+}

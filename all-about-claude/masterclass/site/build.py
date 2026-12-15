@@ -530,7 +530,7 @@ HUB_JS = """
   mcTour([
     {el:'.hero h1', pad:14,
      title:'This is the course map',
-     body:'Thirty lab days across six weeks, all built against one company: Northwind Commerce. You are building a single system, one day at a time.'},
+     body:'Thirty-five lab days across seven weeks, all built against one company: Northwind Commerce. You are building a single system, one day at a time.'},
     {el:'.stats',
      title:'What you are signing up for',
      body:'Roughly ninety hours of hands-on work, ending in a capstone graded out of a hundred points you do not award yourself.'},
@@ -677,7 +677,8 @@ def gh_url(repo: dict, *parts: str) -> str:
             f"{repo['branch']}/{path}")
 
 
-def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
+def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
+               total_weeks: int = 0) -> str:
     root, slug = repo["root"], w["slug"]
     days = w["days"]
     n_assets = len(w.get("assets", []))
@@ -894,7 +895,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
 
 <footer><div class="wrap">
   <div class="fnav">{prev_a}{next_a}</div>
-  <p class="credit">Claude Master Class for Enterprise AIOps · Week {w['num']} of 6 ·
+  <p class="credit">Claude Master Class for Enterprise AIOps · Week {w['num']} of {total_weeks} ·
     <a data-gh="{gh_url(repo, root, slug, 'README.md')}" data-local="./README.md"
        href="{gh_url(repo, root, slug, 'README.md')}">week README</a></p>
 </div></footer>
@@ -908,6 +909,9 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None) -> str:
 def build_hub(data: dict) -> str:
     repo, root = data["repo"], data["repo"]["root"]
     prog, weeks = data["program"], data["weeks"]
+    n_weeks = len(weeks)
+    n_days = sum(len(w["days"]) for w in weeks)
+    n_weeks_word = {5: "five", 6: "six", 7: "seven", 8: "eight"}.get(n_weeks, str(n_weeks))
 
     def wcard(w):
         return f"""
@@ -962,15 +966,15 @@ def build_hub(data: dict) -> str:
       <button class="btn go" id="tour" type="button">Guided tour</button>
       <button class="btn" id="linkmode" type="button">Links: GitHub</button></nav>
     <div class="badges">
-      <span class="pill on">6 weeks</span><span class="pill">30 lab days</span>
+      <span class="pill on">{n_weeks} weeks</span><span class="pill">{n_days} lab days</span>
       <span class="pill">1 capstone</span>
     </div>
     <h1>{prog['title']}</h1>
     <p class="theme">{prog['scenario']}</p>
     <div class="stats">
-      <div class="stat reveal"><b>30</b><span>Lab days</span></div>
-      <div class="stat reveal"><b>~90h</b><span>Hands on</span></div>
-      <div class="stat reveal"><b>6</b><span>Weeks</span></div>
+      <div class="stat reveal"><b>{n_days}</b><span>Lab days</span></div>
+      <div class="stat reveal"><b>~{n_days * 3}h</b><span>Hands on</span></div>
+      <div class="stat reveal"><b>{n_weeks}</b><span>Weeks</span></div>
       <div class="stat reveal"><b>100</b><span>Capstone points</span></div>
     </div>
     <div class="prog" style="display:block">
@@ -982,7 +986,7 @@ def build_hub(data: dict) -> str:
 </header>
 
 <main class="wrap" style="padding-top:34px">
-  <h2>The six weeks</h2>
+  <h2>The {n_weeks_word} weeks</h2>
   <p class="sub">Each week has its own interactive page. Progress is remembered in this browser.</p>
   <div class="wgrid">{''.join(wcard(w) for w in weeks)}</div>
 
@@ -1075,7 +1079,8 @@ def main() -> int:
     for i, w in enumerate(weeks):
         out = MASTERCLASS / w["slug"] / "index.html"
         out.write_text(build_week(w, repo, weeks[i - 1] if i else None,
-                                  weeks[i + 1] if i + 1 < len(weeks) else None))
+                                  weeks[i + 1] if i + 1 < len(weeks) else None,
+                                  len(weeks)))
         written.append(out)
 
     hub = MASTERCLASS / "index.html"

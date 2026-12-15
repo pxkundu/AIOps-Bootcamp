@@ -148,5 +148,5 @@ That does not make it a toy, but it does bound the claim. What transfers is not 
 ---
 
 <p align="center">
-  <a href="../week-05-knowledge-platform/day-25-governance-and-leak-gate.md">⬅️ Week 5</a> | <strong>Week 6</strong> | <a href="ARCHITECTURE.md">📐 Architecture</a> | <a href="day-26-assembly.md">Day 26 ➡️</a>
+  <a href="../week-05-knowledge-platform/day-25-governance-and-leak-gate.md">⬅️ Week 5</a> | <strong>Week 6</strong> | <a href="ARCHITECTURE.md">📐 Architecture</a> | <a href="day-26-assembly.md">Day 26</a> | <a href="../week-07-operations/README.md">Week 7 ➡️</a>
 </p>

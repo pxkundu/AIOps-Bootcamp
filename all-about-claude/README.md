@@ -2,11 +2,11 @@
 
 <p align="center">
   <strong>The Claude Master Class for Enterprise AIOps</strong><br/>
-  <em>Six weeks from "I use Claude in a chat box" to "Claude runs inside our incident lifecycle, under governance."</em>
+  <em>Seven weeks from "I use Claude in a chat box" to "Claude runs inside our incident lifecycle, under governance — and survived its first quarter there."</em>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Duration-6_Weeks-6c5ce7?style=flat-square" alt="6 Weeks" />
+  <img src="https://img.shields.io/badge/Duration-7_Weeks-6c5ce7?style=flat-square" alt="7 Weeks" />
   <img src="https://img.shields.io/badge/Format-Lab_Driven-4ECDC4?style=flat-square" alt="Lab Driven" />
   <img src="https://img.shields.io/badge/Source_Repos-Anthropic_Official-FF6B6B?style=flat-square" alt="Anthropic Repos" />
   <img src="https://img.shields.io/badge/Audience-SRE_%7C_Platform_%7C_AIOps-FFE66D?style=flat-square" alt="Audience" />
@@ -41,7 +41,7 @@ This folder answers those questions. It is built on **Anthropic's own open-sourc
 
 ---
 
-## 🗺️ The six weeks at a glance
+## 🗺️ The seven weeks at a glance
 
 ```mermaid
 flowchart LR
@@ -49,12 +49,14 @@ flowchart LR
     W2 --> W3["<b>Week 3</b><br/>Plugins, MCP<br/>& Governance"]
     W3 --> W4["<b>Week 4</b><br/>Autonomous Agents<br/>in Production"]
     W4 --> C["<b>Capstone</b><br/>Incident Commander<br/>+ Rollout Plan"]
+    C --> D2["<b>Day Two</b><br/>Ninety days in<br/>production"]
 
     style W1 fill:#6c5ce7,color:#fff
     style W2 fill:#4ECDC4,color:#000
     style W3 fill:#FF6B6B,color:#fff
     style W4 fill:#FFE66D,color:#000
     style C fill:#1a1a2e,color:#fff
+    style D2 fill:#2b5fd9,color:#fff
 ```
 
 | Week | Theme | You end the week holding | Status |
@@ -65,8 +67,9 @@ flowchart LR
 | **4** | [Autonomous agents in production](masterclass/week-04-agents/) | A multi-agent incident commander with memory, evals, and a shadow-mode rollout plan | ✅ Available |
 | **5** | [Build a Glean-style agent platform](masterclass/week-05-knowledge-platform/) *(optional project)* | A permission-aware knowledge platform where non-engineers compose governed agents | ✅ Available |
 | **6** | [The capstone — Northwind Incident Commander](masterclass/week-06-capstone/) | One assembled system, a sealed held-out corpus, a score you cannot award yourself, and a 20-minute defence to a change advisory board | ✅ Available |
+| **7** | [Day two — the first ninety days in production](masterclass/week-07-operations/) | A quarter of operating pressure: an agent postmortem, a drift watch with no labels, a tier-by-tier model re-qualification, an adoption funnel, and a renewal you argue at 0.81x | ✅ Available |
 
-> Week 1 is complete: five lab days plus eight copy-pasteable lab assets. The outlines, scenario, and grading rubrics for all six weeks are already written, so a cohort can be planned end-to-end today.
+> All seven weeks are complete: 35 lab days, the scenario, the grading rubrics and every lab asset, so a cohort can be planned end-to-end today.
 
 ---
 
