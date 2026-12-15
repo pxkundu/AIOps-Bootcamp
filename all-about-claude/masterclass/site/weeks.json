@@ -4,7 +4,8 @@
     "owner": "pxkundu",
     "name": "AIOps-Bootcamp",
     "branch": "main",
-    "root": "all-about-claude/masterclass"
+    "root": "all-about-claude/masterclass",
+    "author": "pxkundu"
   },
   "program": {
     "title": "Claude Master Class for Enterprise AIOps",

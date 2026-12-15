@@ -638,8 +638,31 @@ def gh_url(repo: dict, *parts: str) -> str:
             f"{repo['branch']}/{path}")
 
 
+def repo_url(repo: dict) -> str:
+    return f"https://github.com/{repo['owner']}/{repo['name']}"
+
+
+def author_url(repo: dict) -> str:
+    return f"https://github.com/{repo.get('author', repo['owner'])}"
+
+
+def gh_nav_link(repo: dict) -> str:
+    """Repo link for the page nav. Replaces the old link-mode toggle, which
+    looked like this but silently rewrote every href on the page instead."""
+    return (f'<a class="btn" href="{repo_url(repo)}" target="_blank" '
+            f'rel="noopener" title="Open {repo["owner"]}/{repo["name"]} on '
+            f'GitHub">GitHub</a>')
+
+
+def author_credit(repo: dict) -> str:
+    author = repo.get("author", repo["owner"])
+    return (f'<a href="{author_url(repo)}" target="_blank" rel="noopener">'
+            f'@{author}</a> · <a href="{repo_url(repo)}" target="_blank" '
+            f'rel="noopener">{repo["owner"]}/{repo["name"]}</a>')
+
+
 def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
-               total_weeks: int = 0) -> str:
+               total_weeks: int = 0, total_days: int = 0) -> str:
     root, slug = repo["root"], w["slug"]
     days = w["days"]
     n_assets = len(w.get("assets", []))
@@ -761,6 +784,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
       <span>Week {w['num']}</span>
       <span style="flex:1"></span>
       <button class="btn go" id="tour" type="button">Guided tour</button>
+      {gh_nav_link(repo)}
     </nav>
     <div class="badges">
       <span class="pill on">Week {w['num']}</span>
@@ -815,7 +839,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
       <div class="card reveal"><b>⑤ Artifact &amp; checkpoint</b><span>~15 min — a file you commit, and a "done when"</span></div>
     </div>
     {extras_html}
-    <div class="note"><b>One scenario, thirty days.</b> Every lab in the program runs against
+    <div class="note"><b>One scenario, {total_days} days.</b> Every lab in the program runs against
       Northwind Commerce — the same five services, the same incident history, the same
       constraints. You are building one system, one day at a time, not twenty unrelated toys.</div>
   </section>
@@ -858,6 +882,7 @@ def build_week(w: dict, repo: dict, prev: dict | None, nxt: dict | None,
   <p class="credit">Claude Master Class for Enterprise AIOps · Week {w['num']} of {total_weeks} ·
     <a href="{gh_url(repo, root, slug, 'README.md')}" target="_blank"
        rel="noopener">week README</a></p>
+  <p class="credit">Built by {author_credit(repo)}</p>
 </div></footer>
 
 <script>{ENGINE_JS}{js}</script>
@@ -927,7 +952,8 @@ def build_hub(data: dict) -> str:
 <header class="hero">
   <div class="wrap">
     <nav class="crumb"><span>Claude Master Class</span><span style="flex:1"></span>
-      <button class="btn go" id="tour" type="button">Guided tour</button></nav>
+      <button class="btn go" id="tour" type="button">Guided tour</button>
+      {gh_nav_link(repo)}</nav>
     <div class="badges">
       <span class="pill on">{n_weeks} weeks</span><span class="pill">{n_days} lab days</span>
       <span class="pill">1 capstone</span>
@@ -966,13 +992,13 @@ def build_hub(data: dict) -> str:
 
   <div class="note" style="margin-top:28px"><b>Reading this on GitHub?</b>
     GitHub shows HTML as source rather than rendering it. Use the
-    <a href="https://pxkundu.github.io/AIOps-Bootcamp/{root}/">GitHub Pages site</a>,
+    <a href="https://{repo['owner']}.github.io/{repo['name']}/{root}/">GitHub Pages site</a>,
     or clone the repo and open any <code>index.html</code> in a browser.</div>
 </main>
 
 <footer><div class="wrap">
-  <p class="credit">Built on Anthropic's official open-source repositories ·
-    <a href="https://github.com/{repo['owner']}/{repo['name']}">source on GitHub</a></p>
+  <p class="credit">Built on Anthropic's official open-source repositories</p>
+  <p class="credit">Built by {author_credit(repo)}</p>
 </div></footer>
 
 <script>{ENGINE_JS}{hub_js}</script>
@@ -1043,7 +1069,8 @@ def main() -> int:
         out = MASTERCLASS / w["slug"] / "index.html"
         out.write_text(build_week(w, repo, weeks[i - 1] if i else None,
                                   weeks[i + 1] if i + 1 < len(weeks) else None,
-                                  len(weeks)))
+                                  len(weeks),
+                                  sum(len(x["days"]) for x in weeks)))
         written.append(out)
 
     hub = MASTERCLASS / "index.html"
